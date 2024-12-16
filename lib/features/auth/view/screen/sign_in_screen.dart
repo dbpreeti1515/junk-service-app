@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/auth/controller/sign_in_controller.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_colors.dart';
+import 'package:junk_removal_provider/utils/constants/app_images.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
+import 'package:junk_removal_provider/utils/constants/app_text.dart';
+import 'package:junk_removal_provider/utils/routing/router.dart';
+import 'package:junk_removal_provider/utils/validators/validators.dart';
+import '../widgets/auth_button.dart';
+import '../widgets/custom_text_input.dart';
+import '../widgets/password_input.dart';
+
+class SignInScreen extends StatelessWidget {
+  SignInScreen({super.key});
+
+  final SignInController signInController = Get.put(SignInController());
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Form(
+            key: signInController.signInFormKey,
+            autovalidateMode: AutovalidateMode.always,
+            child: Obx(() => Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(height: AppSizer.vertical20),
+                    Image.asset(AppImages.logo, height: 220),
+                    SizedBox(height: AppSizer.vertical10),
+                    MyTextPoppins(
+                      text: AppText.loginTitle,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 24,
+                    ),
+                    SizedBox(height: AppSizer.vertical5),
+                    MyTextPoppins(
+                      text: "Sign In as Provider",
+                      color: AppColor.grey,
+                    ),
+                    const SizedBox(height: 20),
+                    CustomTextInput(
+                      hintText: 'Email Address/Contact Number',
+                      svgPath: AppImages.eContactIcon,
+                      controller: signInController.emailController,
+                      validator: Validator.validateEmail,
+                    ),
+                    PasswordInput(
+                      hintText: 'Password',
+                      controller: signInController.passwordController,
+                      validator: Validator.validatePassword,
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          Get.toNamed(AppRouter.emailOtp);
+                        },
+                        child: MyTextRoboto(
+                          text: AppText.forgotPassword,
+                          color: AppColor.black,
+                        ),
+                      ),
+                    ),
+                    signInController.isSignIn.value
+                        ? const CircularProgressIndicator()
+                        : AuthButton(
+                            text: AppText.loginTitle,
+                            onPressed: () => signInController.signIn(context),
+                          ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        MyTextRoboto(text: "New Here?"),
+                        TextButton(
+                            onPressed: () {
+                              Get.toNamed(AppRouter.signUp);
+                            },
+                            child: MyTextPoppins(
+                              text: AppText.signupTitle,
+                              color: AppColor.mainColor,
+                            )),
+                      ],
+                    ),
+                  ],
+                )),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+// @override
+// void dispose() {
+//   Get.delete<SignInController>();
+//   super.dispose();
+// }

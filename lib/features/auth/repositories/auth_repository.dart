@@ -1,0 +1,95 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../../../data/exceptions/firebase_auth_exception.dart';
+import '../../../utils/logging/logger.dart';
+
+class AuthRepository {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // Get the current user
+  User? get currentUser => _auth.currentUser;
+
+  // Email and Password Sign-Up
+  Future<UserCredential> registerWithEmailAndPassword(String email, String password) async {
+    try {
+      return await _auth.createUserWithEmailAndPassword(email: email, password: password);
+    } on FirebaseAuthException catch (e) {
+      TLoggerHelper.error('Email Sign-Up Error', e);
+      throw AppFirebaseAuthException(e.code).message;
+    } catch (e) {
+      TLoggerHelper.error('Unknown Error during Sign-Up', e);
+      throw 'An unknown error occurred: $e';
+    }
+  }
+
+  // Email and Password Sign-In
+  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
+    try {
+      return await _auth.signInWithEmailAndPassword(email: email, password: password);
+    } on FirebaseAuthException catch (e) {
+      TLoggerHelper.error('Email Sign-In Error', e);
+      throw AppFirebaseAuthException(e.code).message;
+    } catch (e) {
+      TLoggerHelper.error('Unknown Error during Sign-In', e);
+      throw 'An unknown error occurred: $e';
+    }
+  }
+
+  // Google Sign-In
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) return null;
+
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      return await _auth.signInWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      TLoggerHelper.error('Google Sign-In Error', e);
+      throw AppFirebaseAuthException(e.code).message;
+    } catch (e) {
+      TLoggerHelper.error('Unknown Error during Google Sign-In', e);
+      throw 'An unknown error occurred: $e';
+    }
+  }
+
+  // Logout
+  Future<void> logout() async {
+    try {
+      await GoogleSignIn().signOut();
+      await _auth.signOut();
+    } catch (e) {
+      TLoggerHelper.error('Logout Error', e);
+      throw 'An error occurred during logout';
+    }
+  }
+
+
+  // -- Reset Password via Email link --
+
+  bool isValidEmail(String email) {
+    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+    return emailRegex.hasMatch(email);
+  }
+
+  // Send email
+
+  Future<void> sendPasswordResetEmail(String email) async {
+     if(!isValidEmail(email)){
+       throw 'The email address is not valid.';
+     }
+     try {
+       await _auth.sendPasswordResetEmail(email: email);
+     } on FirebaseAuthException catch (e) {
+       throw AppFirebaseAuthException(e.code).message;
+     } catch (e) {
+       throw Exception('An unexpected error occurred.');
+
+    }
+  }
+
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>913167237343-m3ke1hgtemd77a8pvhcubvgqp1st4kjs.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.913167237343-m3ke1hgtemd77a8pvhcubvgqp1st4kjs</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>913167237343-53p04jc87h56dmj4ni6fh1sis5ifqs8b.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyCMXlSHmHfv3WdMOO_GR5NYT9MmFMHYCzk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>913167237343</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.junkRemovalProvider</string>
+	<key>PROJECT_ID</key>
+	<string>junk-removal-464c8</string>
+	<key>STORAGE_BUCKET</key>
+	<string>junk-removal-464c8.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:913167237343:ios:0e570831fd7ff81255a96a</string>
+</dict>
+</plist>

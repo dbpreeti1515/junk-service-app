@@ -1,0 +1,253 @@
+Future<void> sendPasswordResetEmail(String email) async {
+    if (!isValidEmail(email)) {
+      throw BadRequestException('The email address is not valid.');
+    }
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw _handleFirebaseAuthException(e);
+    } catch (e) {
+      throw Exception('An unexpected error occurred.');
+    }
+  }
+
+
+class ForgotPasswordScreenController extends GetxController {
+ TextEditingController emailController = TextEditingController();
+RxBool isLoading = false.obs;
+
+Future<void> forgotPassword() async {
+    isLoading.value = true;
+    try {
+      FirebaseAuthService().sendPasswordResetEmail(emailController.text).then((value) {
+        MySnackBar.showSuccess(message: 'Password reset email sent successfully.');
+        isLoading.value = false;
+      }).catchError((e){
+        MySnackBar.showError(message: e.toString());
+        isLoading.value = false;
+      });
+    } catch (e) {
+      MySnackBar.showError(message: e.toString());
+      isLoading.value = false;
+    }
+  }
+}
+
+
+ import 'package:flutter/material.dart';
+ import 'package:get/get.dart';
+ import 'package:junk_removal_provider/controllers/forgot_password_controller.dart';
+ import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+ import 'package:junk_removal_provider/utils/constants/app_images.dart';
+ import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
+ import 'package:junk_removal_provider/utils/constants/app_text.dart';
+ import '../widgets/auth_button.dart';
+ import '../widgets/custom_text_input.dart';
+ import 'package:junk_removal_provider/utils/validators/validators.dart';
+
+ class EmailOtpScreen extends StatelessWidget {
+   EmailOtpScreen({super.key});
+
+   final ForgotPasswordController forgotPasswordController = Get.put(ForgotPasswordController());
+
+   @override
+   Widget build(BuildContext context) {
+     return Scaffold(
+       body: SingleChildScrollView(
+         child: Padding(
+           padding: const EdgeInsets.symmetric(horizontal: 24.0),
+           child: Form(
+             key: forgotPasswordController.phoneFormKey,
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.center,
+               children: [
+                 SizedBox(height: AppSizer.vertical30),
+                 MyTextPoppins(
+                   text: AppText.emailTitle,
+                   fontWeight: FontWeight.bold,
+                   fontSize: 24,
+                 ),
+                 SizedBox(height: AppSizer.vertical5),
+                 MyTextPoppins(
+                   text: AppText.emailSubTitle,
+                 ),
+                 SizedBox(height: 50),
+                 CustomTextInput(
+                   hintText: 'Contact Number',
+                   svgPath: AppImages.contactIcon,
+                   isNumeric: true,
+                   controller: forgotPasswordController.phoneController,
+                   validator: Validator.validateContactNo,
+                 ),
+                 SizedBox(height: 50),
+                 Obx(() => forgotPasswordController.isLoading.value
+                     ? const CircularProgressIndicator()
+                     : AuthButton(
+                         text: "Submit",
+                         onPressed: () => forgotPasswordController.sendOtp(context),
+                       )),
+               ],
+             ),
+           ),
+         ),
+       ),
+     );
+   }
+ }
+
+
+
+
+
+ import 'package:firebase_auth/firebase_auth.dart';
+ import 'package:google_sign_in/google_sign_in.dart';
+ import '../../../data/exceptions/firebase_auth_exception.dart';
+ import '../../../utils/logging/logger.dart';
+
+ class AuthRepository {
+   final FirebaseAuth _auth = FirebaseAuth.instance;
+
+   // Get the current user
+   User? get currentUser => _auth.currentUser;
+
+   // Email and Password Sign-Up
+   Future<UserCredential> registerWithEmailAndPassword(String email, String password) async {
+     try {
+       return await _auth.createUserWithEmailAndPassword(email: email, password: password);
+     } on FirebaseAuthException catch (e) {
+       TLoggerHelper.error('Email Sign-Up Error', e);
+       throw AppFirebaseAuthException(e.code).message;
+     } catch (e) {
+       TLoggerHelper.error('Unknown Error during Sign-Up', e);
+       throw 'An unknown error occurred: $e';
+     }
+   }
+
+   // Email and Password Sign-In
+   Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
+     try {
+       return await _auth.signInWithEmailAndPassword(email: email, password: password);
+     } on FirebaseAuthException catch (e) {
+       TLoggerHelper.error('Email Sign-In Error', e);
+       throw AppFirebaseAuthException(e.code).message;
+     } catch (e) {
+       TLoggerHelper.error('Unknown Error during Sign-In', e);
+       throw 'An unknown error occurred: $e';
+     }
+   }
+
+   // Google Sign-In
+   Future<UserCredential?> signInWithGoogle() async {
+     try {
+       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+       if (googleUser == null) return null;
+
+       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+       final credential = GoogleAuthProvider.credential(
+         accessToken: googleAuth.accessToken,
+         idToken: googleAuth.idToken,
+       );
+
+       return await _auth.signInWithCredential(credential);
+     } on FirebaseAuthException catch (e) {
+       TLoggerHelper.error('Google Sign-In Error', e);
+       throw AppFirebaseAuthException(e.code).message;
+     } catch (e) {
+       TLoggerHelper.error('Unknown Error during Google Sign-In', e);
+       throw 'An unknown error occurred: $e';
+     }
+   }
+
+   // Logout
+   Future<void> logout() async {
+     try {
+       await GoogleSignIn().signOut();
+       await _auth.signOut();
+     } catch (e) {
+       TLoggerHelper.error('Logout Error', e);
+       throw 'An error occurred during logout';
+     }
+   }
+
+   // ---------------------------- Reset Password via Phone Number ----------------------------
+
+   // Send OTP to the provided phone number
+   Future<void> sendOtpToPhoneNumber(String phoneNumber, void Function(String verificationId) onCodeSent) async {
+     try {
+       await _auth.verifyPhoneNumber(
+         phoneNumber: phoneNumber,
+         verificationCompleted: (PhoneAuthCredential credential) {
+           TLoggerHelper.info('Phone verification completed automatically.');
+         },
+         verificationFailed: (FirebaseAuthException e) {
+           TLoggerHelper.error('Phone Verification Failed', e);
+           throw AppFirebaseAuthException(e.code).message;
+         },
+         codeSent: (String verificationId, int? resendToken) {
+           TLoggerHelper.info('OTP sent to $phoneNumber');
+           onCodeSent(verificationId);
+         },
+         codeAutoRetrievalTimeout: (String verificationId) {
+           TLoggerHelper.warning('Code auto-retrieval timeout');
+         },
+       );
+     } catch (e) {
+       TLoggerHelper.error('Error sending OTP', e);
+       throw 'An error occurred while sending OTP: $e';
+     }
+   }
+
+   // Verify the OTP and sign in the user temporarily
+   Future<UserCredential> verifyOtp(String verificationId, String otp) async {
+     try {
+       PhoneAuthCredential credential = PhoneAuthProvider.credential(
+         verificationId: verificationId,
+         smsCode: otp,
+       );
+       return await _auth.signInWithCredential(credential);
+     } on FirebaseAuthException catch (e) {
+       TLoggerHelper.error('OTP Verification Error', e);
+       throw AppFirebaseAuthException(e.code).message;
+     } catch (e) {
+       TLoggerHelper.error('Unknown Error during OTP Verification', e);
+       throw 'An unknown error occurred: $e';
+     }
+   }
+
+   // Update the user's password after verifying OTP
+   Future<void> updatePassword(String newPassword) async {
+     try {
+       if (currentUser != null) {
+         await currentUser!.updatePassword(newPassword);
+         TLoggerHelper.info('Password updated successfully.');
+       } else {
+         throw 'No authenticated user found. Please sign in again.';
+       }
+     } catch (e) {
+       TLoggerHelper.error('Password Update Error', e);
+       throw 'An error occurred while updating the password: $e';
+     }
+   }
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

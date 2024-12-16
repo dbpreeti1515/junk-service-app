@@ -1,0 +1,127 @@
+import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/email_otp_screen.dart';
+import 'package:junk_removal_provider/features/business_management/view/screens/business_details_screen.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/sign_in_screen.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/sign_up_screen.dart';
+import 'package:junk_removal_provider/features/bids/view/screen/bids_screen.dart';
+import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
+import 'package:junk_removal_provider/features/bids/view/widgets/bid_place_bottom_sheet.dart';
+import 'package:junk_removal_provider/features/chat_module/view/screens/chat_screen.dart';
+import 'package:junk_removal_provider/features/chat_module/view/screens/messages_screen.dart';
+import 'package:junk_removal_provider/features/dashboard/view/screens/dashboard_screen.dart';
+import 'package:junk_removal_provider/features/jobs/view/screens/jobs_screen.dart';
+import 'package:junk_removal_provider/features/notification/notification_screen.dart';
+import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
+import 'package:junk_removal_provider/features/profile/view/screens/profile_management_screen.dart';
+import 'package:junk_removal_provider/features/profile/view/screens/settings_screen.dart';
+import 'package:junk_removal_provider/features/services/screens/my_services_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/bank_details.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/contact_us_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/feedback_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/notification_management.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/privacy_policy.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/rating_review_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
+import 'package:junk_removal_provider/features/static/splash/splash_screen.dart';
+import '../../features/business_management/view/screens/document_upload_screen.dart';
+import '../../features/static/onboarding/view/on_boarding_screen.dart';
+
+abstract class AppRouter {
+  AppRouter._();
+  static const splash = '/';
+  static const home = '/home';
+  static const onBoarding = '/on-boarding';
+  static const signUp = '/signup';
+  static const signIn = '/signin';
+  static const emailOtp = '/email-otp';
+  static const verifyOtp = '/verify-otp';
+  static const resetPassword = '/reset-password';
+  static const businessDetails = '/business-details';
+  static const docUpload = '/doc-upload';
+  static const notification = '/notification';
+  static const myServices = '/myServices';
+  static const bids = '/bids';
+  static const myJobs = '/my-jobs';
+  static const profile = '/profile';
+  static const message = '/messages';
+  static const placeBid = '/place-bid';
+  static const settings = '/settings';
+  static const bidsheet = '/bidsheet';
+  static const privacyPolicy = '/privacy-policy';
+  static const aboutUs = '/about-us';
+  static const contactUs = '/contact-us';
+  static const faq = '/faq';
+  static const navMenu = "/nav-menu";
+  static const personalInfo = "/personal-info";
+  static const bankDetails = "/bank-details";
+  static const notifyManagement = "/notify-management";
+  static const transactionhistory = "/transaction-history";
+  static const chatScreen = "/chat-screen";
+  static const rating = "/rating-review";
+  static const feedback = "/feedback";
+
+// GetX Route Configuration
+  static final List<GetPage> routes = [
+    GetPage(name: splash, page: () => const SplashScreen()),
+    GetPage(name: onBoarding, page: () => const OnboardingScreen()),
+    GetPage(name: signUp, page: () => SignUpScreen()),
+    GetPage(name: signIn, page: () => SignInScreen()),
+    GetPage(name: businessDetails, page: () => const BusinessDetailsScreen()),
+    GetPage(name: myServices, page: () => const MyServicesScreen()),
+    GetPage(name: docUpload, page: () => const DocumentUploadScreen()),
+    GetPage(name: emailOtp, page: () => EmailOtpScreen()),
+    GetPage(name: home, page: () => const DashboardScreen()),
+    GetPage(name: notification, page: () => const NotificationScreen()),
+    GetPage(name: bids, page: () => const BidsScreen()),
+    GetPage(name: myJobs, page: () => const JobsScreen()),
+    GetPage(name: message, page: () => const MessagesScreen()),
+    GetPage(name: profile, page: () => const ProfileManagementScreen()),
+    GetPage(name: placeBid, page: () => const PlaceBidScreen()),
+    GetPage(name: settings, page: () => const SettingsScreen()),
+    GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
+    GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
+    GetPage(name: bankDetails, page: () => const BankDetailsScreen()),
+    GetPage(name: notifyManagement, page: () => const NotificationManagement()),
+    GetPage(name: chatScreen, page: () => const ChatScreen()),
+    GetPage(
+        name: transactionhistory, page: () => const TransactionHistoryScreen()),
+    GetPage(name: rating, page: () => const RatingReviewScreen()),
+    GetPage(name: contactUs, page: () => const ContactUsScreen()),
+    GetPage(name: feedback, page: () => const FeedbackScreen()),
+    GetPage(
+      name: privacyPolicy,
+      page: () => PrivacyPolicy(
+        title: Get.parameters['title'] ?? 'Details',
+        filePath: Get.parameters['filePath'] ?? '',
+      ),
+    ),
+  ];
+}
+
+//
+// GoRoute(
+// path: AppRouter.privacyPolicy,
+// builder: (context, state) {
+// // Retrieve the title and file path from extra
+// final title = state.extra is Map ? (state.extra as Map)['title'] : '';
+// final filePath =
+// state.extra is Map ? (state.extra as Map)['filePath'] : '';
+//
+// return PrivacyPolicy(
+// title: title ?? 'Details',
+// filePath: filePath ?? '',
+// );
+// },
+// ),
+
+// GoRoute(
+//   name: "navMenu",
+//   path: "/nav-menu",
+//   pageBuilder: (context, state) {
+//     // Dynamically pass the selected tab index
+//        final index = int.tryParse(state.uri.queryParameters['index'] ?? "0") ?? 0;
+//     return MaterialPage(
+//       child: NavigationMenu(selectedIndex: index), // NavMenu with index
+//     );
+//   },
+// ),
