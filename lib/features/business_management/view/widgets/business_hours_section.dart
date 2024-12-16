@@ -90,7 +90,7 @@ class _BusinessHoursSectionState extends State<BusinessHoursSection> {
                       InkWell(
                         onTap: _daysOpenStatus[index]
                             ? () => _selectTime(context, index, true)
-                            : null, // Disable time selection if closed
+                            : null,
                         child: Text(
                           _openingTimes[index].format(context),
                           style: GoogleFonts.poppins(

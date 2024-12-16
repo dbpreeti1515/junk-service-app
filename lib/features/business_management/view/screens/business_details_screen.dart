@@ -19,7 +19,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _addressLine1Controller = TextEditingController();
   final TextEditingController _addressLine2Controller = TextEditingController();
-  final TextEditingController _eircdeController = TextEditingController();
+  final TextEditingController _eircodeController = TextEditingController();
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
 
@@ -48,7 +48,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                 'Address Line 1 :', _addressLine1Controller, 'Address Line 1'),
             _buildTextField(
                 'Address Line 2 :', _addressLine2Controller, 'Address Line 2'),
-            _buildTextField('Eircode :', _eircdeController, 'Eircode'),
+            _buildTextField('Eircode :', _eircodeController, 'Eircode'),
             _buildTextField(
                 'Phone Number :', _phoneNumberController, 'Phone Number'),
             _buildTextField('Email :', _emailController, 'Email'),

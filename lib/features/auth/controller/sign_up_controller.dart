@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/logging/logger.dart';
@@ -7,6 +9,7 @@ import '../repositories/auth_repository.dart';
 
 class SignupController extends GetxController {
   final AuthRepository _authRepo = AuthRepository();
+  final ProviderRepository _providerRepo = ProviderRepository();
 
   // Form Key
   final GlobalKey<FormState> signUpFormKey = GlobalKey<FormState>();
@@ -29,11 +32,24 @@ class SignupController extends GetxController {
     isSigningUp.value = true;
 
     try {
-      // Register the user with Firebase
-      await _authRepo.registerWithEmailAndPassword(
+
+      // Registering user
+      UserCredential userCredential = await _authRepo.registerWithEmailAndPassword(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
+
+      // getting user id
+      String uid = userCredential.user!.uid;
+
+      //saving authInfo
+      await _providerRepo.saveAuthInfo(
+        uid: uid,
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        contact: phoneController.text.trim(),
+      );
+
 
       MySnackBar.showSuccess(
         title: 'Success',
@@ -75,4 +91,6 @@ class SignupController extends GetxController {
       isGoogleSigningIn.value = false;
     }
   }
+
+
 }

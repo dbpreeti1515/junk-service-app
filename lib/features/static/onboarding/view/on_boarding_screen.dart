@@ -30,7 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeIn,
       );
     } else {
-     Get.toNamed(AppRouter.signUp);
+     Get.toNamed(AppRouter.businessDetails);
     }
   }
 
@@ -114,7 +114,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 }
- 
+
 class OnboardingPage extends StatelessWidget {
   final String image;
   final String title;

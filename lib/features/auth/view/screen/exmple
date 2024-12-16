@@ -1,253 +1,528 @@
-Future<void> sendPasswordResetEmail(String email) async {
-    if (!isValidEmail(email)) {
-      throw BadRequestException('The email address is not valid.');
-    }
-    try {
-      await _auth.sendPasswordResetEmail(email: email);
-    } on FirebaseAuthException catch (e) {
-      throw _handleFirebaseAuthException(e);
-    } catch (e) {
-      throw Exception('An unexpected error occurred.');
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/constants/app_colors.dart';
+import '../../contoller/business_details_controller.dart';
+
+class BusinessHoursSection extends StatefulWidget {
+  const BusinessHoursSection({super.key});
+
+  @override
+  State<BusinessHoursSection> createState() => _BusinessHoursSectionState();
+}
+
+class _BusinessHoursSectionState extends State<BusinessHoursSection> {
+  final BusinessDetailsController _controller = Get.find<BusinessDetailsController>();
+
+  Future<void> _selectTime(BuildContext context, String day, String field) async {
+    TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (picked != null) {
+      _controller.setBusinessHours(day, field, picked.format(context));
     }
   }
 
+  @override
+  Widget build(BuildContext context) {
+    final List<String> daysOfWeek = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday'
+    ];
 
-class ForgotPasswordScreenController extends GetxController {
- TextEditingController emailController = TextEditingController();
-RxBool isLoading = false.obs;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Business Hours:',
+          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Obx(() => Column(
+          children: daysOfWeek.map((day) {
+            var dayKey = day.toLowerCase();
+            var dayData = _controller.businessHours[dayKey]!;
 
-Future<void> forgotPassword() async {
-    isLoading.value = true;
-    try {
-      FirebaseAuthService().sendPasswordResetEmail(emailController.text).then((value) {
-        MySnackBar.showSuccess(message: 'Password reset email sent successfully.');
-        isLoading.value = false;
-      }).catchError((e){
-        MySnackBar.showError(message: e.toString());
-        isLoading.value = false;
-      });
-    } catch (e) {
-      MySnackBar.showError(message: e.toString());
-      isLoading.value = false;
-    }
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      day,
+                      style: GoogleFonts.poppins(fontSize: 14),
+                    ),
+                  ),
+                  Switch(
+                    value: dayData['open'],
+                    activeColor: AppColor.mainColor,
+                    onChanged: (value) {
+                      _controller.toggleBusinessDay(dayKey, value);
+                    },
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    dayData['open'] ? 'Open' : 'Closed',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: dayData['open'] ? Colors.teal : Colors.red,
+                    ),
+                  ),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        InkWell(
+                          onTap: dayData['open']
+                              ? () => _selectTime(context, dayKey, 'openingTime')
+                              : null,
+                          child: Text(
+                            dayData['openingTime'] ?? 'Select',
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: dayData['open'] ? Colors.black : Colors.grey,
+                            ),
+                          ),
+                        ),
+                        const Text(' - ', style: TextStyle(fontSize: 12)),
+                        InkWell(
+                          onTap: dayData['open']
+                              ? () => _selectTime(context, dayKey, 'closingTime')
+                              : null,
+                          child: Text(
+                            dayData['closingTime'] ?? 'Select',
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: dayData['open'] ? Colors.black : Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        )),
+      ],
+    );
   }
 }
 
 
+////////////
+
+
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/constants/app_colors.dart';
+import '../../controllers/business_details_controller.dart';
+
+class BusinessHoursSection extends StatefulWidget {
+  const BusinessHoursSection({super.key});
+
+  @override
+  State<BusinessHoursSection> createState() => _BusinessHoursSectionState();
+}
+
+class _BusinessHoursSectionState extends State<BusinessHoursSection> {
+  final BusinessDetailsController _controller = Get.find<BusinessDetailsController>();
+
+  // Function to select time using a time picker
+  Future<void> _selectTime(BuildContext context, String day, String field) async {
+    TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (picked != null) {
+      _controller.setBusinessHours(day, field, picked.format(context));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> daysOfWeek = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday'
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Business Hours:',
+          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Obx(() => Column(
+              children: List.generate(7, (index) {
+                String dayKey = daysOfWeek[index].toLowerCase();
+                var dayData = _controller.businessHours[dayKey]!;
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          daysOfWeek[index],
+                          style: GoogleFonts.poppins(fontSize: 14),
+                        ),
+                      ),
+                      Switch(
+                        value: dayData['open'],
+                        activeColor: AppColor.mainColor,
+                        onChanged: (value) {
+                          _controller.toggleBusinessDay(dayKey, value);
+                        },
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        dayData['open'] ? 'Open' : 'Closed',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: dayData['open'] ? Colors.teal : Colors.red,
+                        ),
+                      ),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            InkWell(
+                              onTap: dayData['open']
+                                  ? () => _selectTime(context, dayKey, 'openingTime')
+                                  : null, // Disable if closed
+                              child: Text(
+                                dayData['openingTime'] ?? 'Select',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: dayData['open'] ? Colors.black : Colors.grey,
+                                ),
+                              ),
+                            ),
+                            const Text(' - ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                            InkWell(
+                              onTap: dayData['open']
+                                  ? () => _selectTime(context, dayKey, 'closingTime')
+                                  : null, // Disable if closed
+                              child: Text(
+                                dayData['closingTime'] ?? 'Select',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: dayData['open'] ? Colors.black : Colors.grey,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            )),
+      ],
+    );
+  }
+}
+
+
+
+
+
+
+///////////////////////////////////////
+
+
  import 'package:flutter/material.dart';
- import 'package:get/get.dart';
- import 'package:junk_removal_provider/controllers/forgot_password_controller.dart';
- import 'package:junk_removal_provider/utils/components/text/my_text.dart';
- import 'package:junk_removal_provider/utils/constants/app_images.dart';
- import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
- import 'package:junk_removal_provider/utils/constants/app_text.dart';
- import '../widgets/auth_button.dart';
- import '../widgets/custom_text_input.dart';
- import 'package:junk_removal_provider/utils/validators/validators.dart';
+ import 'package:google_fonts/google_fonts.dart';
+ import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 
- class EmailOtpScreen extends StatelessWidget {
-   EmailOtpScreen({super.key});
+ class BusinessHoursSection extends StatefulWidget {
+   const BusinessHoursSection({super.key});
 
-   final ForgotPasswordController forgotPasswordController = Get.put(ForgotPasswordController());
+   @override
+   State<BusinessHoursSection> createState() => _BusinessHoursSectionState();
+ }
+
+ class _BusinessHoursSectionState extends State<BusinessHoursSection> {
+   final List<String> _daysOfWeek = [
+     'Sunday',
+     'Monday',
+     'Tuesday',
+     'Wednesday',
+     'Thursday',
+     'Friday',
+     'Saturday'
+   ];
+
+   final List<bool> _daysOpenStatus =
+       List.generate(7, (index) => true); // Default to open
+   final List<TimeOfDay> _openingTimes =
+       List.generate(7, (index) => const TimeOfDay(hour: 9, minute: 0));
+   final List<TimeOfDay> _closingTimes =
+       List.generate(7, (index) => const TimeOfDay(hour: 17, minute: 0));
+
+   Future<void> _selectTime(
+       BuildContext context, int index, bool isOpeningTime) async {
+     final TimeOfDay? picked = await showTimePicker(
+       context: context,
+       initialTime: isOpeningTime ? _openingTimes[index] : _closingTimes[index],
+     );
+     if (picked != null) {
+       setState(() {
+         if (isOpeningTime) {
+           _openingTimes[index] = picked;
+         } else {
+           _closingTimes[index] = picked;
+         }
+       });
+     }
+   }
 
    @override
    Widget build(BuildContext context) {
-     return Scaffold(
-       body: SingleChildScrollView(
-         child: Padding(
-           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-           child: Form(
-             key: forgotPasswordController.phoneFormKey,
-             child: Column(
-               crossAxisAlignment: CrossAxisAlignment.center,
+     return Column(
+       crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+         Text(
+           'Business Hours:',
+           style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
+         ),
+         SizedBox(height: 8),
+         ...List.generate(7, (index) {
+           return Padding(
+             padding: const EdgeInsets.symmetric(vertical: 4),
+             child: Row(
                children: [
-                 SizedBox(height: AppSizer.vertical30),
-                 MyTextPoppins(
-                   text: AppText.emailTitle,
-                   fontWeight: FontWeight.bold,
-                   fontSize: 24,
+                 Expanded(
+                   child: Text(
+                     _daysOfWeek[index],
+                     style: GoogleFonts.poppins(fontSize: 14),
+                   ),
                  ),
-                 SizedBox(height: AppSizer.vertical5),
-                 MyTextPoppins(
-                   text: AppText.emailSubTitle,
+                 Switch(
+                   value: _daysOpenStatus[index],
+                   activeColor:
+                       AppColor.mainColor, // Adjust to match your theme color
+                   onChanged: (value) {
+                     setState(() {
+                       _daysOpenStatus[index] = value;
+                     });
+                   },
                  ),
-                 SizedBox(height: 50),
-                 CustomTextInput(
-                   hintText: 'Contact Number',
-                   svgPath: AppImages.contactIcon,
-                   isNumeric: true,
-                   controller: forgotPasswordController.phoneController,
-                   validator: Validator.validateContactNo,
+                 SizedBox(width: 2),
+                 Text(
+                   _daysOpenStatus[index] ? 'Open' : 'Closed',
+                   style: GoogleFonts.poppins(
+                     fontSize: 12,
+                     color: _daysOpenStatus[index] ? Colors.teal : Colors.red,
+                   ),
                  ),
-                 SizedBox(height: 50),
-                 Obx(() => forgotPasswordController.isLoading.value
-                     ? const CircularProgressIndicator()
-                     : AuthButton(
-                         text: "Submit",
-                         onPressed: () => forgotPasswordController.sendOtp(context),
-                       )),
+                 Expanded(
+                   child: Row(
+                     mainAxisAlignment: MainAxisAlignment.end,
+                     children: [
+                       InkWell(
+                         onTap: _daysOpenStatus[index]
+                             ? () => _selectTime(context, index, true)
+                             : null, // Disable time selection if closed
+                         child: Text(
+                           _openingTimes[index].format(context),
+                           style: GoogleFonts.poppins(
+                             fontSize: 12,
+                             color: _daysOpenStatus[index]
+                                 ? Colors.black
+                                 : Colors.grey,
+                           ),
+                         ),
+                       ),
+                       const Text(' - ', style: TextStyle(fontSize: 12)),
+                       InkWell(
+                         onTap: _daysOpenStatus[index]
+                             ? () => _selectTime(context, index, false)
+                             : null, // Disable time selection if closed
+                         child: Text(
+                           _closingTimes[index].format(context),
+                           style: GoogleFonts.poppins(
+                             fontSize: 12,
+                             color: _daysOpenStatus[index]
+                                 ? Colors.black
+                                 : Colors.grey,
+                           ),
+                         ),
+                       ),
+                     ],
+                   ),
+                 ),
                ],
              ),
-           ),
-         ),
-       ),
+           );
+         }),
+       ],
      );
    }
  }
 
 
 
+//////////////////
 
 
- import 'package:firebase_auth/firebase_auth.dart';
- import 'package:google_sign_in/google_sign_in.dart';
- import '../../../data/exceptions/firebase_auth_exception.dart';
- import '../../../utils/logging/logger.dart';
+ class BusinessDetailsScreen extends StatefulWidget {
+   const BusinessDetailsScreen({super.key});
 
- class AuthRepository {
-   final FirebaseAuth _auth = FirebaseAuth.instance;
-
-   // Get the current user
-   User? get currentUser => _auth.currentUser;
-
-   // Email and Password Sign-Up
-   Future<UserCredential> registerWithEmailAndPassword(String email, String password) async {
-     try {
-       return await _auth.createUserWithEmailAndPassword(email: email, password: password);
-     } on FirebaseAuthException catch (e) {
-       TLoggerHelper.error('Email Sign-Up Error', e);
-       throw AppFirebaseAuthException(e.code).message;
-     } catch (e) {
-       TLoggerHelper.error('Unknown Error during Sign-Up', e);
-       throw 'An unknown error occurred: $e';
-     }
-   }
-
-   // Email and Password Sign-In
-   Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
-     try {
-       return await _auth.signInWithEmailAndPassword(email: email, password: password);
-     } on FirebaseAuthException catch (e) {
-       TLoggerHelper.error('Email Sign-In Error', e);
-       throw AppFirebaseAuthException(e.code).message;
-     } catch (e) {
-       TLoggerHelper.error('Unknown Error during Sign-In', e);
-       throw 'An unknown error occurred: $e';
-     }
-   }
-
-   // Google Sign-In
-   Future<UserCredential?> signInWithGoogle() async {
-     try {
-       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-       if (googleUser == null) return null;
-
-       final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-       final credential = GoogleAuthProvider.credential(
-         accessToken: googleAuth.accessToken,
-         idToken: googleAuth.idToken,
-       );
-
-       return await _auth.signInWithCredential(credential);
-     } on FirebaseAuthException catch (e) {
-       TLoggerHelper.error('Google Sign-In Error', e);
-       throw AppFirebaseAuthException(e.code).message;
-     } catch (e) {
-       TLoggerHelper.error('Unknown Error during Google Sign-In', e);
-       throw 'An unknown error occurred: $e';
-     }
-   }
-
-   // Logout
-   Future<void> logout() async {
-     try {
-       await GoogleSignIn().signOut();
-       await _auth.signOut();
-     } catch (e) {
-       TLoggerHelper.error('Logout Error', e);
-       throw 'An error occurred during logout';
-     }
-   }
-
-   // ---------------------------- Reset Password via Phone Number ----------------------------
-
-   // Send OTP to the provided phone number
-   Future<void> sendOtpToPhoneNumber(String phoneNumber, void Function(String verificationId) onCodeSent) async {
-     try {
-       await _auth.verifyPhoneNumber(
-         phoneNumber: phoneNumber,
-         verificationCompleted: (PhoneAuthCredential credential) {
-           TLoggerHelper.info('Phone verification completed automatically.');
-         },
-         verificationFailed: (FirebaseAuthException e) {
-           TLoggerHelper.error('Phone Verification Failed', e);
-           throw AppFirebaseAuthException(e.code).message;
-         },
-         codeSent: (String verificationId, int? resendToken) {
-           TLoggerHelper.info('OTP sent to $phoneNumber');
-           onCodeSent(verificationId);
-         },
-         codeAutoRetrievalTimeout: (String verificationId) {
-           TLoggerHelper.warning('Code auto-retrieval timeout');
-         },
-       );
-     } catch (e) {
-       TLoggerHelper.error('Error sending OTP', e);
-       throw 'An error occurred while sending OTP: $e';
-     }
-   }
-
-   // Verify the OTP and sign in the user temporarily
-   Future<UserCredential> verifyOtp(String verificationId, String otp) async {
-     try {
-       PhoneAuthCredential credential = PhoneAuthProvider.credential(
-         verificationId: verificationId,
-         smsCode: otp,
-       );
-       return await _auth.signInWithCredential(credential);
-     } on FirebaseAuthException catch (e) {
-       TLoggerHelper.error('OTP Verification Error', e);
-       throw AppFirebaseAuthException(e.code).message;
-     } catch (e) {
-       TLoggerHelper.error('Unknown Error during OTP Verification', e);
-       throw 'An unknown error occurred: $e';
-     }
-   }
-
-   // Update the user's password after verifying OTP
-   Future<void> updatePassword(String newPassword) async {
-     try {
-       if (currentUser != null) {
-         await currentUser!.updatePassword(newPassword);
-         TLoggerHelper.info('Password updated successfully.');
-       } else {
-         throw 'No authenticated user found. Please sign in again.';
-       }
-     } catch (e) {
-       TLoggerHelper.error('Password Update Error', e);
-       throw 'An error occurred while updating the password: $e';
-     }
-   }
+   @override
+   State<BusinessDetailsScreen> createState() => _BusinessDetailsScreenState();
  }
 
+ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
+   final TextEditingController _companyNameController = TextEditingController();
+   final TextEditingController _descriptionController = TextEditingController();
+   final TextEditingController _addressLine1Controller = TextEditingController();
+   final TextEditingController _eircdeController = TextEditingController();
+   final TextEditingController _phoneNumberController = TextEditingController();
+   final TextEditingController _emailController = TextEditingController();
 
+   @override
+   Widget build(BuildContext context) {
+     final width = MediaQuery.of(context).size.width;
 
+     return Scaffold(
+       appBar: CustomAppBar(
+         title: 'Business Details',
+         showBackButton: true,
+       ),
+       body: SingleChildScrollView(
+         padding: const EdgeInsets.symmetric(horizontal: 16.0),
+         child: Column(
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+             const SizedBox(height: 10),
+             _buildTextField(
+                 'Company Name :', _companyNameController, 'Company Name'),
+             _buildUploadLogoSection(),
+             _buildTextField(
+                 'About the company :', _descriptionController, 'Description',
+                 maxLines: 3),
+             _buildTextField(
+                 'Address Line 1 :', _addressLine1Controller, 'Address Line 1', maxLines: 2),
 
+             _buildTextField('Eircode :', _eircdeController, 'Eircode'),
+             _buildTextField(
+                 'Phone Number :', _phoneNumberController, 'Phone Number'),
+             _buildTextField('Email :', _emailController, 'Email'),
+             const SizedBox(height: 10),
 
+             BusinessHoursSection(), // Use the new BusinessHoursSection widget
+             const SizedBox(height: 15),
+             _buildUploadButton(width),
+             const SizedBox(height: 20),
+           ],
+         ),
+       ),
+     );
+   }
 
+   Widget _buildTextField(
+       String label, TextEditingController controller, String hintText,
+       {int maxLines = 1}) {
+     return Padding(
+       padding: const EdgeInsets.only(bottom: 16.0),
+       child: Column(
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+           Text(label, style: GoogleFonts.poppins(fontSize: 14)),
+           const SizedBox(height: 6),
+           TextField(
+             controller: controller,
+             maxLines: maxLines,
+             decoration: InputDecoration(
+               hintText: hintText,
+               hintStyle: TextStyle(color: AppColor.grey),
+               border: OutlineInputBorder(
+                 borderRadius: BorderRadius.circular(8.0),
+               ),
+               contentPadding:
+                   const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+             ),
+           ),
+         ],
+       ),
+     );
+   }
 
+   Widget _buildUploadLogoSection() {
+     return Padding(
+       padding: const EdgeInsets.only(bottom: 16.0),
+       child: Column(
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+           Row(
+             children: [
+               Text('Add Logo (Optional)',
+                   style: GoogleFonts.poppins(fontSize: 14)),
+             ],
+           ),
+           const SizedBox(height: 6),
+           GestureDetector(
+             onTap: () {
+               showUploadOptions(context, (fileName) {
+                 setState(() {});
+               });
+             },
+             child: Row(
+               children: [
+                 Icon(Icons.add, color: Colors.teal),
+                 Text('Upload logo',
+                     style: GoogleFonts.poppins(color: Colors.teal)),
+               ],
+             ),
+           ),
+         ],
+       ),
+     );
+   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+   Widget _buildUploadButton(double width) {
+     return Center(
+       child: SizedBox(
+         width: width * 0.9,
+         child: ElevatedButton(
+           style: ElevatedButton.styleFrom(
+             backgroundColor: AppColor.mainColor,
+             shape: RoundedRectangleBorder(
+               borderRadius: BorderRadius.circular(10),
+             ),
+             padding: const EdgeInsets.symmetric(vertical: 16),
+           ),
+           onPressed: () {
+             // Add document upload functionality here
+            Get.toNamed(AppRouter.myServices);
+           },
+           child: Text(
+             'Save',
+             style: GoogleFonts.poppins(
+                 fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
+           ),
+         ),
+       ),
+     );
+   }
+ }

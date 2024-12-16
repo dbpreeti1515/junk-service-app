@@ -1,18 +1,44 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../data/exceptions/firebase_auth_exception.dart';
+import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/logging/logger.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Get the current user
+  // Getting the current user
   User? get currentUser => _auth.currentUser;
 
-  // Email and Password Sign-Up
-  Future<UserCredential> registerWithEmailAndPassword(String email, String password) async {
+  // String deviceToken = '';
+  //
+  // AuthRepository(){
+  //   getDeviceToken();
+  // }
+
+  // Future getDeviceToken() async {
+  //   deviceToken = await NotificationServices().getDeviceToken();
+  // }
+
+  Future<bool> isUserLoggedIn() async {
     try {
-      return await _auth.createUserWithEmailAndPassword(email: email, password: password);
+      User? user = _auth.currentUser;
+      return user != null;
+    } catch (e) {
+      // Handle any unexpected errors
+      MySnackBar.showError(
+        title: 'Failed to check login status: ${e.toString()}',
+      );
+      return false;
+    }
+  }
+
+  // Email and Password Sign-Up
+  Future<UserCredential> registerWithEmailAndPassword(
+      String email, String password) async {
+    try {
+      return await _auth.createUserWithEmailAndPassword(
+          email: email, password: password);
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Email Sign-Up Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -23,9 +49,11 @@ class AuthRepository {
   }
 
   // Email and Password Sign-In
-  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
+  Future<UserCredential> signInWithEmailAndPassword(
+      String email, String password) async {
     try {
-      return await _auth.signInWithEmailAndPassword(email: email, password: password);
+      return await _auth.signInWithEmailAndPassword(
+          email: email, password: password);
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Email Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -41,7 +69,8 @@ class AuthRepository {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
       if (googleUser == null) return null;
 
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
@@ -68,7 +97,6 @@ class AuthRepository {
     }
   }
 
-
   // -- Reset Password via Email link --
 
   bool isValidEmail(String email) {
@@ -79,17 +107,15 @@ class AuthRepository {
   // Send email
 
   Future<void> sendPasswordResetEmail(String email) async {
-     if(!isValidEmail(email)){
-       throw 'The email address is not valid.';
-     }
-     try {
-       await _auth.sendPasswordResetEmail(email: email);
-     } on FirebaseAuthException catch (e) {
-       throw AppFirebaseAuthException(e.code).message;
-     } catch (e) {
-       throw Exception('An unexpected error occurred.');
-
+    if (!isValidEmail(email)) {
+      throw 'The email address is not valid.';
+    }
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw AppFirebaseAuthException(e.code).message;
+    } catch (e) {
+      throw Exception('An unexpected error occurred.');
     }
   }
-
 }

@@ -66,7 +66,7 @@ abstract class AppRouter {
     GetPage(name: onBoarding, page: () => const OnboardingScreen()),
     GetPage(name: signUp, page: () => SignUpScreen()),
     GetPage(name: signIn, page: () => SignInScreen()),
-    GetPage(name: businessDetails, page: () => const BusinessDetailsScreen()),
+    GetPage(name: businessDetails, page: () => BusinessDetailsScreen()),
     GetPage(name: myServices, page: () => const MyServicesScreen()),
     GetPage(name: docUpload, page: () => const DocumentUploadScreen()),
     GetPage(name: emailOtp, page: () => EmailOtpScreen()),
