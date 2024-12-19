@@ -1,122 +1,143 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:junk_removal_provider/utils/constants/app_colors.dart';
-import '../../contoller/business_details_controller.dart';
+ import 'package:flutter/material.dart';
+ import 'package:get/get.dart';
+ import 'package:junk_removal_provider/utils/file_picker/file_picker_controller.dart';
+ import 'package:junk_removal_provider/utils/routing/router.dart';
+ import '../../../../utils/components/app_bar/custom_app_bar.dart';
+ import '../../../../utils/file_picker/upload_options.dart';
+ import '../../../auth/view/widgets/auth_button.dart';
 
-class BusinessHoursSection extends StatefulWidget {
-  const BusinessHoursSection({super.key});
+ class DocumentUploadScreen extends StatefulWidget {
+   const DocumentUploadScreen({super.key});
 
-  @override
-  State<BusinessHoursSection> createState() => _BusinessHoursSectionState();
-}
+   @override
+   State<DocumentUploadScreen> createState() => _DocumentUploadScreenState();
+ }
 
-class _BusinessHoursSectionState extends State<BusinessHoursSection> {
-  final BusinessDetailsController _controller = Get.find<BusinessDetailsController>();
+ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
+   final filePickerController = Get.put(FilePickerController());
+   final Map<String, String> selectedFiles = {
+     'Business ID': '',
+     'Insurance Documents': '',
+     'Waste Collection Permit': '',
+   };
 
-  Future<void> _selectTime(BuildContext context, String day, String field) async {
-    TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
+   @override
+   Widget build(BuildContext context) {
+     return Scaffold(
+       appBar: CustomAppBar(
+         title: 'Upload Business Documents',
+         showBackButton: true,
+       ),
+       body: Padding(
+         padding: const EdgeInsets.symmetric(horizontal: 24.0),
+         child: Column(
+           crossAxisAlignment: CrossAxisAlignment.center,
+           children: [
+             const Spacer(),
+             DocumentUploadField(
+               title: 'Business ID',
+               fileName: selectedFiles['Business ID']!,
+               onUploadTap: () {
+                 showUploadOptions(context, (fileName) {
+                   setState(() {
+                     selectedFiles['Business ID'] = fileName;
+                   });
+                 });
+               },
+             ),
+             DocumentUploadField(
+               title: 'Insurance Documents',
+               fileName: selectedFiles['Insurance Documents']!,
+               onUploadTap: () {
+                 showUploadOptions(context, (fileName) {
+                   setState(() {
+                     selectedFiles['Insurance Documents'] = fileName;
+                   });
+                 });
+               },
+             ),
+             DocumentUploadField(
+               title: 'Waste Collection Permit',
+               fileName: selectedFiles['Waste Collection Permit']!,
+               onUploadTap: () {
+                 showUploadOptions(context, (fileName) {
+                   setState(() {
+                     selectedFiles['Waste Collection Permit'] = fileName;
+                   });
+                 });
+               },
+             ),
+             const SizedBox(height: 50),
+             AuthButton(
+               text: 'Save',
+               onPressed: () {
+                 // Add your save functionality here
+                 Get.toNamed(AppRouter.home);
+               },
+             ),
+             const Spacer(),
+           ],
+         ),
+       ),
+     );
+   }
+ }
 
-    if (picked != null) {
-      _controller.setBusinessHours(day, field, picked.format(context));
-    }
-  }
+ class DocumentUploadField extends StatelessWidget {
+   final String title;
+   final String fileName;
+   final VoidCallback onUploadTap;
 
-  @override
-  Widget build(BuildContext context) {
-    final List<String> daysOfWeek = [
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday'
-    ];
+   const DocumentUploadField({
+     super.key,
+     required this.title,
+     required this.fileName,
+     required this.onUploadTap,
+   });
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Business Hours:',
-          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Obx(() => Column(
-          children: daysOfWeek.map((day) {
-            var dayKey = day.toLowerCase();
-            var dayData = _controller.businessHours[dayKey]!;
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      day,
-                      style: GoogleFonts.poppins(fontSize: 14),
-                    ),
-                  ),
-                  Switch(
-                    value: dayData['open'],
-                    activeColor: AppColor.mainColor,
-                    onChanged: (value) {
-                      _controller.toggleBusinessDay(dayKey, value);
-                    },
-                  ),
-                  const SizedBox(width: 2),
-                  Text(
-                    dayData['open'] ? 'Open' : 'Closed',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: dayData['open'] ? Colors.teal : Colors.red,
-                    ),
-                  ),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        InkWell(
-                          onTap: dayData['open']
-                              ? () => _selectTime(context, dayKey, 'openingTime')
-                              : null,
-                          child: Text(
-                            dayData['openingTime'] ?? 'Select',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              color: dayData['open'] ? Colors.black : Colors.grey,
-                            ),
-                          ),
-                        ),
-                        const Text(' - ', style: TextStyle(fontSize: 12)),
-                        InkWell(
-                          onTap: dayData['open']
-                              ? () => _selectTime(context, dayKey, 'closingTime')
-                              : null,
-                          child: Text(
-                            dayData['closingTime'] ?? 'Select',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              color: dayData['open'] ? Colors.black : Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
-        )),
-      ],
-    );
-  }
-}
-
+   @override
+   Widget build(BuildContext context) {
+     return GestureDetector(
+       onTap: onUploadTap,
+       child: Container(
+         margin: const EdgeInsets.only(bottom: 16.0),
+         padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16.0),
+         decoration: BoxDecoration(
+           color: Colors.grey[100],
+           borderRadius: BorderRadius.circular(8.0),
+           border: Border.all(color: Colors.grey.shade300),
+         ),
+         child: Row(
+           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+           children: [
+             Text(
+               title,
+               style: const TextStyle(
+                 fontSize: 14,
+                 fontWeight: FontWeight.w500,
+               ),
+             ),
+             Container(
+               padding:
+                   const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+               decoration: BoxDecoration(
+                 color: Colors.grey.shade200,
+                 borderRadius: BorderRadius.circular(4.0),
+               ),
+               child: Text(
+                 fileName.isNotEmpty ? fileName : 'Upload file',
+                 style: const TextStyle(
+                   color: Colors.grey,
+                   fontSize: 12,
+                 ),
+               ),
+             ),
+           ],
+         ),
+       ),
+     );
+   }
+ }
 
 ////////////
 
@@ -241,6 +262,259 @@ class _BusinessHoursSectionState extends State<BusinessHoursSection> {
     );
   }
 }
+
+//////////////////////////////
+myservices-screen
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
+import 'package:junk_removal_provider/utils/constants/app_colors.dart';
+
+import '../../../../utils/routing/router.dart';
+import '../widgets/service_cards.dart';
+
+class MyServicesScreen extends StatefulWidget {
+  const MyServicesScreen({super.key});
+
+  @override
+  State<MyServicesScreen> createState() => _MyServicesScreenState();
+}
+
+class _MyServicesScreenState extends State<MyServicesScreen> {
+  int _selectedIndex = 0;
+
+  final List<Map<String, String>> services = [
+    {'title': 'Junk Removal', 'icon': 'assets/icons/vehicle.svg'},
+    {'title': 'Commercial Junk Removal', 'icon': 'assets/icons/commercial.svg'},
+    {'title': 'House Clearance', 'icon': 'assets/icons/house.svg'},
+    {'title': 'Shed Removal', 'icon': 'assets/icons/shed.svg'},
+    {'title': '   Single Item', 'icon': 'assets/icons/item.svg'},
+    {'title': 'Kitchen Removal', 'icon': 'assets/icons/kitchen.svg'},
+    {'title': 'Garden Waste', 'icon': 'assets/icons/garden.svg'},
+  ];
+
+  final List<Map<String, String>> skipHireServices = [
+    {'title': '2 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
+    {'title': '4 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
+    {'title': '6 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
+    {'title': '8 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
+  ];
+
+  late List<bool> selectedServices;
+  late List<bool> selectedSkipHireServices;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedServices = List<bool>.filled(services.length, false);
+    selectedSkipHireServices = List<bool>.filled(skipHireServices.length, false);
+  }
+
+  void toggleSelection(int index) {
+    setState(() {
+      selectedServices[index] = !selectedServices[index];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBar(
+        title: 'My Services',
+        showBackButton: true,
+      ),
+      body: Column(
+        children: [
+          // Custom Tab Bar Replacement
+          Container(
+            margin: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildOptionButton(
+                  context,
+                  label: 'Junk Removal',
+                  isSelected: _selectedIndex == 0,
+                  onTap: () => setState(() => _selectedIndex = 0),
+                ),
+                _buildOptionButton(
+                  context,
+                  label: 'Skip Hire',
+                  isSelected: _selectedIndex == 1,
+                  onTap: () => setState(() => _selectedIndex = 1),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _selectedIndex == 0 ? _buildJunkTab() : _buildSkipTab(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptionButton(BuildContext context,
+      {required String label,
+      required bool isSelected,
+      required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        width: MediaQuery.of(context).size.width * 0.4,
+        decoration: BoxDecoration(
+          color: isSelected ? AppColor.mainColor : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              spreadRadius: 2,
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildJunkTab() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+
+          Expanded(
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 3 / 4,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: services.length,
+              itemBuilder: (context, index) {
+               final service = services[index];
+                       return Obx(() => ServiceCard(
+                             title: service['title']!,
+                             iconPath: service['icon']!,
+                             isSelected:
+                                 _controller.selectedJunkServices.contains(service['title']!),
+                             onTap: () => _controller.toggleJunkService(service['title']!),
+                           ));
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () async => await _controller.saveSelectedServices(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.mainColor,
+                padding: const EdgeInsets.symmetric(vertical: 14.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Add Services',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkipTab() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 16),
+          Text(
+            'Skip Hire',
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColor.mainColor,
+            ),
+          ),
+          const Divider(color: AppColor.mainColor, thickness: 1),
+          const SizedBox(height: 16),
+          Expanded(
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 3 / 4,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: skipHireServices.length,
+              itemBuilder: (context, index) {
+                final skip = skipHireServices[index];
+                        return Obx(() => SkipServiceCard(
+                              title: skip['title']!,
+                              iconPath: skip['icon']!,
+                              isSelected:
+                                  _controller.selectedSkipHireServices.contains(skip['title']!),
+                              onTap: () => _controller.toggleSkipService(skip['title']!),
+                            ));
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                onPressed: () async => await _controller.saveSelectedServices(),
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColor.mainColor,
+                padding: const EdgeInsets.symmetric(vertical: 14.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Add Services',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+
 
 
 
@@ -383,146 +657,3 @@ class _BusinessHoursSectionState extends State<BusinessHoursSection> {
 
 
 //////////////////
-
-
- class BusinessDetailsScreen extends StatefulWidget {
-   const BusinessDetailsScreen({super.key});
-
-   @override
-   State<BusinessDetailsScreen> createState() => _BusinessDetailsScreenState();
- }
-
- class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
-   final TextEditingController _companyNameController = TextEditingController();
-   final TextEditingController _descriptionController = TextEditingController();
-   final TextEditingController _addressLine1Controller = TextEditingController();
-   final TextEditingController _eircdeController = TextEditingController();
-   final TextEditingController _phoneNumberController = TextEditingController();
-   final TextEditingController _emailController = TextEditingController();
-
-   @override
-   Widget build(BuildContext context) {
-     final width = MediaQuery.of(context).size.width;
-
-     return Scaffold(
-       appBar: CustomAppBar(
-         title: 'Business Details',
-         showBackButton: true,
-       ),
-       body: SingleChildScrollView(
-         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-         child: Column(
-           crossAxisAlignment: CrossAxisAlignment.start,
-           children: [
-             const SizedBox(height: 10),
-             _buildTextField(
-                 'Company Name :', _companyNameController, 'Company Name'),
-             _buildUploadLogoSection(),
-             _buildTextField(
-                 'About the company :', _descriptionController, 'Description',
-                 maxLines: 3),
-             _buildTextField(
-                 'Address Line 1 :', _addressLine1Controller, 'Address Line 1', maxLines: 2),
-
-             _buildTextField('Eircode :', _eircdeController, 'Eircode'),
-             _buildTextField(
-                 'Phone Number :', _phoneNumberController, 'Phone Number'),
-             _buildTextField('Email :', _emailController, 'Email'),
-             const SizedBox(height: 10),
-
-             BusinessHoursSection(), // Use the new BusinessHoursSection widget
-             const SizedBox(height: 15),
-             _buildUploadButton(width),
-             const SizedBox(height: 20),
-           ],
-         ),
-       ),
-     );
-   }
-
-   Widget _buildTextField(
-       String label, TextEditingController controller, String hintText,
-       {int maxLines = 1}) {
-     return Padding(
-       padding: const EdgeInsets.only(bottom: 16.0),
-       child: Column(
-         crossAxisAlignment: CrossAxisAlignment.start,
-         children: [
-           Text(label, style: GoogleFonts.poppins(fontSize: 14)),
-           const SizedBox(height: 6),
-           TextField(
-             controller: controller,
-             maxLines: maxLines,
-             decoration: InputDecoration(
-               hintText: hintText,
-               hintStyle: TextStyle(color: AppColor.grey),
-               border: OutlineInputBorder(
-                 borderRadius: BorderRadius.circular(8.0),
-               ),
-               contentPadding:
-                   const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-             ),
-           ),
-         ],
-       ),
-     );
-   }
-
-   Widget _buildUploadLogoSection() {
-     return Padding(
-       padding: const EdgeInsets.only(bottom: 16.0),
-       child: Column(
-         crossAxisAlignment: CrossAxisAlignment.start,
-         children: [
-           Row(
-             children: [
-               Text('Add Logo (Optional)',
-                   style: GoogleFonts.poppins(fontSize: 14)),
-             ],
-           ),
-           const SizedBox(height: 6),
-           GestureDetector(
-             onTap: () {
-               showUploadOptions(context, (fileName) {
-                 setState(() {});
-               });
-             },
-             child: Row(
-               children: [
-                 Icon(Icons.add, color: Colors.teal),
-                 Text('Upload logo',
-                     style: GoogleFonts.poppins(color: Colors.teal)),
-               ],
-             ),
-           ),
-         ],
-       ),
-     );
-   }
-
-   Widget _buildUploadButton(double width) {
-     return Center(
-       child: SizedBox(
-         width: width * 0.9,
-         child: ElevatedButton(
-           style: ElevatedButton.styleFrom(
-             backgroundColor: AppColor.mainColor,
-             shape: RoundedRectangleBorder(
-               borderRadius: BorderRadius.circular(10),
-             ),
-             padding: const EdgeInsets.symmetric(vertical: 16),
-           ),
-           onPressed: () {
-             // Add document upload functionality here
-            Get.toNamed(AppRouter.myServices);
-           },
-           child: Text(
-             'Save',
-             style: GoogleFonts.poppins(
-                 fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
-           ),
-         ),
-       ),
-     );
-   }
- }

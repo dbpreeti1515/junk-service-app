@@ -1,6 +1,10 @@
+import 'dart:io';
+
+// import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/routing/router.dart';
 import '../../auth/repositories/provider_repository.dart';
@@ -14,6 +18,9 @@ class BusinessDetailsController extends GetxController {
   final eircodeController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final emailController = TextEditingController();
+
+  var logoFile = Rxn<File>();
+  var companyLogoUrl = ''.obs;
 
   var businessHours = <String, Map<String, dynamic>>{
     'monday': {
@@ -53,6 +60,8 @@ class BusinessDetailsController extends GetxController {
     },
   }.obs;
 
+  var isLoading = false.obs;
+
   // Toggle the open/closed status for a specific day
   void toggleBusinessDay(String day, bool isOpen) {
     businessHours[day]!['open'] = isOpen;
@@ -69,8 +78,6 @@ class BusinessDetailsController extends GetxController {
     businessHours.refresh();
   }
 
-  var isLoading = false.obs;
-
   Future<void> pickTime(BuildContext context, String day, String field) async {
     TimeOfDay? pickedTime = await showTimePicker(
       context: context,
@@ -84,10 +91,14 @@ class BusinessDetailsController extends GetxController {
     }
   }
 
+
+
   Future<void> saveBusinessDetails() async {
     isLoading.value = true;
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
+
+      // String? logoUrl = await _uploadLogoToStorage();
 
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
@@ -97,6 +108,7 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
+        // 'companyLogo': logoUrl ?? '',
       };
 
       await _providerRepository.saveBusinessInfo(
@@ -113,4 +125,45 @@ class BusinessDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  // Function to pick image
+  Future<void> pickLogoImage() async {
+    final picker = ImagePicker();
+
+    try {
+      final XFile? pickedFile =
+          await picker.pickImage(source: ImageSource.gallery);
+
+      if (pickedFile != null) {
+        logoFile.value = File(pickedFile.path);
+      }
+    } catch (e) {
+      // print("Error picking image: $e");
+      MySnackBar.showError(title: 'Error picking Image');
+    }
+  }
+
+  // Function to clear the selected logo
+  void clearLogo() {
+    logoFile.value = null;
+  }
+
+  // Upload logo to Firebase Storage
+  // Future<String?> _uploadLogoToStorage() async {
+  //   if (logoFile.value == null) return null;
+  //
+  //   try {
+  //     String uid = FirebaseAuth.instance.currentUser!.uid;
+  //     String fileName = 'logos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+  //     Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+  //     await storageRef.putFile(logoFile.value!);
+  //
+  //     // Get download URL
+  //     String downloadUrl = await storageRef.getDownloadURL();
+  //     return downloadUrl;
+  //   } catch (e) {
+  //     MySnackBar.showError(title: 'Error uploading logo: $e');
+  //     return null;
+  //   }
+  // }
 }

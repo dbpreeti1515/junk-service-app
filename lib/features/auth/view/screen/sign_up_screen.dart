@@ -78,7 +78,9 @@ class SignUpScreen extends StatelessWidget {
                   ),
                   SizedBox(height: AppSizer.vertical10),
                   signUpController.isSigningUp.value
-                      ? const CircularProgressIndicator()
+                      ? const CircularProgressIndicator(
+                          color: AppColor.mainColor,
+                        )
                       : AuthButton(
                           text: AppText.signupTitle,
                           onPressed: () => signUpController.signUp(context),
@@ -119,7 +121,9 @@ class SignUpScreen extends StatelessWidget {
                   ),
                   SizedBox(height: AppSizer.vertical10),
                   signUpController.isGoogleSigningIn.value
-                      ? const CircularProgressIndicator()
+                      ? const CircularProgressIndicator(
+                          color: AppColor.mainColor,
+                        )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -128,7 +132,7 @@ class SignUpScreen extends StatelessWidget {
                               onPressed: () =>
                                   signUpController.signInWithGoogle(context),
                             ),
-                            const SizedBox(width: 10),
+                            SizedBox(width: 10),
                             IconButton(
                               icon: SvgPicture.asset(AppImages.facebookIcon),
                               onPressed: () {},

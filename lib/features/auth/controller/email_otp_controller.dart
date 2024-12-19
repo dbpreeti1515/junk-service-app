@@ -14,27 +14,24 @@ class EmailOtpController extends GetxController {
   Future<void> resetPassword() async {
     isLoading.value = true;
     try {
-      _authRepository.sendPasswordResetEmail(emailController.text).then((value) {
-        MySnackBar.showSuccess(title: 'Password reset email sent successfully.');
+      _authRepository
+          .sendPasswordResetEmail(emailController.text)
+          .then((value) {
+        MySnackBar.showSuccess(
+            title: 'Password reset email sent successfully.');
         isLoading.value = false;
-      }).catchError((e){
+      }).catchError((e) {
         MySnackBar.showError(message: e.toString(), title: 'Error');
         isLoading.value = false;
       });
-    } catch (e){
+    } catch (e) {
       MySnackBar.showError(message: e.toString(), title: 'Error');
       isLoading.value = false;
     }
   }
-
-
-
-
-
-
-  // @override
-  // void dispose() {
-  //   emailController.dispose();
-  //   super.dispose();
-  // }
 }
+// @override
+// void dispose() {
+//   emailController.dispose();
+//   super.dispose();
+// }

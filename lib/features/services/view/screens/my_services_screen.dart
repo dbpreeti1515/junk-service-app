@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
-import 'package:junk_removal_provider/utils/constants/app_colors.dart';
-
-import '../../../utils/routing/router.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import '../../../../utils/components/app_bar/custom_app_bar.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../controller/my_services_controller.dart';
 import '../widgets/service_cards.dart';
 
 class MyServicesScreen extends StatefulWidget {
@@ -15,6 +14,7 @@ class MyServicesScreen extends StatefulWidget {
 }
 
 class _MyServicesScreenState extends State<MyServicesScreen> {
+  final MyServicesController _controller = Get.put(MyServicesController());
   int _selectedIndex = 0;
 
   final List<Map<String, String>> services = [
@@ -34,22 +34,6 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     {'title': '8 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
   ];
 
-  late List<bool> selectedServices;
-  late List<bool> selectedSkipHireServices;
-
-  @override
-  void initState() {
-    super.initState();
-    selectedServices = List<bool>.filled(services.length, false);
-    selectedSkipHireServices = List<bool>.filled(skipHireServices.length, false);
-  }
-
-  void toggleSelection(int index) {
-    setState(() {
-      selectedServices[index] = !selectedServices[index];
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,46 +43,34 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
       ),
       body: Column(
         children: [
-          // Custom Tab Bar Replacement
+          // Tab Bar
           Container(
             margin: const EdgeInsets.all(16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildOptionButton(
-                  context,
-                  label: 'Junk Removal',
-                  isSelected: _selectedIndex == 0,
-                  onTap: () => setState(() => _selectedIndex = 0),
-                ),
-                _buildOptionButton(
-                  context,
-                  label: 'Skip Hire',
-                  isSelected: _selectedIndex == 1,
-                  onTap: () => setState(() => _selectedIndex = 1),
-                ),
+                _buildOptionButton('Junk Removal', 0),
+                _buildOptionButton('Skip Hire', 1),
               ],
             ),
           ),
           Expanded(
             child: _selectedIndex == 0 ? _buildJunkTab() : _buildSkipTab(),
           ),
+          // Save Button
         ],
       ),
     );
   }
 
-  Widget _buildOptionButton(BuildContext context,
-      {required String label,
-      required bool isSelected,
-      required VoidCallback onTap}) {
+  Widget _buildOptionButton(String label, int index) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => setState(() => _selectedIndex = index),
       child: Container(
         height: 48,
         width: MediaQuery.of(context).size.width * 0.4,
         decoration: BoxDecoration(
-          color: isSelected ? AppColor.mainColor : Colors.white,
+          color: _selectedIndex == index ? AppColor.mainColor : Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
@@ -113,7 +85,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.black,
+            color: _selectedIndex == index ? Colors.white : Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -123,21 +95,10 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 
   Widget _buildJunkTab() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 16),
-          Text(
-            'Junk Removal',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColor.mainColor,
-            ),
-          ),
-          const Divider(color: AppColor.mainColor, thickness: 1),
-          const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -149,12 +110,14 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
               itemCount: services.length,
               itemBuilder: (context, index) {
                 final service = services[index];
-                return ServiceCard(
-                  title: service['title']!,
-                  iconPath: service['icon']!,
-                  isSelected: selectedServices[index],
-                  onTap: () => toggleSelection(index),
-                );
+                return Obx(() => ServiceCard(
+                      title: service['title']!,
+                      iconPath: service['icon']!,
+                      isSelected: _controller.selectedJunkServices
+                          .contains(service['title']!),
+                      onTap: () =>
+                          _controller.toggleJunkService(service['title']!),
+                    ));
               },
             ),
           ),
@@ -162,9 +125,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                Get.toNamed(AppRouter.docUpload);
-              },
+              onPressed: () async => await _controller.saveSelectedServices(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.mainColor,
                 padding: const EdgeInsets.symmetric(vertical: 14.0),
@@ -172,13 +133,11 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: Text(
-                'Add Services',
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+              child: MyTextPoppins(
+                text: 'Add Services',
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -190,21 +149,10 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 
   Widget _buildSkipTab() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 16),
-          Text(
-            'Skip Hire',
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColor.mainColor,
-            ),
-          ),
-          const Divider(color: AppColor.mainColor, thickness: 1),
-          const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -215,13 +163,15 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
               ),
               itemCount: skipHireServices.length,
               itemBuilder: (context, index) {
-                final service = skipHireServices[index];
-                return SkipServiceCard(
-                  title: service['title']!,
-                  iconPath: service['icon']!,
-                  isSelected: selectedServices[index],
-                  onTap: () => toggleSelection(index),
-                );
+                final skip = skipHireServices[index];
+                return Obx(() => SkipServiceCard(
+                      title: skip['title']!,
+                      iconPath: skip['icon']!,
+                      isSelected: _controller.selectedSkipHireServices
+                          .contains(skip['title']!),
+                      onTap: () =>
+                          _controller.toggleSkipService(skip['title']!),
+                    ));
               },
             ),
           ),
@@ -229,9 +179,9 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                Get.toNamed(AppRouter.docUpload);
-              },
+              onPressed: _controller.isLoading.value
+                  ? null
+                  : _controller.saveSelectedServices,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.mainColor,
                 padding: const EdgeInsets.symmetric(vertical: 14.0),
@@ -239,14 +189,14 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: Text(
-                'Add Services',
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: _controller.isLoading.value
+                  ? const CircularProgressIndicator(color: AppColor.white)
+                  : MyTextPoppins(
+                      text: 'Add Services',
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
             ),
           ),
           const SizedBox(height: 16),
@@ -256,6 +206,4 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
   }
 }
 
-
-
-
+//() async => await _controller.saveSelectedServices(),

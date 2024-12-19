@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart'; 
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 
 import '../../../../utils/constants/app_colors.dart';
@@ -20,7 +20,9 @@ class BidsSection extends StatelessWidget {
                 style: GoogleFonts.poppins(
                     fontSize: 16, fontWeight: FontWeight.bold)),
             TextButton(
-              onPressed: () {context.push(AppRouter.bids);},
+              onPressed: () {
+                Get.toNamed(AppRouter.bids);
+              },
               child: Text("View All",
                   style: TextStyle(
                     color: AppColor.black,
@@ -62,7 +64,9 @@ class _BidCard extends StatelessWidget {
             ],
           ),
           ElevatedButton(
-            onPressed: () {context.push(AppRouter.placeBid);},
+            onPressed: () {
+              Get.toNamed(AppRouter.bids);
+            },
             style:
                 ElevatedButton.styleFrom(backgroundColor: AppColor.mainColor),
             child: Text('Bid Now',

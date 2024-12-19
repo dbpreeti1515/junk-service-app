@@ -14,7 +14,7 @@ import 'package:junk_removal_provider/features/notification/notification_screen.
 import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/profile_management_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/settings_screen.dart';
-import 'package:junk_removal_provider/features/services/screens/my_services_screen.dart';
+import 'package:junk_removal_provider/features/services/view/screens/my_services_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/bank_details.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/contact_us_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/feedback_screen.dart';

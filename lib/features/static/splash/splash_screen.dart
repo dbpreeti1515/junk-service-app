@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // Navigate to the next screen after a delay
     Future.delayed(const Duration(seconds: 3), () {
-     Get.toNamed(AppRouter.onBoarding);
+     Get.offAllNamed(AppRouter.docUpload);
     });
   }
 

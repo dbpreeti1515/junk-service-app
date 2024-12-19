@@ -1,0 +1,56 @@
+import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
+import 'package:junk_removal_provider/utils/routing/router.dart';
+import '../../auth/repositories/provider_repository.dart';
+
+class MyServicesController extends GetxController {
+  final ProviderRepository _providerRepository = ProviderRepository();
+
+  // Selected services for Junk and Skip
+  var selectedJunkServices = <String>[].obs;
+  var selectedSkipHireServices = <String>[].obs;
+
+  var isLoading = false.obs;
+
+  // Toggle selection for Junk Services
+  void toggleJunkService(String serviceName) {
+    if (selectedJunkServices.contains(serviceName)) {
+      selectedJunkServices.remove(serviceName);
+    } else {
+      selectedJunkServices.add(serviceName);
+    }
+  }
+
+  // Toggle selection for Skip Hire Services
+  void toggleSkipService(String serviceName) {
+    if (selectedSkipHireServices.contains(serviceName)) {
+      selectedSkipHireServices.remove(serviceName);
+    } else {
+      selectedSkipHireServices.add(serviceName);
+    }
+  }
+
+  // Save selected services to Firestore
+  Future<void> saveSelectedServices() async {
+    isLoading.value = true;
+    try {
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+
+      Map<String, dynamic> services = {
+        'junkService': selectedJunkServices,
+        'skipServices': selectedSkipHireServices,
+      };
+
+      await _providerRepository.saveServices(uid, services);
+
+      MySnackBar.showSuccess(title: 'Services saved successfully!');
+
+      Get.toNamed(AppRouter.docUpload);
+    } catch (e) {
+      MySnackBar.showError(title: 'Error saving Services details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+}

@@ -67,7 +67,7 @@ class SignInScreen extends StatelessWidget {
                       ),
                     ),
                     signInController.isSignIn.value
-                        ? const CircularProgressIndicator()
+                        ? const CircularProgressIndicator(color: AppColor.mainColor,)
                         : AuthButton(
                             text: AppText.loginTitle,
                             onPressed: () => signInController.signIn(context),

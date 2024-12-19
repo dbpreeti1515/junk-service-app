@@ -1,51 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:junk_removal_provider/utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../contoller/business_details_controller.dart';
 
-class BusinessHoursSection extends StatefulWidget {
-  const BusinessHoursSection({super.key});
+class BusinessHoursSection extends StatelessWidget {
+  BusinessHoursSection({super.key});
 
-  @override
-  State<BusinessHoursSection> createState() => _BusinessHoursSectionState();
-}
-
-class _BusinessHoursSectionState extends State<BusinessHoursSection> {
-  final List<String> _daysOfWeek = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday'
-  ];
-
-  final List<bool> _daysOpenStatus =
-      List.generate(7, (index) => true); // Default to open
-  final List<TimeOfDay> _openingTimes =
-      List.generate(7, (index) => const TimeOfDay(hour: 9, minute: 0));
-  final List<TimeOfDay> _closingTimes =
-      List.generate(7, (index) => const TimeOfDay(hour: 17, minute: 0));
-
-  Future<void> _selectTime(
-      BuildContext context, int index, bool isOpeningTime) async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: isOpeningTime ? _openingTimes[index] : _closingTimes[index],
-    );
-    if (picked != null) {
-      setState(() {
-        if (isOpeningTime) {
-          _openingTimes[index] = picked;
-        } else {
-          _closingTimes[index] = picked;
-        }
-      });
-    }
-  }
+  final BusinessDetailsController _controller =
+      Get.find<BusinessDetailsController>();
 
   @override
   Widget build(BuildContext context) {
+    final List<String> daysOfWeek = [
+      'sunday',
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday'
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,76 +29,98 @@ class _BusinessHoursSectionState extends State<BusinessHoursSection> {
           'Business Hours:',
           style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 8),
-        ...List.generate(7, (index) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _daysOfWeek[index],
-                    style: GoogleFonts.poppins(fontSize: 14),
-                  ),
-                ),
-                Switch(
-                  value: _daysOpenStatus[index],
-                  activeColor:
-                      AppColor.mainColor, // Adjust to match your theme color
-                  onChanged: (value) {
-                    setState(() {
-                      _daysOpenStatus[index] = value;
-                    });
-                  },
-                ),
-                SizedBox(width: 2),
-                Text(
-                  _daysOpenStatus[index] ? 'Open' : 'Closed',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: _daysOpenStatus[index] ? Colors.teal : Colors.red,
-                  ),
-                ),
-                Expanded(
+        const SizedBox(height: 8),
+        Obx(() => Column(
+              children: List.generate(7, (index) {
+                String day = daysOfWeek[index];
+                var dayData = _controller.businessHours[day]!;
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      InkWell(
-                        onTap: _daysOpenStatus[index]
-                            ? () => _selectTime(context, index, true)
-                            : null,
+                      // Day label
+                      Expanded(
                         child: Text(
-                          _openingTimes[index].format(context),
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: _daysOpenStatus[index]
-                                ? Colors.black
-                                : Colors.grey,
-                          ),
+                          day.capitalizeFirst ?? '',
+                          style: GoogleFonts.poppins(fontSize: 14),
                         ),
                       ),
-                      const Text(' - ', style: TextStyle(fontSize: 12)),
-                      InkWell(
-                        onTap: _daysOpenStatus[index]
-                            ? () => _selectTime(context, index, false)
-                            : null, // Disable time selection if closed
-                        child: Text(
-                          _closingTimes[index].format(context),
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: _daysOpenStatus[index]
-                                ? Colors.black
-                                : Colors.grey,
-                          ),
+
+                      // Open/Closed Switch
+                      Switch(
+                        value: dayData['open'],
+                        activeColor: AppColor.mainColor,
+                        onChanged: (value) {
+                          _controller.toggleBusinessDay(day, value);
+
+                          // Restore default timings when opened again
+                          if (value) {
+                            _controller.businessHours[day]!['openingTime'] =
+                                '9:00 AM';
+                            _controller.businessHours[day]!['closingTime'] =
+                                '5:00 PM';
+                            _controller.businessHours.refresh();
+                          }
+                        },
+                      ),
+                      const SizedBox(width: 2),
+
+                      // Open/Closed Label
+                      Text(
+                        dayData['open'] ? 'Open' : 'Closed',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: dayData['open'] ? Colors.teal : Colors.red,
+                        ),
+                      ),
+
+                      // Timings Section
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            InkWell(
+                              onTap: dayData['open']
+                                  ? () => _controller.pickTime(
+                                      context, day, 'openingTime')
+                                  : null, // Disable if closed
+                              child: Text(
+                                dayData['openingTime'] ?? '9:00 AM',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: dayData['open']
+                                      ? Colors.black
+                                      : Colors.grey,
+                                ),
+                              ),
+                            ),
+                            const Text(' - ',
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey)),
+                            InkWell(
+                              onTap: dayData['open']
+                                  ? () => _controller.pickTime(
+                                      context, day, 'closingTime')
+                                  : null, // Disable if closed
+                              child: Text(
+                                dayData['closingTime'] ?? '5:00 PM',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: dayData['open']
+                                      ? Colors.black
+                                      : Colors.grey,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          );
-        }),
+                );
+              }),
+            )),
       ],
     );
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -34,7 +34,7 @@ class FeaturedJobCard extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () {
-                  context.push(AppRouter.myJobs);
+                  Get.toNamed(AppRouter.myJobs);
                 },
                 child: Text(
                   "View All",
@@ -93,7 +93,7 @@ class FeaturedJobCard extends StatelessWidget {
               // "Place Bid" Button
               OutlinedButton.icon(
                 onPressed: () {
-                  context.push(AppRouter.placeBid);
+                  Get.toNamed(AppRouter.placeBid);
                 },
                 icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
                 label: Text(
@@ -120,5 +120,3 @@ class FeaturedJobCard extends StatelessWidget {
     );
   }
 }
-
- 

@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/routing/router.dart';
-import '../../../services/widgets/service_cards.dart';
+import '../../../services/view/widgets/service_cards.dart';
 import '../../widgets/skip_hire_card.dart';
 
 class ProfileManagementScreen extends StatefulWidget {
