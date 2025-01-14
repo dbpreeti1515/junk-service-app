@@ -17,8 +17,11 @@ class ProviderRepository {
           'name': name,
           'email': email,
           'contact': contact,
+          'userId': uid,
           'createdAt': FieldValue.serverTimestamp(),
-        }
+        },
+        'isRegistered': false,
+        'status': true,
       }, SetOptions(merge: true));
     } catch (e) {
       TLoggerHelper.error('Fire-store AuthInfo Save Error', e);
@@ -36,6 +39,7 @@ class ProviderRepository {
     }, SetOptions(merge: true));
   }
 
+ // Function to save business documents
   Future<void> saveBusinessDoc(
       String uid, Map<String, dynamic> businessDoc) async {
     await _firestore.collection('providers').doc(uid).set({
@@ -43,6 +47,7 @@ class ProviderRepository {
     }, SetOptions(merge: true));
   }
 
+  // Function to save services
   Future<void> saveServices(String uid, Map<String, dynamic> services) async {
     await _firestore.collection('providers').doc(uid).set({
       'services': services,

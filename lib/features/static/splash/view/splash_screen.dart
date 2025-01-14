@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:get/get.dart";
 import "package:junk_removal_provider/utils/routing/router.dart";
-import "../../../utils/constants/app_images.dart";
+import "../../../../utils/constants/app_images.dart";
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     // Navigate to the next screen after a delay
     Future.delayed(const Duration(seconds: 3), () {
-     Get.offAllNamed(AppRouter.docUpload);
+     Get.offAllNamed(AppRouter.onBoarding);
     });
   }
 
@@ -60,3 +60,11 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
+
+
+
+
+
+
+
+ 

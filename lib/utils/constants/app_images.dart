@@ -7,11 +7,12 @@ class AppImages {
   static const onboarding1 = 'assets/images/onboarding1.png';
   static const onboarding2 = 'assets/images/onboarding2.png';
   static const onboarding3 = 'assets/images/onboarding3.png';
+  static const skipMain = 'assets/images/skip_hire_main.png';
 
   // -- Background Decorations
   static const one = 'assets/images/one.svg';
   static const two = 'assets/images/two.svg';
-  static const three = 'assets/images/three.svg';
+  static const three = 'assets/images/three.svg'; 
 
   // -- Logo
   static const logo = 'assets/images/logo.png';

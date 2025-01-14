@@ -22,7 +22,7 @@ import 'package:junk_removal_provider/features/settings/view/screens/notificatio
 import 'package:junk_removal_provider/features/settings/view/screens/privacy_policy.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/rating_review_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
-import 'package:junk_removal_provider/features/static/splash/splash_screen.dart';
+import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 

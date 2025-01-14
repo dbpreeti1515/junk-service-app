@@ -30,7 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeIn,
       );
     } else {
-     Get.toNamed(AppRouter.businessDetails);
+     Get.offNamed(AppRouter.signUp);
     }
   }
 
@@ -63,7 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               // 2nd Page with custom curve height
               OnboardingPageSecond(
-                image: AppImages.onboarding2,
+                image: AppImages.skipMain,
                title: AppText.onboardingTitle2,
                 subtitle: AppText.onboardingSubtitle2,
                 backgroundImage: AppImages.two,
