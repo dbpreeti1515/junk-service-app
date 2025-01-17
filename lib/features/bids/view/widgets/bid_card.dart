@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart'; 
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
-import '../../../../utils/routing/router.dart'; 
+import '../../../../utils/routing/router.dart';
 
 class BidCard extends StatelessWidget {
-  final String iconPath; 
+  final String iconPath;
   final String title;
   final String customerName;
   final String location;
@@ -15,7 +15,7 @@ class BidCard extends StatelessWidget {
   final String date;
   final String primaryButtonText;
   final String secondaryButtonText;
-  final String secondaryButtonIconPath;  
+  final String secondaryButtonIconPath;
 
   const BidCard({
     super.key,
@@ -139,7 +139,7 @@ class BidCard extends StatelessWidget {
 }
 
 class JobCard extends StatelessWidget {
-  final String iconPath;  
+  final String iconPath;
   final String title;
   final String customerName;
   final String location;
@@ -147,7 +147,7 @@ class JobCard extends StatelessWidget {
   final String date;
   final String primaryButtonText;
   final String secondaryButtonText;
-  final String secondaryButtonIconPath;  
+  final String secondaryButtonIconPath;
 
   const JobCard({
     super.key,
@@ -213,9 +213,7 @@ class JobCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    
-                  },
+                  onPressed: () {},
                   icon: SvgPicture.asset(AppImages.placeBidIcon),
                   label: Text(
                     secondaryButtonText,

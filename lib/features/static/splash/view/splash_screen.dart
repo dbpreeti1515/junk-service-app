@@ -62,6 +62,31 @@ class _SplashScreenState extends State<SplashScreen>
 }
 
 
+// import "package:flutter/material.dart";
+// import "package:get/get.dart"; 
+// import "package:junk_removal_provider/utils/constants/app_images.dart";
+
+// import "../controller/splash_screen_controller";
+
+// class SplashScreen extends StatelessWidget {
+//   const SplashScreen({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final SplashController splashController = Get.put(SplashController());
+
+//     return Scaffold(
+//       body: Center(
+//         child: Obx(
+//           () => ScaleTransition(
+//             scale: splashController.scaleAnimation,
+//             child: Image.asset(AppImages.splashPng, height: 220),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 
 

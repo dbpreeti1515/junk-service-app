@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
- 
+
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../model/static_data/bid_sample_data.dart';
@@ -14,11 +14,12 @@ class BidsScreen extends StatefulWidget {
 }
 
 class _BidsScreenState extends State<BidsScreen> {
-  int _selectedIndex = 0; // Track the selected option (0 for Junk Removal, 1 for Skip Hire)
+  int _selectedIndex =
+      0; // Track the selected option (0 for Junk Removal, 1 for Skip Hire)
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold( 
+    return Scaffold(
       appBar: CustomAppBar(
         title: "Bids",
         showBackButton: false,
@@ -47,7 +48,9 @@ class _BidsScreenState extends State<BidsScreen> {
             ),
           ),
           Expanded(
-            child: _selectedIndex == 0 ? _buildJunkRemovalList() : _buildSkipHireList(),
+            child: _selectedIndex == 0
+                ? _buildJunkRemovalList()
+                : _buildSkipHireList(),
           ),
         ],
       ),
@@ -56,7 +59,10 @@ class _BidsScreenState extends State<BidsScreen> {
   }
 
   // Option Button Builder
-  Widget _buildOptionButton(BuildContext context, {required String label, required bool isSelected, required VoidCallback onTap}) {
+  Widget _buildOptionButton(BuildContext context,
+      {required String label,
+      required bool isSelected,
+      required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -94,7 +100,8 @@ class _BidsScreenState extends State<BidsScreen> {
       itemBuilder: (context, index) {
         final bid = junkRemovalBids[index];
         return BidCard(
-          iconPath: 'assets/icons/furniture_icon.svg', // Update with actual SVG path
+          iconPath:
+              'assets/icons/furniture_icon.svg', // Update with actual SVG path
           title: bid['title']!,
           customerName: bid['customerName']!,
           location: bid['location']!,
@@ -102,7 +109,8 @@ class _BidsScreenState extends State<BidsScreen> {
           date: bid['date']!,
           primaryButtonText: 'Cancel',
           secondaryButtonText: 'Place Bid',
-          secondaryButtonIconPath: 'assets/icons/place_bid.svg', // SVG for secondary button
+          secondaryButtonIconPath:
+              'assets/icons/place_bid.svg', // SVG for secondary button
         );
       },
     );
@@ -111,7 +119,7 @@ class _BidsScreenState extends State<BidsScreen> {
   // Skip Hire List
   Widget _buildSkipHireList() {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       itemCount: skipHireBids.length,
       itemBuilder: (context, index) {
         final bid = skipHireBids[index];
@@ -124,7 +132,8 @@ class _BidsScreenState extends State<BidsScreen> {
           date: bid['date']!,
           primaryButtonText: 'Cancel',
           secondaryButtonText: 'Accept Skip',
-          secondaryButtonIconPath: 'assets/icons/accept_bid.svg', // SVG for secondary button
+          secondaryButtonIconPath:
+              'assets/icons/accept_bid.svg', // SVG for secondary button
         );
       },
     );

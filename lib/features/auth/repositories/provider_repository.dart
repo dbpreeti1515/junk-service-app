@@ -51,6 +51,7 @@ class ProviderRepository {
   Future<void> saveServices(String uid, Map<String, dynamic> services) async {
     await _firestore.collection('providers').doc(uid).set({
       'services': services,
+      'isRegistered': true,
     }, SetOptions(merge: true));
   }
 }

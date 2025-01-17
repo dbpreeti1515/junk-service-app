@@ -8,7 +8,7 @@ class CustomTextInput extends StatelessWidget {
   final TextEditingController? controller;
   final bool isEmail;
   final bool isNumeric;
-  final String? Function(String?)? validator;
+  final String? Function(String?)? validator; 
 
   const CustomTextInput({
     super.key,
@@ -17,7 +17,7 @@ class CustomTextInput extends StatelessWidget {
     this.controller,
     this.isEmail = false,
     this.isNumeric = false, // Default to false
-    this.validator,
+    this.validator, 
   });
 
   @override
@@ -50,8 +50,8 @@ class CustomTextInput extends StatelessWidget {
               keyboardType: isNumeric
                   ? TextInputType.number
                   : isEmail
-                  ? TextInputType.emailAddress
-                  : TextInputType.text,
+                      ? TextInputType.emailAddress
+                      : TextInputType.text,
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(color: AppColor.grey),

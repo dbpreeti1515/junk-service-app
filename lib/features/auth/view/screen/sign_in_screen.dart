@@ -12,9 +12,14 @@ import '../widgets/auth_button.dart';
 import '../widgets/custom_text_input.dart';
 import '../widgets/password_input.dart';
 
-class SignInScreen extends StatelessWidget {
-  SignInScreen({super.key});
+class SignInScreen extends StatefulWidget {
+  const SignInScreen({super.key});
 
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
   final SignInController signInController = Get.put(SignInController());
 
   @override
@@ -67,7 +72,9 @@ class SignInScreen extends StatelessWidget {
                       ),
                     ),
                     signInController.isSignIn.value
-                        ? const CircularProgressIndicator(color: AppColor.mainColor,)
+                        ? const CircularProgressIndicator(
+                            color: AppColor.mainColor,
+                          )
                         : AuthButton(
                             text: AppText.loginTitle,
                             onPressed: () => signInController.signIn(context),
@@ -79,7 +86,7 @@ class SignInScreen extends StatelessWidget {
                         MyTextRoboto(text: "New Here?"),
                         TextButton(
                             onPressed: () {
-                              Get.toNamed(AppRouter.signUp);
+                              Get.offNamed(AppRouter.signUp);
                             },
                             child: MyTextPoppins(
                               text: AppText.signupTitle,

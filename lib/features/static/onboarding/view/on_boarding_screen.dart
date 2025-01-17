@@ -30,7 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeIn,
       );
     } else {
-     Get.offNamed(AppRouter.signUp);
+      Get.offNamed(AppRouter.signUp);
     }
   }
 
@@ -64,7 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               // 2nd Page with custom curve height
               OnboardingPageSecond(
                 image: AppImages.skipMain,
-               title: AppText.onboardingTitle2,
+                title: AppText.onboardingTitle2,
                 subtitle: AppText.onboardingSubtitle2,
                 backgroundImage: AppImages.two,
                 height: height,
@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               count: 3,
               effect: ExpandingDotsEffect(
                 dotHeight: 10,
-                dotWidth: 10,
+                dotWidth: 12,
                 spacing: 8,
                 dotColor: Colors.white.withOpacity(0.5),
                 activeDotColor: Colors.white,
@@ -98,15 +98,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
           Positioned(
-            bottom: height * 0.05,
+            bottom: height * 0.06,
             right: width * 0.05,
+            width: width * 0.18,
+            height: height * 0.06,
             child: FloatingActionButton(
               onPressed: _nextPage,
               backgroundColor: Colors.white,
-              child: Icon(
-                Icons.arrow_forward,
-                color: Colors.teal,
-              ),
+              child: SvgPicture.asset(AppImages.arrowIcon),
             ),
           ),
         ],
@@ -114,6 +113,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 }
+
+// Widget for the 1st & 3rd screen with unique curve height
 
 class OnboardingPage extends StatelessWidget {
   final String image;
@@ -146,14 +147,14 @@ class OnboardingPage extends StatelessWidget {
             child: Center(
               child: Image.asset(
                 image,
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
                 height: height * 0.30,
               ),
             ),
           ),
         ),
         SizedBox(
-          height: 20,
+          height: 15,
         ),
         Expanded(
           child: Stack(
@@ -161,7 +162,9 @@ class OnboardingPage extends StatelessWidget {
               Positioned.fill(
                 child: SvgPicture.asset(
                   backgroundImage,
-                  fit: BoxFit.cover,
+                  // fit: BoxFit.cover,
+                  fit: BoxFit.fill,
+                  width: width,
                 ),
               ),
               Center(
@@ -170,13 +173,16 @@ class OnboardingPage extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        title,
-                        textAlign: TextAlign.start,
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          title,
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       SizedBox(height: height * 0.02),
@@ -237,7 +243,7 @@ class OnboardingPageSecond extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 30,
+          height: 35,
         ),
         Expanded(
           child: Stack(
@@ -248,7 +254,7 @@ class OnboardingPageSecond extends StatelessWidget {
                 right: 0,
                 child: SvgPicture.asset(
                   backgroundImage,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fill,
                   height: height * 0.5, // Custom height for the curve
                 ),
               ),
@@ -277,6 +283,7 @@ class OnboardingPageSecond extends StatelessWidget {
                           height: 1.6,
                         ),
                       ),
+                      SizedBox(height: height * 0.05),
                     ],
                   ),
                 ),

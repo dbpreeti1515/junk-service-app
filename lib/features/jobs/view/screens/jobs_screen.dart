@@ -25,7 +25,7 @@ class _JobsScreenState extends State<JobsScreen> {
         title: "My Jobs",
         showBackButton: false,
       ),
-      body: Column(        
+      body: Column(
         children: [
           // Custom Tab Bar Replacement
           Container(
@@ -96,11 +96,11 @@ class _JobsScreenState extends State<JobsScreen> {
   // Junk Removal List
   Widget _buildJunkRemovalList1() {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       itemCount: junkRemovalBids.length,
       itemBuilder: (context, index) {
         final bid = junkRemovalBids[index];
-        return BidCard(
+        return JobCard(
           iconPath:
               'assets/icons/furniture_icon.svg', // Update with actual SVG path
           title: bid['title']!,
@@ -124,7 +124,7 @@ class _JobsScreenState extends State<JobsScreen> {
       itemCount: skipHireBids.length,
       itemBuilder: (context, index) {
         final bid = skipHireBids[index];
-        return BidCard(
+        return JobCard(
           iconPath: ('assets/icons/shed.svg'),
           title: bid['title']!,
           customerName: bid['customerName']!,

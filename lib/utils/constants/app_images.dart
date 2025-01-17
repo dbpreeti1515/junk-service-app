@@ -13,6 +13,8 @@ class AppImages {
   static const one = 'assets/images/one.svg';
   static const two = 'assets/images/two.svg';
   static const three = 'assets/images/three.svg'; 
+  
+  static const arrowIcon = 'assets/icons/arrow.svg';
 
   // -- Logo
   static const logo = 'assets/images/logo.png';

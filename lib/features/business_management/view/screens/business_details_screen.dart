@@ -44,9 +44,9 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                 maxLines: 2),
             _buildTextField(
                 'Eircode :', _controller.eircodeController, 'Eircode'),
-            _buildTextField('Phone Number :', _controller.phoneNumberController,
+            _buildTextField('Business Phone Number :', _controller.phoneNumberController,
                 'Phone Number'),
-            _buildTextField('Email :', _controller.emailController, 'Email'),
+            _buildTextField('Business Email :', _controller.emailController, 'Email'),
             const SizedBox(height: 10),
             BusinessHoursSection(),
             const SizedBox(height: 15),

@@ -2,7 +2,7 @@ import 'package:flutter/animation.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:junk_removal_provider/utils/routing/router.dart';
+import "package:junk_removal_provider/utils/routing/router.dart";
 
 class SplashController extends GetxController with GetSingleTickerProviderStateMixin {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -61,8 +61,8 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
 
       // Checking user status and registration state
       bool isActive = await _checkUserStatus(user.uid);
-      if (!isActive) {
-        Get.offAllNamed(AppRouter.signup);
+      if (isActive) {
+        Get.offAllNamed(AppRouter.signUp);
         return;
       }
 
@@ -70,7 +70,7 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
       if (isRegistered) {
         Get.offAllNamed(AppRouter.home);
       } else {
-        Get.offAllNamed(AppRouter.completeProfile);
+        Get.offAllNamed(AppRouter.businessDetails);
       }
     });
   }

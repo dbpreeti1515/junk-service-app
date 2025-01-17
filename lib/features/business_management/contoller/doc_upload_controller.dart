@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/routing/router.dart';
 import '../../auth/repositories/provider_repository.dart';
 
 class DocumentUploadController extends GetxController {
@@ -85,7 +86,7 @@ class DocumentUploadController extends GetxController {
       await _providerRepository.saveBusinessDoc(uid, uploadedUrls);
 
       MySnackBar.showSuccess(title: 'Documents uploaded successfully!');
-      Get.offNamed('/home'); // Navigate to Home screen
+      Get.offNamed(AppRouter.home); // Navigate to Home screen
     } catch (e) {
       MySnackBar.showError(title: 'Error saving documents: $e');
     } finally {

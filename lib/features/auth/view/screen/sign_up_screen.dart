@@ -14,9 +14,14 @@ import '../widgets/custom_text_input.dart';
 import '../widgets/password_input.dart';
 import '../widgets/auth_button.dart';
 
-class SignUpScreen extends StatelessWidget {
-  SignUpScreen({super.key});
+class SignUpScreen extends StatefulWidget {
+  const SignUpScreen({super.key});
 
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
   final SignupController signUpController = Get.put(SignupController());
 
   @override
@@ -90,7 +95,7 @@ class SignUpScreen extends StatelessWidget {
                     children: [
                       const Text("Already a member?"),
                       TextButton(
-                          onPressed: () => Get.toNamed(AppRouter.signIn),
+                          onPressed: () => Get.offNamed(AppRouter.signIn),
                           child: MyTextPoppins(
                             text: "Sign In",
                             color: AppColor.mainColor,
