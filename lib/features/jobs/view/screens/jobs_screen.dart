@@ -14,8 +14,7 @@ class JobsScreen extends StatefulWidget {
 }
 
 class _JobsScreenState extends State<JobsScreen> {
-  int _selectedIndex =
-      0; // Track the selected option (0 for Junk Removal, 1 for Skip Hire)
+  int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +44,8 @@ class _JobsScreenState extends State<JobsScreen> {
                   isSelected: _selectedIndex == 1,
                   onTap: () => setState(() => _selectedIndex = 1),
                 ),
+
+                // ToggleDetails()
               ],
             ),
           ),
@@ -138,5 +139,64 @@ class _JobsScreenState extends State<JobsScreen> {
         );
       },
     );
+  }
+}
+
+
+
+
+
+class ToggleDetails extends StatelessWidget {
+  // final FlatPersonalProfileController controller;
+
+  const ToggleDetails({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
+
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          GestureDetector(
+            // onTap: () => controller.showFlatDetails.value = true ,
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: screenWidth * 0.08),
+              decoration: BoxDecoration(
+                color:  Colors.white, //controller.showFlatDetails.value ? Theme.of(context).primaryColor :
+                borderRadius: BorderRadius.only(topLeft: Radius.circular(2), bottomLeft: Radius.circular(2)),
+                border: Border.all(color: Theme.of(context).primaryColor),
+              ),
+              child: Text(
+                "Flat Details",
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: screenWidth * 0.041,
+                  color:  Theme.of(context).primaryColor,  //controller.showFlatDetails.value ? Colors.white :
+                ),
+              ),
+            ),
+          ),
+          GestureDetector(
+            // onTap: () => controller.showFlatDetails.value = false,
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: screenWidth * 0.08),
+              decoration: BoxDecoration(
+                color:  Colors.white , // Theme.of(context).primaryColor,   // controller.showFlatDetails.value ?
+                borderRadius: BorderRadius.only(topRight: Radius.circular(2), bottomRight: Radius.circular(2)),
+                border: Border.all(color: Theme.of(context).primaryColor),
+              ),
+              child: Text(
+                "Personal Details",
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: screenWidth * 0.041,
+                  color: Theme.of(context).primaryColor   //  controller.showFlatDetails.value ? Theme.of(context).primaryColor : Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+
   }
 }
