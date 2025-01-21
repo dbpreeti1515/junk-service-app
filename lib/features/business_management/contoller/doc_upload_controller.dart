@@ -83,10 +83,11 @@ class DocumentUploadController extends GetxController {
       String uid = FirebaseAuth.instance.currentUser!.uid;
 
       // Save URLs to Firestore
-      await _providerRepository.saveBusinessDoc(uid, uploadedUrls);
+      await _providerRepository.saveBusinessDoc(uid: uid, businessDoc: uploadedUrls);
 
       MySnackBar.showSuccess(title: 'Documents uploaded successfully!');
-      Get.offNamed(AppRouter.home); // Navigate to Home screen
+      // Get.offNamed(AppRouter.home); // Navigate to Home screen
+      Get.offNamed(AppRouter.navigation); // Navigate to Home screen
     } catch (e) {
       MySnackBar.showError(title: 'Error saving documents: $e');
     } finally {

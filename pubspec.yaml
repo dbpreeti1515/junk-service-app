@@ -21,7 +21,7 @@ dependencies:
   connectivity_plus: ^6.1.0
 
   # Storage
-  get_storage: ^2.1.1
+  shared_preferences: ^2.3.5
 
   # Icon 
   cupertino_icons: ^1.0.8

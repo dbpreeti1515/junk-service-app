@@ -32,21 +32,23 @@ class ServiceCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgPicture.asset(
-                  iconPath,
-                  height: 30,
-                  // color: Colors.black,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 14),
-                ),
-              ],
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(
+                    iconPath,
+                    height: 30,
+                    // color: Colors.black,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(fontSize: 14),
+                  ),
+                ],
+              ),
             ),
             if (isSelected)
               Positioned(

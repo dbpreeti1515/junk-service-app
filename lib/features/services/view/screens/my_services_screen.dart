@@ -19,12 +19,14 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 
   final List<Map<String, String>> services = [
     {'title': 'Junk Removal', 'icon': 'assets/icons/vehicle.svg'},
-    {'title': 'Commercial Junk Removal', 'icon': 'assets/icons/commercial.svg'},
+    {'title': 'Commercial Junk', 'icon': 'assets/icons/commercial.svg'},
     {'title': 'House Clearance', 'icon': 'assets/icons/house.svg'},
     {'title': 'Shed Removal', 'icon': 'assets/icons/shed.svg'},
-    {'title': '   Single Item', 'icon': 'assets/icons/item.svg'},
+    {'title': 'Single Item', 'icon': 'assets/icons/item.svg'},
     {'title': 'Kitchen Removal', 'icon': 'assets/icons/kitchen.svg'},
     {'title': 'Garden Waste', 'icon': 'assets/icons/garden.svg'},
+    {'title': 'Attic Clearance', 'icon': 'assets/icons/attic.svg'},
+    {'title': 'Shed Clearout', 'icon': 'assets/icons/shed.svg'},
   ];
 
   final List<Map<String, String>> skipHireServices = [
@@ -125,7 +127,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () async => await _controller.saveSelectedServices(),
+              onPressed: () async => _controller.isLoading.value ? const CircularProgressIndicator(color: AppColor.white,) : await _controller.saveSelectedServices(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColor.mainColor,
                 padding: const EdgeInsets.symmetric(vertical: 14.0),

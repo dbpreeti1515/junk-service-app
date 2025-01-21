@@ -6,6 +6,8 @@ import 'package:junk_removal_provider/utils/constants/app_text.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
+import '../../../../data/datasources/local/user_prefrence.dart';
+
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -31,6 +33,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
     } else {
       Get.offNamed(AppRouter.signUp);
+      UserPreferenceStorage.saveIsFirstTime(true);
+      print(
+          'Is first time: ${UserPreferenceStorage.getIsFirstTime().toString()}');
     }
   }
 

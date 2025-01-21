@@ -54,7 +54,7 @@ class _BidsScreenState extends State<BidsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: CustomBottomNavBar(),
+      // bottomNavigationBar: CustomBottomNavBar(),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_otp_screen.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/email_verification_screen.dart';
 import 'package:junk_removal_provider/features/business_management/view/screens/business_details_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/sign_in_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/sign_up_screen.dart';
@@ -24,6 +25,7 @@ import 'package:junk_removal_provider/features/settings/view/screens/rating_revi
 import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
+import '../../features/navigation/view/navigation_menu.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
 abstract class AppRouter {
@@ -35,7 +37,9 @@ abstract class AppRouter {
   static const signIn = '/signin';
   static const emailOtp = '/email-otp';
   static const verifyOtp = '/verify-otp';
+  static const emailVerification = '/email-verification';
   static const resetPassword = '/reset-password';
+  static const navigation = '/nav-menu';
   static const businessDetails = '/business-details';
   static const docUpload = '/doc-upload';
   static const notification = '/notification';
@@ -66,10 +70,19 @@ abstract class AppRouter {
     GetPage(name: onBoarding, page: () => const OnboardingScreen()),
     GetPage(name: signUp, page: () => SignUpScreen()),
     GetPage(name: signIn, page: () => SignInScreen()),
+    GetPage(
+      name: AppRouter.emailVerification,
+      page: () => EmailVerificationScreen(),
+    ),
     GetPage(name: businessDetails, page: () => BusinessDetailsScreen()),
     GetPage(name: myServices, page: () => const MyServicesScreen()),
     GetPage(name: docUpload, page: () => const DocumentUploadScreen()),
     GetPage(name: emailOtp, page: () => EmailOtpScreen()),
+    GetPage(
+      name: navigation,
+      page: () => NavigationMenu(),
+      // binding: NavigationBinding(),
+    ),
     GetPage(name: home, page: () => const DashboardScreen()),
     GetPage(name: notification, page: () => const NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),

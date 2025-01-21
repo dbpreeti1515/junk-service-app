@@ -1,131 +1,150 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
-import '../../../../utils/components/bottom_nav/custom_bottom_nav.dart';
+// import '../../../../utils/components/bottom_nav/custom_bottom_nav.dart';
 import '../widgets/bids_section.dart';
 import '../widgets/featured_job_card.dart';
 import '../widgets/info_cards.dart';
 import '../widgets/profile_completion_card.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final DashboardController dashboardController =
+      Get.put(DashboardController());
+
+  @override
+  void initState() {
+    super.initState();
+    dashboardController.fetchProvider(FirebaseAuth.instance.currentUser!.uid);
+  }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     // final height = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
+    return Obx(() {
+      var provider = dashboardController.providerModel.value;
+      return Scaffold(
         backgroundColor: Colors.white,
-        automaticallyImplyLeading: false,
-        elevation: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '123 Main Street',
-              style: GoogleFonts.poppins(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
-              ),
-            ),
-            Row(
-              children: [
-                Text(
-                  'Dublin, Ireland',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
-                ),
-                Icon(Icons.arrow_drop_down, color: Colors.grey),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          Stack(
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          automaticallyImplyLeading: false,
+          elevation: 0,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconButton(
-                icon: SvgPicture.asset("assets/icons/bell_icon.svg"),
-                onPressed: () {
-                  Get.toNamed(AppRouter.notification);
-                },
-              ),
-              Positioned(
-                right: 10,
-                top: 12,
-                child: CircleAvatar(
-                  radius: 6,
-                  backgroundColor: Colors.red,
-                  child: Text('2',
-                      style: const TextStyle(fontSize: 8, color: Colors.white)),
+              Text(
+                 provider?.businessInfo?.companyAddress ?? '123 Main Street',
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
                 ),
+              ),
+              Row(
+                children: [
+                  Text(
+                    'Dublin, Ireland',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down, color: Colors.grey),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Info Cards Layout
-            const SizedBox(height: 20),
-            Row(
+          actions: [
+            Stack(
               children: [
-                Expanded(
-                  child: InfoCards(
-                    title: 'Pending Bids\n',
-                    count: '0',
-                    color: Colors.orange.shade50,
-                    height: 120,
-                  ),
+                IconButton(
+                  icon: SvgPicture.asset("assets/icons/bell_icon.svg"),
+                  onPressed: () {
+                    Get.toNamed(AppRouter.notification);
+                  },
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: InfoCards(
-                    title: 'Jobs in Progress',
-                    count: '1',
-                    color: Colors.purple.shade50,
-                    height: 120,
+                Positioned(
+                  right: 10,
+                  top: 12,
+                  child: CircleAvatar(
+                    radius: 6,
+                    backgroundColor: Colors.red,
+                    child: Text('2',
+                        style:
+                            const TextStyle(fontSize: 8, color: Colors.white)),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            InfoCards(
-              title: 'Total Earnings',
-              count: '\$1000',
-              color: Colors.lightBlue.shade50,
-              width: width,
-            ),
-
-            // Featured Job Card
-            const SizedBox(height: 20),
-            GestureDetector(
-              onTap: () {
-                Get.toNamed(AppRouter.placeBid);
-              },
-              child: const FeaturedJobCard(),
-            ),
-
-            // Complete Profile Card
-            const ProfileCompletionCard(),
-
-
-            const SizedBox(height: 20),
-            const BidsSection(),
           ],
         ),
-      ),
-      bottomNavigationBar: CustomBottomNavBar(),
-    );
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Info Cards Layout
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: InfoCards(
+                      title: 'Pending Bids\n',
+                      count: '0',
+                      color: Colors.orange.shade50,
+                      height: 120,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: InfoCards(
+                      title: 'Jobs in Progress',
+                      count: '1',
+                      color: Colors.purple.shade50,
+                      height: 120,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              InfoCards(
+                title: 'Total Earnings',
+                count: '\$1000',
+                color: Colors.lightBlue.shade50,
+                width: width,
+              ),
+
+              // Featured Job Card
+              const SizedBox(height: 20),
+              GestureDetector(
+                onTap: () {
+                  Get.toNamed(AppRouter.placeBid);
+                },
+                child: const FeaturedJobCard(),
+              ),
+
+              // Complete Profile Card
+              const ProfileCompletionCard(),
+
+              const SizedBox(height: 20),
+              const BidsSection(),
+            ],
+          ),
+        ),
+        // bottomNavigationBar: CustomBottomNavBar(),
+      );
+    });
   }
 }

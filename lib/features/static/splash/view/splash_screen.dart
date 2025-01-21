@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:get/get.dart";
-import "package:junk_removal_provider/utils/routing/router.dart";
 import "../../../../utils/constants/app_images.dart";
+import "../controller/splash_controller.dart";
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,17 +15,18 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _controller;
   late Animation<double> _animation;
 
+  final SplashController splashController = Get.put(SplashController());
+
   @override
   void initState() {
     super.initState();
 
-    // Initialize the animation controller
+    // Initialize animation controller
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
     );
 
-    // Define a Tween animation that scales from 0.5 (small) to 1.0 (normal size)
     _animation = Tween<double>(begin: 0.5, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -33,13 +34,10 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    // Start the animation
     _controller.forward();
 
-    // Navigate to the next screen after a delay
-    Future.delayed(const Duration(seconds: 3), () {
-     Get.offAllNamed(AppRouter.onBoarding);
-    });
+    // Trigger the starting point logic from the controller
+    splashController.startingPoint();
   }
 
   @override
@@ -60,36 +58,3 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
-
-
-// import "package:flutter/material.dart";
-// import "package:get/get.dart"; 
-// import "package:junk_removal_provider/utils/constants/app_images.dart";
-
-// import "../controller/splash_screen_controller";
-
-// class SplashScreen extends StatelessWidget {
-//   const SplashScreen({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final SplashController splashController = Get.put(SplashController());
-
-//     return Scaffold(
-//       body: Center(
-//         child: Obx(
-//           () => ScaleTransition(
-//             scale: splashController.scaleAnimation,
-//             child: Image.asset(AppImages.splashPng, height: 220),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
-
-
-
- 

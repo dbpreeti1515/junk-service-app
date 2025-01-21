@@ -179,7 +179,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
           ],
         ),
       ),
-      bottomNavigationBar: CustomBottomNavBar(),
+      // bottomNavigationBar: CustomBottomNavBar(),
     );
   }
 

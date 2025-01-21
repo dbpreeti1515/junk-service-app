@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -50,13 +51,36 @@ class SignupController extends GetxController {
         contact: phoneController.text.trim(),
       );
 
+      MySnackBar.showSuccess(
+        title: 'Success',
+        message: 'Email Send to your email',
+      );
+
+      // Send email verification
+      await _authRepo.sendEmailVerificationAndCheck().then((_) async {
+        // Get.offNamed(AppRouter.signIn);
+        Get.offNamed(AppRouter.businessDetails);
+
+        // await FirebaseFirestore.instance
+        //     .collection('providers')
+        //     .doc(FirebaseAuth.instance.currentUser!.uid)
+        //     .update({
+        //   'isRegistered': true,
+        // });
+      });
+
+
+      // MySnackBar.showSuccess(
+      //   title: 'Success',
+      //   message: 'Account created successfully!',
+      // );
 
       MySnackBar.showSuccess(
         title: 'Success',
-        message: 'Account created successfully!',
+        message: 'Email Verification Completed',
       );
 
-      Get.offNamed(AppRouter.businessDetails);
+
     } catch (e) {
       MySnackBar.showError(
         title: 'Error',

@@ -779,3 +779,67 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 
 
 //////////////////
+return PopScope(
+//      canPop: false,
+//       child: Scaffold(
+//         body: PageView(
+//           physics: const NeverScrollableScrollPhysics(),
+//           controller: controller.pageController,
+//           onPageChanged: controller.onPageChanged,
+//           children: controller.pages,
+//         ),
+//         bottomNavigationBar: Obx(
+//           () => Container(
+//             decoration: BoxDecoration(
+//               color: AppColor.white,
+//               boxShadow: [
+//                 BoxShadow(
+//                   color: Colors.grey.withOpacity(0.2),
+//                   blurRadius: 6,
+//                   offset: const Offset(0, -2),
+//                 ),
+//               ],
+//             ),
+//             child: Row(
+//               // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+//               children: List.generate(AppList.bottomBarItems.length, (index) {
+//                 final item = AppList.bottomBarItems[index];
+//                 final isSelected = controller.selectedIndex.value == index;
+//
+//                 return GestureDetector(
+//                   onTap: () => controller.onItemTapped(index),
+//                   child: Column(
+//                     mainAxisSize: MainAxisSize.min,
+//                     children: [
+//                       Image.asset(
+//                         isSelected ? item.selectedIcon : item.unselectedIcon,
+//                         height: 24,
+//                         width: 24,
+//                       ),
+//                       const SizedBox(height: 4),
+//                       Text(
+//                         item.label,
+//                         style: TextStyle(
+//                           fontSize: 12,
+//                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+//                           color: isSelected ? AppColor.mainColor : AppColor.grey,
+//                         ),
+//                       ),
+//                       if (isSelected)
+//                         Container(
+//                           height: 2,
+//                           width: 16,
+//                           margin: const EdgeInsets.only(top: 4),
+//                           color: AppColor.mainColor,
+//                         ),
+//                     ],
+//                   ),
+//                 );
+//               }),
+//             ),
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }

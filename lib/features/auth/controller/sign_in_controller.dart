@@ -30,10 +30,16 @@ class SignInController extends GetxController {
 
       MySnackBar.showSuccess(
         title: 'Success',
-        message: 'Signed in successfully!',
+        message: 'Email Send to your email',
       );
 
-      Get.offNamed(AppRouter.home);
+      // Get.offNamed(AppRouter.home);
+      Get.offNamed(AppRouter.navigation);
+
+      MySnackBar.showSuccess(
+        title: 'Success',
+        message: 'Signed in successfully!',
+      );
     } catch (e) {
       MySnackBar.showError(
         title: 'Error',

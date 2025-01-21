@@ -56,7 +56,7 @@ class _JobsScreenState extends State<JobsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: CustomBottomNavBar(),
+      // bottomNavigationBar: CustomBottomNavBar(),
     );
   }
 

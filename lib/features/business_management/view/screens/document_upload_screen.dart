@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/business_management/contoller/business_details_controller.dart';
+import 'package:junk_removal_provider/features/business_management/contoller/doc_upload_controller.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 import 'package:junk_removal_provider/utils/file_picker/file_picker_controller.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
@@ -15,6 +17,9 @@ class DocumentUploadScreen extends StatefulWidget {
 }
 
 class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
+  final BusinessDetailsController businessDetailsController =
+      Get.put(BusinessDetailsController());
+  // final DocumentUploadController documentUploadController = Get.put(DocumentUploadController());  // Later on I have to use this controller
   final filePickerController = Get.put(FilePickerController());
   final Map<String, String> selectedFiles = {
     'Business ID': '',
@@ -35,7 +40,6 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const Spacer(),
-             
             DocumentUploadField(
               title: 'Business ID',
               fileName: selectedFiles['Business ID']!,
@@ -72,9 +76,13 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
             const SizedBox(height: 50),
             AuthButton(
               text: 'Save',
-              onPressed: () {
+              onPressed: () async {
                 // Add your save functionality here
-                Get.toNamed(AppRouter.home);
+                businessDetailsController.isLoading.value
+                    ? const CircularProgressIndicator(
+                        color: AppColor.white,
+                      )
+                    : await businessDetailsController.saveDocTemp();
               },
             ),
             const Spacer(),

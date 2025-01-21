@@ -108,7 +108,7 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
-        // 'companyLogo': logoUrl ?? '',
+        'companyLogo':  'https://www.junkluggers.com/img/upload/josh-cohen-junkluggers-founder.jpg',
       };
 
       await _providerRepository.saveBusinessInfo(
@@ -148,6 +148,33 @@ class BusinessDetailsController extends GetxController {
     logoFile.value = null;
   }
 
+
+  Future<void> saveDocTemp() async {
+    isLoading.value = true;
+    try {
+      String userid = FirebaseAuth.instance.currentUser!.uid;
+
+
+      Map<String, dynamic> docs = {
+
+        'businessId': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+        'insuranceId': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+        'wasteCollectionPermit': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+      };
+
+      await _providerRepository.saveBusinessDoc(uid : userid, businessDoc: docs);
+
+      // Show success snack-bar
+      MySnackBar.showSuccess(title: 'Business Document saved successfully!');
+
+      // Get.toNamed(AppRouter.home);
+      Get.offNamed(AppRouter.navigation);
+    } catch (e) {
+      MySnackBar.showError(title: 'Error saving business details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
   // Upload logo to Firebase Storage
   // Future<String?> _uploadLogoToStorage() async {
   //   if (logoFile.value == null) return null;

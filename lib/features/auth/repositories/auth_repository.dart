@@ -1,13 +1,19 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../../../data/exceptions/app_exception.dart';
 import '../../../data/exceptions/firebase_auth_exception.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/logging/logger.dart';
+import '../../../utils/routing/router.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Getting the current user
+
   User? get currentUser => _auth.currentUser;
 
   // String deviceToken = '';
@@ -48,12 +54,73 @@ class AuthRepository {
     }
   }
 
-  // Email and Password Sign-In
-  Future<UserCredential> signInWithEmailAndPassword(
-      String email, String password) async {
+  // Email Verification
+  Future<void> sendEmailVerificationAndCheck({bool resend = false}) async {
     try {
-      return await _auth.signInWithEmailAndPassword(
+      User? user = _auth.currentUser;
+      if (user == null) {
+        throw Exception('No user is currently logged in.');
+      }
+      if (!user.emailVerified) {
+        await user.sendEmailVerification();
+        if (!resend) {
+          Get.toNamed(AppRouter.emailVerification, arguments: user.email);
+        }
+      } else {
+        return;
+      }
+      bool isVerified = false;
+
+      int retries = 0;
+      const maxRetries = 20; // Adjust as needed
+
+      while (!isVerified && retries < maxRetries) {
+        await Future.delayed(const Duration(seconds: 3));
+        retries++;
+        await user?.reload();
+        user = FirebaseAuth.instance.currentUser;
+        isVerified = user?.emailVerified ?? false;
+      }
+
+      if (!isVerified) {
+        throw TimeoutException('Email verification timed out.');
+      }
+    } catch (e) {
+      TLoggerHelper.error('Email Verification Error', e);
+      throw 'An error occurred during email verification: $e';
+    }
+  }
+
+  // Email and Password Sign-In
+  Future<void> signInWithEmailAndPassword(String email, String password) async {
+    if (!isValidEmail(email)) {
+      throw AppExceptions('The email address is not valid.');
+    }
+    try {
+      UserCredential userCredential = await _auth.signInWithEmailAndPassword(
           email: email, password: password);
+      User? user = userCredential.user;
+      if (user != null) {
+        sendEmailVerificationAndCheck().then((value) async {
+          DocumentSnapshot userDoc = await FirebaseFirestore.instance
+              .collection('providers')
+              .doc(user.uid)
+              .get();
+          if (userDoc.exists) {
+            bool isRegistered = userDoc['isRegistered'] ?? false;
+
+            print('isRegistered ----- $isRegistered');
+            if (isRegistered) {
+              // updateFcmToken(user.uid);
+              print('isRegistered ----- $isRegistered');
+              // Get.offAllNamed(AppRouter.home);
+              Get.offNamed(AppRouter.navigation);
+            } else {
+              Get.offAllNamed(AppRouter.businessDetails);
+            }
+          }
+        });
+      }
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Email Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;

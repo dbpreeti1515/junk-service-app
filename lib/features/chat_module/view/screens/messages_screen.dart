@@ -67,7 +67,7 @@ class MessagesScreen extends StatelessWidget {
           },
         ),
       ),
-      bottomNavigationBar: CustomBottomNavBar(), // Adjust for nav bar if needed
+      // bottomNavigationBar: CustomBottomNavBar(), // Adjust for nav bar if needed
     );
   }
 }
