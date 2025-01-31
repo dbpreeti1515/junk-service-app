@@ -19,6 +19,7 @@ class ProviderRepository {
           'email': email,
           'contact': contact,
           'userId': uid,
+          'userType': 'provider',
           'createdAt': FieldValue.serverTimestamp(),
         },
         'isRegistered': false,

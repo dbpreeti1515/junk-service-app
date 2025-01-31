@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
 
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../auth/model/provider_model.dart';
 import '../../model/static_data/bid_sample_data.dart';
 import '../widgets/bid_card.dart';
 
@@ -94,23 +97,46 @@ class _BidsScreenState extends State<BidsScreen> {
 
   // Junk Removal List
   Widget _buildJunkRemovalList() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: junkRemovalBids.length,
-      itemBuilder: (context, index) {
-        final bid = junkRemovalBids[index];
-        return BidCard(
-          iconPath:
-              'assets/icons/furniture_icon.svg', // Update with actual SVG path
-          title: bid['title']!,
-          customerName: bid['customerName']!,
-          location: bid['location']!,
-          description: bid['description']!,
-          date: bid['date']!,
-          primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Place Bid',
-          secondaryButtonIconPath:
-              'assets/icons/place_bid.svg', // SVG for secondary button
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('junk_requests').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(child: Text("No Junk Removal Requests Found"));
+        }
+
+        var junkRemovalBids = snapshot.data!.docs.map((doc) {
+          return BidModelClass.fromJson(doc.data() as Map<String, dynamic>,doc.id);
+        }).toList();
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: junkRemovalBids.length,
+          itemBuilder: (context, index) {
+            var bid = junkRemovalBids[index];
+            return BidCard(
+              iconPath: 'assets/icons/furniture_icon.svg',
+              title: bid.junkType ?? 'Unknown Junk',
+              customerName: bid.userName ?? 'Unknown User',
+              location: bid.location ?? 'Unknown Location',
+              description: bid.description ?? 'No Description',
+              date: bid.serviceDate ?? 'Unknown Date',
+              primaryButtonText: 'Cancel',
+              secondaryButtonText: 'Place Bid',
+              secondaryButtonIconPath: 'assets/icons/place_bid.svg',
+              onSecondaryButtonPressed: () {
+                // Navigate to PlaceBidScreen with selected bid
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PlaceBidScreen(bid: bid),
+                  ),
+                );
+              },
+            );
+          },
         );
       },
     );
@@ -134,6 +160,15 @@ class _BidsScreenState extends State<BidsScreen> {
           secondaryButtonText: 'Accept Skip',
           secondaryButtonIconPath:
               'assets/icons/accept_bid.svg', // SVG for secondary button
+          onSecondaryButtonPressed: () {
+            // Navigate to PlaceBidScreen with selected bid
+            // Navigator.push(
+            //   context,
+            //   MaterialPageRoute(
+            //     builder: (context) => PlaceBidScreen(bid: bid),
+            //   ),
+            // );
+          },
         );
       },
     );
