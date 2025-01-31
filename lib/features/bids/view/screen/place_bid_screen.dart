@@ -1,19 +1,124 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../auth/model/provider_model.dart';
+import '../../../dashboard/controller/dashboard_controller.dart';
 import '../widgets/bid_place_bottom_sheet.dart';
 
 class PlaceBidScreen extends StatefulWidget {
-  const PlaceBidScreen({super.key});
+  final BidModelClass bid;
+
+  PlaceBidScreen({super.key, required this.bid});
+  final homeScreenController = DashboardController.instance;
 
   @override
   State<PlaceBidScreen> createState() => _PlaceBidScreenState();
 }
 
 class _PlaceBidScreenState extends State<PlaceBidScreen> {
+  // Controllers for Bid Amount and Notes
+  TextEditingController bidAmountController = TextEditingController();
+  TextEditingController notesController = TextEditingController();
+  Future<void> placeBid() async {
+    try {
+      final dashboardController = Get.find<DashboardController>();
+
+      if (dashboardController.providerModel.value == null) {
+        print("Error: Provider data not found!");
+        return;
+      }
+
+      String bidAmount = bidAmountController.text.trim();
+      String notes = notesController.text.trim();
+
+      if (bidAmount.isEmpty || notes.isEmpty) {
+        Get.snackbar(
+          "Error",
+          "Bid amount and notes cannot be empty!",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      String junkRequestId = widget.bid.junkRequestId.toString();
+      DocumentReference junkRequestRef = FirebaseFirestore.instance
+          .collection("junk_requests")
+          .doc(junkRequestId);
+
+      DocumentSnapshot snapshot = await junkRequestRef.get();
+
+      Map<String, dynamic> newBid = {
+        "bidAmount": bidAmount,
+        "bidStatus": "notAccepted",
+        "companyName": dashboardController.companyName.value,
+        "providerId": dashboardController.providerModel.value!.authInfo?.userId ?? "",
+        "notes": notes,
+      };
+
+      if (snapshot.exists) {
+        List<dynamic> placedBids = [];
+
+        // Cast data to Map<String, dynamic> before checking 'containsKey'
+        if (snapshot.data() != null) {
+          var data = snapshot.data() as Map<String, dynamic>;
+          if (data.containsKey('placedBids')) {
+            placedBids = List.from(data['placedBids']);
+          }
+        }
+
+        int existingBidIndex = placedBids.indexWhere(
+              (bid) => bid['providerId'] == dashboardController.providerModel.value!.authInfo?.userId,
+        );
+
+        if (existingBidIndex != -1) {
+          placedBids[existingBidIndex] = newBid;
+        } else {
+          placedBids.add(newBid);
+        }
+
+        await junkRequestRef.set({"placedBids": placedBids}, SetOptions(merge: true));
+
+        print(existingBidIndex != -1 ? "Bid updated successfully!" : "Bid placed successfully!");
+
+        // Get.snackbar(
+        //   "Success",
+        //   existingBidIndex != -1
+        //       ? "Your bid has been updated successfully."
+        //       : "Your bid has been placed successfully.",
+        //   snackPosition: SnackPosition.BOTTOM,
+        //   backgroundColor: Colors.green,
+        //   colorText: Colors.white,
+        // );
+      } else {
+        print("Junk request does not exist.");
+        Get.snackbar(
+          "Error",
+          "The junk request does not exist.",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+
+      showBidPlacedBottomSheet(context);
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        "Failed to place the bid. Please try again.",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      print("Error placing bid: $e");
+    }
+  }
+
   void showBidPlacedBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -23,17 +128,16 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       builder: (_) => const BidPlacedBottomSheet(),
     );
 
-
     Future.delayed(const Duration(seconds: 3), () {
       if (Get.isBottomSheetOpen ?? false) {
         Get.back(); // Close the bottom sheet
       }
     });
-
   }
 
   @override
   Widget build(BuildContext context) {
+    final bid = widget.bid; // Get the passed bid data
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
@@ -50,61 +154,54 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           children: [
             SizedBox(height: height * 0.02),
 
-            // Image Slider
+            // Image Slider (if images exist)
             Container(
               height: height * 0.25,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: Colors.grey[300],
               ),
-              child: PageView(
-                children: List.generate(3, (index) {
-                  // Replace with your images list
+              child: bid.images != null && bid.images!.isNotEmpty
+                  ? PageView(
+                children: bid.images!.map((imageUrl) {
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/images/featured_job.png',
+                    child: Image.network(
+                      imageUrl,
                       fit: BoxFit.cover,
                     ),
                   );
-                }),
-              ),
+                }).toList(),
+              )
+                  : Center(child: Text("No Images Available")),
             ),
             SizedBox(height: height * 0.015),
 
             // Information Section
-            _buildInfoText(
-                "Kind of Junk", "Junk Removal, Garden Waste, House Clearance"),
-            _buildInfoText("Type", "Furniture, Green Waste"),
+            _buildInfoText("Kind of Junk", bid.junkType ?? "N/A"),
+            _buildInfoText("Type", bid.selectedServices?.join(", ") ?? "N/A"),
             _buildInfoText("Expected amount of junk to be disposed",
-                "Volume: 8 cubic yards, Is Equivalent to: 16 wheelie bins"),
+                "Volume: ${bid.volume ?? 'N/A'} cubic yards, Size: ${bid.size ?? 'N/A'}"),
 
             // Description
-            _buildInfoSection("Description",
-                "A residential property in the heart of Dublin requires the removal of accumulated household junk, including old furniture, appliances, and miscellaneous debris."),
+            _buildInfoSection("Description", bid.description ?? "N/A"),
 
             // Special Instructions
-            _buildInfoSection(
-                "Special Instructions",
-                "Please ensure all items are carefully handled to avoid damage to the property.\n"
-                    "Items should be disposed of in an environmentally friendly manner, with recyclable materials sorted and processed accordingly.\n"
-                    "The service provider must bring their equipment and transportation vehicle for the removal."),
+            _buildInfoSection("Special Instructions",
+                bid.instructions ?? "No special instructions."),
 
             // Service Date Picker
-            DateTimePicker(
-              title: "Service Date",
-              icon: Icons.calendar_today,
-              initialDate: DateTime.now(),
-            ),
+            _buildInfoText("Service Date", bid.serviceDate ?? "N/A"),
 
-            // Service Time Picker
-            _buildServiceTimePicker(),
+            // Service Time
+            _buildInfoText("Service Time",
+                "${bid.serviceStartTime} - ${bid.serviceEndTime}"),
 
             // Location
-            _buildInfoText("Location", "45 Abbey Street, Dublin 1, Ireland"),
+            _buildInfoText("Location", bid.location ?? "N/A"),
 
             // Notes
-            _buildInputField("Add Notes", "Add notes here..."),
+            _buildInputField("Add Notes", "Add notes here...", notesController),
 
             SizedBox(height: height * 0.015),
 
@@ -123,6 +220,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                 SizedBox(
                   width: width * 0.4,
                   child: TextField(
+                    controller: bidAmountController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       hintText: "Enter your Bid",
@@ -136,13 +234,14 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
               ],
             ),
             SizedBox(height: height * 0.03),
+
             // Action Buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: SvgPicture.asset('assets/icons/cancle_icon.svg'),
+                  onPressed: () => Get.back(),
+                  icon: SvgPicture.asset('assets/icons/cancel_icon.svg'),
                   label: Text(
                     'Cancel',
                     style: GoogleFonts.poppins(
@@ -160,8 +259,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                 ),
                 const SizedBox(width: 30),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    showBidPlacedBottomSheet(context); // Trigger bottom sheet
+                  onPressed: () async {
+                    await placeBid(); // Place the bid
                   },
                   icon: SvgPicture.asset('assets/icons/place_bid.svg'),
                   label: Text(
@@ -199,7 +298,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           Text(
             "$title :",
             style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+            GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 5),
           Text(
@@ -220,7 +319,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           Text(
             "$title :",
             style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+            GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 8),
           Container(
@@ -239,51 +338,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 
-  Widget _buildServiceTimePicker() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Service Time :",
-            style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          SizedBox(height: 8),
-          Row(
-            children: [
-              _buildTimeField("01 : 00 PM"),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text("To", style: GoogleFonts.poppins(fontSize: 14)),
-              ),
-              _buildTimeField("04 : 00 PM"),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTimeField(String time) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(8),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          time,
-          style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600]),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputField(String label, String hintText) {
+  Widget _buildInputField(String label, String hintText, TextEditingController controller) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -292,10 +347,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           Text(
             "$label :",
             style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+            GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 8),
           TextField(
+            controller: controller,
             maxLines: 3,
             decoration: InputDecoration(
               hintText: hintText,
@@ -319,91 +375,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         children: [
           Text(label,
               style:
-                  GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600])),
+              GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600])),
           SizedBox(width: 8),
           Text(amount,
               style: GoogleFonts.poppins(
                   fontSize: 14, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-
-class DateTimePicker extends StatefulWidget {
-  final String title;
-  final IconData icon;
-  final DateTime initialDate;
-
-  const DateTimePicker({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.initialDate,
-  });
-
-  @override
-  State<DateTimePicker> createState() => _DateTimePickerState();
-}
-
-class _DateTimePickerState extends State<DateTimePicker> {
-  late DateTime selectedDate;
-
-  @override
-  void initState() {
-    super.initState();
-    selectedDate = widget.initialDate;
-  }
-
-  Future<void> _pickDate(BuildContext context) async {
-    final pickedDate = await showDatePicker(
-      context: context,
-      initialDate: selectedDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2100),
-    );
-
-    if (pickedDate != null) {
-      setState(() {
-        selectedDate = pickedDate;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "${widget.title} :",
-            style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          GestureDetector(
-            onTap: () => _pickDate(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "${selectedDate.day} / ${selectedDate.month} / ${selectedDate.year}",
-                    style: GoogleFonts.poppins(
-                        fontSize: 14, color: Colors.grey[600]),
-                  ),
-                  Icon(widget.icon, color: Colors.grey[600]),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );

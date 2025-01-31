@@ -6,6 +6,11 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/routing/router.dart';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:get/get.dart';
+
 class BidCard extends StatelessWidget {
   final String iconPath;
   final String title;
@@ -16,6 +21,7 @@ class BidCard extends StatelessWidget {
   final String primaryButtonText;
   final String secondaryButtonText;
   final String secondaryButtonIconPath;
+  final VoidCallback onSecondaryButtonPressed; // Callback function
 
   const BidCard({
     super.key,
@@ -28,6 +34,7 @@ class BidCard extends StatelessWidget {
     required this.primaryButtonText,
     required this.secondaryButtonText,
     required this.secondaryButtonIconPath,
+    required this.onSecondaryButtonPressed, // Pass the function
   });
 
   @override
@@ -81,10 +88,8 @@ class BidCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 28),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    Get.toNamed(AppRouter.placeBid);
-                  },
-                  icon: SvgPicture.asset(AppImages.placeBidIcon),
+                  onPressed: onSecondaryButtonPressed, // Dynamic function call
+                  icon: SvgPicture.asset(secondaryButtonIconPath),
                   label: Text(
                     secondaryButtonText,
                     style: GoogleFonts.poppins(

@@ -16,15 +16,15 @@ class ProviderModel {
   }
 
   ProviderModel.fromJson(dynamic json) {
-    _isRegistered = json['isRegistered'];
+    _isRegistered = json['isRegistered'] ?? false;
     _services =
-        json['services'] != null ? Services.fromJson(json['services']) : null;
+    json['services'] != null ? Services.fromJson(json['services']) : null;
     _authInfo =
-        json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
+    json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
     _businessInfo = json['businessInfo'] != null
         ? BusinessInfo.fromJson(json['businessInfo'])
         : null;
-    _status = json['status'];
+    _status = json['status'] ?? false;
     _businessDoc = json['businessDoc'] != null
         ? BusinessDoc.fromJson(json['businessDoc'])
         : null;
@@ -143,8 +143,9 @@ class BusinessInfo {
 
   BusinessInfo.fromJson(dynamic json) {
     _businessEmail = json['businessEmail'];
-    _eirCode = json['eirCode'];
-    _phoneNumber = json['phoneNumber'];
+    _eirCode = json['eirCode'] != null ? json['eirCode'].toString() : '';
+    _phoneNumber = json['phoneNumber'] != null ? json['phoneNumber'].toString() : '';
+
     _companyLogo = json['companyLogo'];
     _companyAddress = json['companyAddress'];
     _companyName = json['companyName'];
@@ -654,41 +655,214 @@ class AuthInfo {
 class Services {
   Services({
     List<String>? junkService,
-    List<dynamic>? skipServices,
+    List<String>? skipServices,
   }) {
     _junkService = junkService;
     _skipServices = skipServices;
   }
 
   Services.fromJson(dynamic json) {
-    _junkService =
-        json['junkService'] != null ? json['junkService'].cast<String>() : [];
-    if (json['skipServices'] != null) {
-      _skipServices = [];
-      json['skipServices'].forEach((v) {
-        _skipServices?.add(Services.fromJson(v));
-      });
-    }
+    _junkService = json['junkService'] != null
+        ? List<String>.from(json['junkService'])
+        : [];
+
+    _skipServices = json['skipServices'] != null
+        ? List<String>.from(json['skipServices'].map((e) => e.toString())) // ✅ Convert mixed types to String
+        : [];
   }
+
   List<String>? _junkService;
-  List<dynamic>? _skipServices;
+  List<String>? _skipServices;
+
   Services copyWith({
     List<String>? junkService,
-    List<dynamic>? skipServices,
+    List<String>? skipServices,
   }) =>
       Services(
         junkService: junkService ?? _junkService,
         skipServices: skipServices ?? _skipServices,
       );
+
   List<String>? get junkService => _junkService;
-  List<dynamic>? get skipServices => _skipServices;
+  List<String>? get skipServices => _skipServices;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
     map['junkService'] = _junkService;
-    if (_skipServices != null) {
-      map['skipServices'] = _skipServices?.map((v) => v.toJson()).toList();
-    }
+    map['skipServices'] = _skipServices; // ✅ Directly return the list
+    return map;
+  }
+}
+
+class BidModelClass {
+  String? _junkRequestId;  // Define the private field for junkRequestId
+
+  String? _instructions;
+  String? _serviceEndTime;
+  List<String>? _images;
+  bool? _isFlexible;
+  String? _serviceDate;
+  String? _endPeriod;
+  String? _description;
+  List<String>? _selectedServices;
+  String? _userId;
+  String? _volume;
+  String? _startPeriod;
+  String? _size;
+  String? _junkType;
+  String? _serviceStartTime;
+  String? _location;
+  String? _status;
+  String? _userName;
+
+  // Constructor to initialize the class fields
+  BidModelClass({
+    String? junkRequestId,
+    String? instructions,
+    String? serviceEndTime,
+    List<String>? images,
+    bool? isFlexible,
+    String? serviceDate,
+    String? endPeriod,
+    String? description,
+    List<String>? selectedServices,
+    String? userId,
+    String? volume,
+    String? startPeriod,
+    String? size,
+    String? junkType,
+    String? serviceStartTime,
+    String? location,
+    String? status,
+    String? userName,
+  }) {
+    _junkRequestId = junkRequestId; // Initialize the junkRequestId
+    _instructions = instructions;
+    _serviceEndTime = serviceEndTime;
+    _images = images;
+    _isFlexible = isFlexible;
+    _serviceDate = serviceDate;
+    _endPeriod = endPeriod;
+    _description = description;
+    _selectedServices = selectedServices;
+    _userId = userId;
+    _volume = volume;
+    _startPeriod = startPeriod;
+    _size = size;
+    _junkType = junkType;
+    _serviceStartTime = serviceStartTime;
+    _location = location;
+    _status = status;
+    _userName = userName;
+  }
+
+  // Constructor to initialize the class from JSON, also taking documentId as input
+  BidModelClass.fromJson(dynamic json, String documentId) {
+    _junkRequestId = documentId;  // Store document ID (the junkRequestId)
+
+    _instructions = json['instructions'];
+    _serviceEndTime = json['serviceEndTime'];
+    _images = json['images'] != null ? json['images'].cast<String>() : [];
+    _isFlexible = json['isFlexible'];
+    _serviceDate = json['serviceDate'];
+    _endPeriod = json['endPeriod'];
+    _description = json['description'];
+    _selectedServices = json['selectedServices'] != null
+        ? json['selectedServices'].cast<String>()
+        : [];
+    _userId = json['userId'];
+    _volume = json['volume'];
+    _startPeriod = json['startPeriod'];
+    _size = json['size'];
+    _junkType = json['junkType'];
+    _serviceStartTime = json['serviceStartTime'];
+    _location = json['location'];
+    _status = json['status'];
+    _userName = json['userName'];
+  }
+
+  // Getter for junkRequestId
+  String? get junkRequestId => _junkRequestId;
+
+  // CopyWith method to allow copying with updated values
+  BidModelClass copyWith({
+    String? instructions,
+    String? serviceEndTime,
+    List<String>? images,
+    bool? isFlexible,
+    String? serviceDate,
+    String? endPeriod,
+    String? description,
+    List<String>? selectedServices,
+    String? userId,
+    String? volume,
+    String? startPeriod,
+    String? size,
+    String? junkType,
+    String? serviceStartTime,
+    String? location,
+    String? status,
+    String? userName,
+  }) =>
+      BidModelClass(
+        instructions: instructions ?? _instructions,
+        serviceEndTime: serviceEndTime ?? _serviceEndTime,
+        images: images ?? _images,
+        isFlexible: isFlexible ?? _isFlexible,
+        serviceDate: serviceDate ?? _serviceDate,
+        endPeriod: endPeriod ?? _endPeriod,
+        description: description ?? _description,
+        selectedServices: selectedServices ?? _selectedServices,
+        userId: userId ?? _userId,
+        volume: volume ?? _volume,
+        startPeriod: startPeriod ?? _startPeriod,
+        size: size ?? _size,
+        junkType: junkType ?? _junkType,
+        serviceStartTime: serviceStartTime ?? _serviceStartTime,
+        location: location ?? _location,
+        status: status ?? _status,
+        userName: userName ?? _userName,
+      );
+
+  // Getters for the other fields
+  String? get instructions => _instructions;
+  String? get serviceEndTime => _serviceEndTime;
+  List<String>? get images => _images;
+  bool? get isFlexible => _isFlexible;
+  String? get serviceDate => _serviceDate;
+  String? get endPeriod => _endPeriod;
+  String? get description => _description;
+  List<String>? get selectedServices => _selectedServices;
+  String? get userId => _userId;
+  String? get volume => _volume;
+  String? get startPeriod => _startPeriod;
+  String? get size => _size;
+  String? get junkType => _junkType;
+  String? get serviceStartTime => _serviceStartTime;
+  String? get location => _location;
+  String? get status => _status;
+  String? get userName => _userName;
+
+  // toJson method to convert the class to JSON
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['instructions'] = _instructions;
+    map['serviceEndTime'] = _serviceEndTime;
+    map['images'] = _images;
+    map['isFlexible'] = _isFlexible;
+    map['serviceDate'] = _serviceDate;
+    map['endPeriod'] = _endPeriod;
+    map['description'] = _description;
+    map['selectedServices'] = _selectedServices;
+    map['userId'] = _userId;
+    map['volume'] = _volume;
+    map['startPeriod'] = _startPeriod;
+    map['size'] = _size;
+    map['junkType'] = _junkType;
+    map['serviceStartTime'] = _serviceStartTime;
+    map['location'] = _location;
+    map['status'] = _status;
+    map['userName'] = _userName;
     return map;
   }
 }

@@ -24,6 +24,7 @@ import 'package:junk_removal_provider/features/settings/view/screens/privacy_pol
 import 'package:junk_removal_provider/features/settings/view/screens/rating_review_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
+import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/navigation/view/navigation_menu.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
@@ -89,8 +90,10 @@ abstract class AppRouter {
     GetPage(name: myJobs, page: () => const JobsScreen()),
     GetPage(name: message, page: () => const MessagesScreen()),
     GetPage(name: profile, page: () => const ProfileManagementScreen()),
-    GetPage(name: placeBid, page: () => const PlaceBidScreen()),
-    GetPage(name: settings, page: () => const SettingsScreen()),
+    GetPage(
+      name: placeBid,
+      page: () => PlaceBidScreen(bid: Get.arguments as BidModelClass),
+    ),    GetPage(name: settings, page: () => const SettingsScreen()),
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
     GetPage(name: bankDetails, page: () => const BankDetailsScreen()),
