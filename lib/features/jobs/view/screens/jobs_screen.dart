@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
+import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/bids/view/widgets/toggle_widget.dart';
+import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
-
-import '../../../../utils/constants/app_colors.dart';
 import '../../../bids/model/static_data/bid_sample_data.dart';
 import '../../../bids/view/widgets/bid_card.dart';
 
@@ -14,12 +14,11 @@ class JobsScreen extends StatefulWidget {
 }
 
 class _JobsScreenState extends State<JobsScreen> {
-  int _selectedIndex = 0;
+  final JobScreenController controller = Get.put(JobScreenController());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: "My Jobs",
         showBackButton: false,
@@ -32,70 +31,24 @@ class _JobsScreenState extends State<JobsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildOptionButton(
-                  context,
-                  label: 'Junk Removal',
-                  isSelected: _selectedIndex == 0,
-                  onTap: () => setState(() => _selectedIndex = 0),
-                ),
-                _buildOptionButton(
-                  context,
-                  label: 'Skip Hire',
-                  isSelected: _selectedIndex == 1,
-                  onTap: () => setState(() => _selectedIndex = 1),
-                ),
-
-                // ToggleDetails()
+                JobToggleWidget(controller: controller),
               ],
             ),
           ),
-          Expanded(
-            child: _selectedIndex == 0
-                ? _buildJunkRemovalList1()
-                : _buildSkipHireList1(),
-          ),
+          Obx(() {
+            return Expanded(
+              child: controller.showSkipDetails.value
+                  ? _buildJunkRemovalList()
+                  : _buildSkipHireList(),
+            );
+          })
         ],
-      ),
-      // bottomNavigationBar: CustomBottomNavBar(),
-    );
-  }
-
-  // Option Button Builder
-  Widget _buildOptionButton(BuildContext context,
-      {required String label,
-      required bool isSelected,
-      required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        width: MediaQuery.of(context).size.width * 0.4,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColor.mainColor : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              spreadRadius: 2,
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
       ),
     );
   }
 
   // Junk Removal List
-  Widget _buildJunkRemovalList1() {
+  Widget _buildJunkRemovalList() {
     return ListView.builder(
       padding: const EdgeInsets.all(14),
       itemCount: junkRemovalBids.length,
@@ -119,7 +72,7 @@ class _JobsScreenState extends State<JobsScreen> {
   }
 
   // Skip Hire List
-  Widget _buildSkipHireList1() {
+  Widget _buildSkipHireList() {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: skipHireBids.length,
@@ -139,64 +92,5 @@ class _JobsScreenState extends State<JobsScreen> {
         );
       },
     );
-  }
-}
-
-
-
-
-
-class ToggleDetails extends StatelessWidget {
-  // final FlatPersonalProfileController controller;
-
-  const ToggleDetails({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-
-
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          GestureDetector(
-            // onTap: () => controller.showFlatDetails.value = true ,
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: screenWidth * 0.08),
-              decoration: BoxDecoration(
-                color:  Colors.white, //controller.showFlatDetails.value ? Theme.of(context).primaryColor :
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(2), bottomLeft: Radius.circular(2)),
-                border: Border.all(color: Theme.of(context).primaryColor),
-              ),
-              child: Text(
-                "Flat Details",
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: screenWidth * 0.041,
-                  color:  Theme.of(context).primaryColor,  //controller.showFlatDetails.value ? Colors.white :
-                ),
-              ),
-            ),
-          ),
-          GestureDetector(
-            // onTap: () => controller.showFlatDetails.value = false,
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: screenWidth * 0.08),
-              decoration: BoxDecoration(
-                color:  Colors.white , // Theme.of(context).primaryColor,   // controller.showFlatDetails.value ?
-                borderRadius: BorderRadius.only(topRight: Radius.circular(2), bottomRight: Radius.circular(2)),
-                border: Border.all(color: Theme.of(context).primaryColor),
-              ),
-              child: Text(
-                "Personal Details",
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: screenWidth * 0.041,
-                  color: Theme.of(context).primaryColor   //  controller.showFlatDetails.value ? Theme.of(context).primaryColor : Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-
   }
 }

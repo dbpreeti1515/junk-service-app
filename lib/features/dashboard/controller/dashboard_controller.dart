@@ -19,10 +19,10 @@ class DashboardController extends GetxController {
 
       if (document.exists) {
         // Print raw JSON to debug any issues
-        print("Raw Firestore Data: ${document.data()}");
+        // print("Raw Firestore Data: ${document.data()}");
 
         providerModel.value = ProviderModel.fromJson(document.data()!);
-        print("Parsed Provider Data: ${providerModel.value!.toJson()}");
+        // print("Parsed Provider Data: ${providerModel.value!.toJson()}");
 
         // ✅ Store company name in the variable
         companyName.value = providerModel.value!.businessInfo?.companyName ?? "Unknown Company";
