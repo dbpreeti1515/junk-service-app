@@ -5,11 +5,14 @@ import '../../auth/model/provider_model.dart';
 
 class DashboardController extends GetxController {
   final ProviderRepository providerRepository = ProviderRepository();
-  static DashboardController get instance=> Get.find();
+  static DashboardController get instance => Get.find();
 
   var providerModel = Rxn<ProviderModel>();
   RxBool isLoading = true.obs;
-  RxString companyName = ''.obs; // ✅ Store Company Name Here
+  RxString companyName = ''.obs;
+  RxInt appliedBidsCount = 0.obs;
+  RxInt pendingBidsCount = 0.obs;
+  RxInt jobsInProgressCount = 0.obs; // ✅ Store count of ongoing jobs
 
   Future<void> fetchProvider(String uid) async {
     isLoading.value = true;
@@ -18,18 +21,23 @@ class DashboardController extends GetxController {
       var document = await FirebaseFirestore.instance.collection('providers').doc(uid).get();
 
       if (document.exists) {
-        // Print raw JSON to debug any issues
-        print("Raw Firestore Data: ${document.data()}");
-
         providerModel.value = ProviderModel.fromJson(document.data()!);
-        print("Parsed Provider Data: ${providerModel.value!.toJson()}");
-
-        // ✅ Store company name in the variable
         companyName.value = providerModel.value!.businessInfo?.companyName ?? "Unknown Company";
 
-        // Example: Printing specific fields
+        if (document.data()!.containsKey('appliedBids') && document.data()!['appliedBids'] is List) {
+          appliedBidsCount.value = (document.data()!['appliedBids'] as List).length;
+        } else {
+          appliedBidsCount.value = 0;
+        }
+
+        // ✅ Fetch counts for pending bids & jobs in progress
+        await fetchPendingBids(uid);
+        await fetchJobsInProgress(uid);
+
         print("Provider Name: ${companyName.value}");
-        print("Services: ${providerModel.value!.services}");
+        print("Applied Bids Count: ${appliedBidsCount.value}");
+        print("Pending Bids Count: ${pendingBidsCount.value}");
+        print("Jobs In Progress Count: ${jobsInProgressCount.value}");
       } else {
         print("No provider data found.");
       }
@@ -37,6 +45,69 @@ class DashboardController extends GetxController {
       print("Error fetching provider data: $e");
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  // ✅ Fetch pending/rejected bids count
+  Future<void> fetchPendingBids(String providerId) async {
+    try {
+      var snapshot = await FirebaseFirestore.instance.collection('junk_requests').get();
+
+      if (snapshot.docs.isNotEmpty) {
+        int count = 0;
+
+        for (var doc in snapshot.docs) {
+          var data = doc.data() as Map<String, dynamic>;
+
+          bool hasPlacedBid = data['placedBids'] != null &&
+              (data['placedBids'] as List).any((bid) => bid['providerId'] == providerId);
+
+          bool isPending = data['status'] == "pending";
+          bool isRejected = data['status'] == "accepted" &&
+              data['acceptedBid'] != null &&
+              data['acceptedBid']['providerId'] != providerId;
+
+          if (hasPlacedBid && (isPending || isRejected)) {
+            count++;
+          }
+        }
+
+        pendingBidsCount.value = count;
+      } else {
+        pendingBidsCount.value = 0;
+      }
+    } catch (e) {
+      print("Error fetching pending bids: $e");
+    }
+  }
+
+  // ✅ Fetch jobs in progress count
+  Future<void> fetchJobsInProgress(String providerId) async {
+    try {
+      var snapshot = await FirebaseFirestore.instance.collection('junk_requests').get();
+
+      if (snapshot.docs.isNotEmpty) {
+        int count = 0;
+
+        for (var doc in snapshot.docs) {
+          var data = doc.data() as Map<String, dynamic>;
+
+          // ✅ Check if the provider's bid was accepted
+          bool isJobInProgress = data['status'] == "accepted" &&
+              data['acceptedBid'] != null &&
+              data['acceptedBid']['providerId'] == providerId;
+
+          if (isJobInProgress) {
+            count++;
+          }
+        }
+
+        jobsInProgressCount.value = count;
+      } else {
+        jobsInProgressCount.value = 0;
+      }
+    } catch (e) {
+      print("Error fetching jobs in progress: $e");
     }
   }
 }

@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/repositories/auth_repository.dart';
@@ -22,30 +24,62 @@ class SignInController extends GetxController {
     isSignIn.value = true;
 
     try {
-      // Register the user with Firebase
-      await _authRepository.signInWithEmailAndPassword(
+      UserCredential userCredential = await _authRepository.signInWithEmailAndPassword(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
 
-      MySnackBar.showSuccess(
-        title: 'Success',
-        message: 'Email Send to your email',
-      );
+      User? user = userCredential.user;
+      if (user == null) {
+        throw Exception("Authentication failed. User not found.");
+      }
 
-      // Get.offNamed(AppRouter.home);
-      Get.offNamed(AppRouter.navigation);
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('providers')
+          .doc(user.uid)
+          .get();
 
+      if (!userDoc.exists) {
+        await FirebaseAuth.instance.signOut();
+        throw Exception("Access denied. Only registered providers can log in.");
+      }
+
+      Map<String, dynamic>? userData = userDoc.data() as Map<String, dynamic>?;
+
+      if (userData == null || !userData.containsKey('authInfo')) {
+        await FirebaseAuth.instance.signOut();
+        throw Exception("Access denied. User authentication info is missing.");
+      }
+
+      Map<String, dynamic>? authInfo = userData['authInfo'] as Map<String, dynamic>?;
+
+      if (authInfo == null || !authInfo.containsKey('userType')) {
+        await FirebaseAuth.instance.signOut();
+        throw Exception("Access denied. User type field is missing.");
+      }
+
+      String userType = authInfo['userType'] ?? "";
+
+      if (userType != "provider") {
+        await FirebaseAuth.instance.signOut();
+        throw Exception("Access denied. Only providers can log in.");
+      }
+
+      // Login successful
       MySnackBar.showSuccess(
         title: 'Success',
         message: 'Signed in successfully!',
       );
+
+      // Navigate to the home screen
+      Get.offAllNamed(AppRouter.navigation);
+
     } catch (e) {
       MySnackBar.showError(
         title: 'Error',
         message: e.toString(),
       );
-      TLoggerHelper.error('Sign-Up Error', e);
+      TLoggerHelper.error('Sign-In Error', e);
     } finally {
       isSignIn.value = false;
     }

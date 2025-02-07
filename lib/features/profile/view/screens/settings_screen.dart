@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/routing/router.dart';
+import '../../../auth/repositories/auth_repository.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -79,9 +80,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // Logout Button
               const SizedBox(height: 16),
               OutlinedButton.icon(
-                onPressed: () {
+                onPressed: () async{
+                  await AuthRepository().logout();
                   // Handle logout
-                  Get.offNamed(AppRouter.signIn);
+                   Get.offNamed(AppRouter.signIn);
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColor.mainColor,

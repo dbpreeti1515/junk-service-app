@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 // import '../../../../utils/components/bottom_nav/custom_bottom_nav.dart';
+import '../../../bids/view/screen/applybids.dart';
 import '../widgets/bids_section.dart';
 import '../widgets/featured_job_card.dart';
 import '../widgets/info_cards.dart';
@@ -100,18 +101,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: InfoCards(
-                      title: 'Pending Bids\n',
-                      count: '0',
-                      color: Colors.orange.shade50,
-                      height: 120,
+                    child: InkWell(onTap: (){
+                      Get.to(ApplyBids());
+                    },
+                      child: InfoCards(
+                        title: 'Pending Bids\n',
+                        count: dashboardController.pendingBidsCount.toString()??"",
+                        color: Colors.orange.shade50,
+                        height: 120,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: InfoCards(
                       title: 'Jobs in Progress',
-                      count: '1',
+                      count: dashboardController.jobsInProgressCount.toString()??"",
                       color: Colors.purple.shade50,
                       height: 120,
                     ),
@@ -134,6 +139,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 },
                 child: const FeaturedJobCard(),
               ),
+
+
+
+
+
+
+
 
               // Complete Profile Card
               const ProfileCompletionCard(),
