@@ -23,12 +23,18 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   // Controllers for Bid Amount and Notes
   TextEditingController bidAmountController = TextEditingController();
   TextEditingController notesController = TextEditingController();
-  Future<void> placeBid() async {
+  Future<void> placeBid(BuildContext context) async {
     try {
       final dashboardController = Get.find<DashboardController>();
 
       if (dashboardController.providerModel.value == null) {
-        print("Error: Provider data not found!");
+        Get.snackbar(
+          "Error",
+          "Provider data not found!",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
         return;
       }
 
@@ -53,27 +59,30 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
       DocumentSnapshot snapshot = await junkRequestRef.get();
 
+      // Provider Info
+      String providerId = dashboardController.providerModel.value!.authInfo?.userId ?? "";
+      String companyName = dashboardController.companyName.value;
+
       Map<String, dynamic> newBid = {
         "bidAmount": bidAmount,
-        "bidStatus": "notAccepted",
-        "companyName": dashboardController.companyName.value,
-        "providerId": dashboardController.providerModel.value!.authInfo?.userId ?? "",
+        "bidStatus": "Pending",
+        "companyName": companyName,
+        "providerId": providerId,
         "notes": notes,
+        "junkRequestId": junkRequestId, // Add junk request ID for provider tracking
+        "timestamp": DateTime.now(), // Add timestamp for sorting
       };
 
       if (snapshot.exists) {
         List<dynamic> placedBids = [];
 
-        // Cast data to Map<String, dynamic> before checking 'containsKey'
-        if (snapshot.data() != null) {
-          var data = snapshot.data() as Map<String, dynamic>;
-          if (data.containsKey('placedBids')) {
-            placedBids = List.from(data['placedBids']);
-          }
+        var data = snapshot.data() as Map<String, dynamic>? ?? {};
+        if (data.containsKey('placedBids')) {
+          placedBids = List.from(data['placedBids']);
         }
 
         int existingBidIndex = placedBids.indexWhere(
-              (bid) => bid['providerId'] == dashboardController.providerModel.value!.authInfo?.userId,
+              (bid) => bid['providerId'] == providerId,
         );
 
         if (existingBidIndex != -1) {
@@ -82,21 +91,49 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           placedBids.add(newBid);
         }
 
+        // Update junk request with new bid
         await junkRequestRef.set({"placedBids": placedBids}, SetOptions(merge: true));
 
-        print(existingBidIndex != -1 ? "Bid updated successfully!" : "Bid placed successfully!");
+        // ✅ Save bid in provider's document
+        DocumentReference providerRef = FirebaseFirestore.instance
+            .collection("providers")
+            .doc(providerId);
 
-        // Get.snackbar(
-        //   "Success",
-        //   existingBidIndex != -1
-        //       ? "Your bid has been updated successfully."
-        //       : "Your bid has been placed successfully.",
-        //   snackPosition: SnackPosition.BOTTOM,
-        //   backgroundColor: Colors.green,
-        //   colorText: Colors.white,
-        // );
+        DocumentSnapshot providerSnapshot = await providerRef.get();
+        List<dynamic> appliedBids = [];
+
+        if (providerSnapshot.exists) {
+          var providerData = providerSnapshot.data() as Map<String, dynamic>? ?? {};
+          if (providerData.containsKey('appliedBids')) {
+            appliedBids = List.from(providerData['appliedBids']);
+          }
+        }
+
+        // Check if bid already exists in provider's document
+        int existingProviderBidIndex = appliedBids.indexWhere(
+              (bid) => bid['junkRequestId'] == junkRequestId,
+        );
+
+        if (existingProviderBidIndex != -1) {
+          appliedBids[existingProviderBidIndex] = newBid; // Update bid in provider collection
+        } else {
+          appliedBids.add(newBid);
+        }
+
+        // Update provider's document with applied bids
+        await providerRef.set({"appliedBids": appliedBids}, SetOptions(merge: true));
+
+        Get.snackbar(
+          "Success",
+          existingBidIndex != -1
+              ? "Your bid has been updated successfully."
+              : "Your bid has been placed successfully.",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+
       } else {
-        print("Junk request does not exist.");
         Get.snackbar(
           "Error",
           "The junk request does not exist.",
@@ -104,9 +141,12 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           backgroundColor: Colors.red,
           colorText: Colors.white,
         );
+        return;
       }
 
+      // Show confirmation bottom sheet
       showBidPlacedBottomSheet(context);
+
     } catch (e) {
       Get.snackbar(
         "Error",
@@ -260,7 +300,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                 const SizedBox(width: 30),
                 OutlinedButton.icon(
                   onPressed: () async {
-                    await placeBid(); // Place the bid
+                    await placeBid(context); // Place the bid
                   },
                   icon: SvgPicture.asset('assets/icons/place_bid.svg'),
                   label: Text(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/bids/controller/bid_screen_controller.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
+import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../auth/model/provider_model.dart';
@@ -53,10 +54,15 @@ class _BidsScreenState extends State<BidsScreen> {
   }
 
   // Junk Removal List
+  // ✅ Junk Removal List (with filtering)
   Widget _buildJunkRemovalList() {
+    final dashboardController = Get.find<DashboardController>();
+    String providerId = dashboardController.providerModel.value?.authInfo?.userId ?? "";
+
+    print("Logged-in Provider ID: $providerId"); // ✅ Debugging
+
     return StreamBuilder<QuerySnapshot>(
-      stream:
-          FirebaseFirestore.instance.collection('junk_requests').snapshots(),
+      stream: FirebaseFirestore.instance.collection('junk_requests').snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -66,15 +72,33 @@ class _BidsScreenState extends State<BidsScreen> {
         }
 
         var junkRemovalBids = snapshot.data!.docs.map((doc) {
-          return BidModelClass.fromJson(
-              doc.data() as Map<String, dynamic>, doc.id);
+          return BidModelClass.fromJson(doc.data() as Map<String, dynamic>, doc.id);
         }).toList();
+
+        print("Total Bids Found: ${junkRemovalBids.length}"); // ✅ Debugging
+
+        // ✅ Filter bids based on conditions
+        var filteredBids = junkRemovalBids.where((bid) {
+          bool alreadyBid = bid.placedBids?.any((b) => b['providerId'] == providerId) ?? false;
+          bool bidAccepted = bid.acceptedBid != null && bid.acceptedBid!['providerId'] != null && bid.acceptedBid!['providerId'] != providerId;
+          bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted"; // Ensure lowercase check
+
+          // print("Bid ID: ${bid.id}, Status: ${bid.status}"); // ✅ Debugging
+
+          return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+        }).toList();
+
+        print("Filtered Bids Remaining: ${filteredBids.length}"); // ✅ Debugging
+
+        if (filteredBids.isEmpty) {
+          return const Center(child: Text("No Available Bids"));
+        }
 
         return ListView.builder(
           padding: const EdgeInsets.all(16),
-          itemCount: junkRemovalBids.length,
+          itemCount: filteredBids.length,
           itemBuilder: (context, index) {
-            var bid = junkRemovalBids[index];
+            var bid = filteredBids[index];
             return BidCard(
               iconPath: 'assets/icons/furniture_icon.svg',
               title: bid.junkType ?? 'Unknown Junk',
@@ -86,7 +110,6 @@ class _BidsScreenState extends State<BidsScreen> {
               secondaryButtonText: 'Place Bid',
               secondaryButtonIconPath: 'assets/icons/place_bid.svg',
               onSecondaryButtonPressed: () {
-                // Navigate to PlaceBidScreen with selected bid
                 Navigator.push(
                   context,
                   MaterialPageRoute(
