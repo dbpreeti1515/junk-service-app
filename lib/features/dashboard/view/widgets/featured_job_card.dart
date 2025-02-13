@@ -6,8 +6,7 @@ import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../utils/constants/app_colors.dart';
 
 class FeaturedJobCard extends StatelessWidget {
-  const FeaturedJobCard({super.key});
-
+   const FeaturedJobCard({super.key});
   @override
   Widget build(BuildContext context) {
     return Container(

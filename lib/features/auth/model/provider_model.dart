@@ -8,6 +8,7 @@ class ProviderModel {
     BusinessInfo? businessInfo,
     bool? status,
     BusinessDoc? businessDoc,
+    List<SkipRequests>? skipRequests,
   }) {
     _isRegistered = isRegistered;
     _services = services;
@@ -15,6 +16,7 @@ class ProviderModel {
     _businessInfo = businessInfo;
     _status = status;
     _businessDoc = businessDoc;
+    _skipRequests = skipRequests ?? [];
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -30,6 +32,11 @@ class ProviderModel {
     _businessDoc = json['businessDoc'] != null
         ? BusinessDoc.fromJson(json['businessDoc'])
         : null;
+    if (json['skipRequests'] != null) {
+      _skipRequests = (json['skipRequests'] as List).map((e) => SkipRequests.fromJson(e)).toList();
+    } else {
+      _skipRequests = [];
+    }
   }
   bool? _isRegistered;
   Services? _services;
@@ -37,6 +44,7 @@ class ProviderModel {
   BusinessInfo? _businessInfo;
   bool? _status;
   BusinessDoc? _businessDoc;
+  List<SkipRequests>? _skipRequests;
   ProviderModel copyWith({
     bool? isRegistered,
     Services? services,
@@ -44,6 +52,7 @@ class ProviderModel {
     BusinessInfo? businessInfo,
     bool? status,
     BusinessDoc? businessDoc,
+    List<SkipRequests>? skipRequests,
   }) =>
       ProviderModel(
         isRegistered: isRegistered ?? _isRegistered,
@@ -52,6 +61,7 @@ class ProviderModel {
         businessInfo: businessInfo ?? _businessInfo,
         status: status ?? _status,
         businessDoc: businessDoc ?? _businessDoc,
+        skipRequests: skipRequests ?? _skipRequests,
       );
   bool? get isRegistered => _isRegistered;
   Services? get services => _services;
@@ -59,6 +69,7 @@ class ProviderModel {
   BusinessInfo? get businessInfo => _businessInfo;
   bool? get status => _status;
   BusinessDoc? get businessDoc => _businessDoc;
+  List<SkipRequests>? get skipRequests => _skipRequests;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -75,6 +86,9 @@ class ProviderModel {
     map['status'] = _status;
     if (_businessDoc != null) {
       map['businessDoc'] = _businessDoc?.toJson();
+    }
+    if (_skipRequests != null && _skipRequests!.isNotEmpty) {
+      map['skipRequests'] = _skipRequests?.map((e) => e.toJson()).toList();
     }
     return map;
   }
@@ -804,7 +818,7 @@ class BidModelClass {
   // Getters
   String? get junkRequestId => _junkRequestId;
   List<Map<String, dynamic>> get placedBids => _placedBids;
-  Map<String, dynamic>? get acceptedBid => _acceptedBid; // ✅ Added getter
+  Map<String, dynamic>? get acceptedBid => _acceptedBid;
 
   // CopyWith Method
   BidModelClass copyWith({
@@ -1122,3 +1136,157 @@ class AcceptedBid {
     return map;
   }
 }
+
+
+
+class SkipRequests {
+  SkipRequests({
+    String? skipSize,
+    String? skipRequestId,
+    String? phoneNumber,
+    String? address,
+    String? serviceDate,
+    String? price,
+    String? companyName,
+    String? name,
+    String? eircode,
+    String? email,
+    String? status,
+    // Timestamp? timestamp,
+  }) {
+    _skipSize = skipSize;
+    _skipRequestId = skipRequestId;
+    _phoneNumber = phoneNumber;
+    _address = address;
+    _serviceDate = serviceDate;
+    _price = price;
+    _companyName = companyName;
+    _name = name;
+    _eircode = eircode;
+    _email = email;
+    _status = status;
+    // _timestamp = timestamp;
+  }
+
+  SkipRequests.fromJson(dynamic json) {
+    _skipSize = json['skipSize'];
+    _skipRequestId = json['skipRequestId'];
+    _phoneNumber = json['phoneNumber'];
+    _address = json['address'];
+    _serviceDate = json['serviceDate'];
+    _price = json['price'];
+    _companyName = json['companyName'];
+    _name = json['name'];
+    _eircode = json['eircode'];
+    _email = json['email'];
+    _status = json['status'];
+    // _timestamp = json['timestamp'] != null
+    //     ? Timestamp.fromJson(json['timestamp'])
+    //     : null;
+  }
+  String? _skipSize;
+  String? _skipRequestId;
+  String? _phoneNumber;
+  String? _address;
+  String? _serviceDate;
+  String? _price;
+  String? _companyName;
+  String? _name;
+  String? _eircode;
+  String? _email;
+  String? _status;
+  // Timestamp? _timestamp;
+  SkipRequests copyWith({
+    String? skipSize,
+    String? skipRequestId,
+    String? phoneNumber,
+    String? address,
+    String? serviceDate,
+    String? price,
+    String? companyName,
+    String? name,
+    String? eircode,
+    String? email,
+    String? status,
+    // Timestamp? timestamp,
+  }) =>
+      SkipRequests(
+        skipSize: skipSize ?? _skipSize,
+        skipRequestId: skipRequestId ?? _skipRequestId,
+        phoneNumber: phoneNumber ?? _phoneNumber,
+        address: address ?? _address,
+        serviceDate: serviceDate ?? _serviceDate,
+        price: price ?? _price,
+        companyName: companyName ?? _companyName,
+        name: name ?? _name,
+        eircode: eircode ?? _eircode,
+        email: email ?? _email,
+        status: status ?? _status,
+        // timestamp: timestamp ?? _timestamp,
+      );
+  String? get skipSize => _skipSize;
+  String? get skipRequestId => _skipRequestId;
+  String? get phoneNumber => _phoneNumber;
+  String? get address => _address;
+  String? get serviceDate => _serviceDate;
+  String? get price => _price;
+  String? get companyName => _companyName;
+  String? get name => _name;
+  String? get eircode => _eircode;
+  String? get email => _email;
+  String? get status => _status;
+  // Timestamp? get timestamp => _timestamp;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['skipSize'] = _skipSize;
+    map['skipRequestId'] = _skipRequestId;
+    map['phoneNumber'] = _phoneNumber;
+    map['address'] = _address;
+    map['serviceDate'] = _serviceDate;
+    map['price'] = _price;
+    map['companyName'] = _companyName;
+    map['name'] = _name;
+    map['eircode'] = _eircode;
+    map['email'] = _email;
+    map['status'] = _status;
+    // if (_timestamp != null) {
+    //   map['timestamp'] = _timestamp?.toJson();
+    // }
+    return map;
+  }
+}
+
+// class Timestamp {
+//   Timestamp({
+//     num? seconds,
+//     num? nanoseconds,
+//   }) {
+//     _seconds = seconds;
+//     _nanoseconds = nanoseconds;
+//   }
+//
+//   Timestamp.fromJson(dynamic json) {
+//     _seconds = json['seconds'];
+//     _nanoseconds = json['nanoseconds'];
+//   }
+//   num? _seconds;
+//   num? _nanoseconds;
+//   Timestamp copyWith({
+//     num? seconds,
+//     num? nanoseconds,
+//   }) =>
+//       Timestamp(
+//         seconds: seconds ?? _seconds,
+//         nanoseconds: nanoseconds ?? _nanoseconds,
+//       );
+//   num? get seconds => _seconds;
+//   num? get nanoseconds => _nanoseconds;
+//
+//   Map<String, dynamic> toJson() {
+//     final map = <String, dynamic>{};
+//     map['seconds'] = _seconds;
+//     map['nanoseconds'] = _nanoseconds;
+//     return map;
+//   }
+// }

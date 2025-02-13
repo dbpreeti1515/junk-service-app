@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../utils/constants/app_sizes.dart';
 
 class ApplyBidCard extends StatelessWidget {
   final String bidAmount;
@@ -170,21 +173,25 @@ class BidCard extends StatelessWidget {
   final String title;
   final String customerName;
   final String location;
-  final String description;
+  final String? description;
   final String date;
   String? primaryButtonText;
+  final String? price;
   final String secondaryButtonText;
   final String secondaryButtonIconPath;
-  final VoidCallback onSecondaryButtonPressed; // Callback function
+  final VoidCallback onSecondaryButtonPressed;
+  final bool isSkip;
 
-   BidCard({
+  BidCard({
     super.key,
     required this.iconPath,
     required this.title,
     required this.customerName,
     required this.location,
-    required this.description,
+    this.description,
+    this.isSkip = false,
     required this.date,
+    this.price,
     this.primaryButtonText,
     required this.secondaryButtonText,
     required this.secondaryButtonIconPath,
@@ -204,19 +211,33 @@ class BidCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                SvgPicture.asset(iconPath, height: 24, width: 24),
+                isSkip
+                    ? Image.asset(
+                        AppImages.skipHireIcon,
+                        height: 35,
+                        width: 35,
+                      )
+                    : SvgPicture.asset(iconPath, height: 24, width: 24),
                 const SizedBox(width: 8),
                 Text(
                   title,
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold),
                 ),
+                Spacer(),
+                MyTextPoppins(
+                  text: price ?? '',
+                  fontSize: AppSizer.fontSize16,
+                  fontWeight: FontWeight.w500,
+                )
               ],
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name: ', customerName),
             _buildLabelText('Location: ', location),
-            _buildLabelText('Description: ', description),
+            isSkip
+                ? SizedBox()
+                : _buildLabelText('Description: ', description ?? ''),
             _buildLabelText('Service Date: ', date),
             const SizedBox(height: 12),
             Row(
@@ -226,7 +247,7 @@ class BidCard extends StatelessWidget {
                   onPressed: () {},
                   icon: SvgPicture.asset(AppImages.cancelIcon),
                   label: Text(
-                    primaryButtonText??"",
+                    primaryButtonText ?? "",
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       color: AppColor.mainColor,
@@ -242,7 +263,7 @@ class BidCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 28),
                 OutlinedButton.icon(
-                  onPressed: onSecondaryButtonPressed, // Dynamic function call
+                  onPressed: onSecondaryButtonPressed,
                   icon: SvgPicture.asset(secondaryButtonIconPath),
                   label: Text(
                     secondaryButtonText,
@@ -426,5 +447,3 @@ class JobCard extends StatelessWidget {
     );
   }
 }
-
-

@@ -12,7 +12,7 @@ class DashboardController extends GetxController {
   RxString companyName = ''.obs;
   RxInt appliedBidsCount = 0.obs;
   RxInt pendingBidsCount = 0.obs;
-  RxInt jobsInProgressCount = 0.obs; // ✅ Store count of ongoing jobs
+  RxInt jobsInProgressCount = 0.obs;
 
   Future<void> fetchProvider(String uid) async {
     isLoading.value = true;
