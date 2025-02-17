@@ -21,7 +21,8 @@ class ChatUserRepositroy {
         return null;
       }
 
-      final userDoc = await _firestore.collection('providers').doc(userId).get();
+      final userDoc =
+          await _firestore.collection('providers').doc(userId).get();
       if (userDoc.exists) {
         final userData = userDoc.data() as Map<String, dynamic>;
         return ProviderModel.fromJson(userData);
@@ -44,8 +45,7 @@ class ChatUserRepositroy {
   // Function to fetch user data by userId and map it to UserModel
   Future<UserModel?> getProviderById(String userId) async {
     try {
-      final userDoc =
-          await _firestore.collection('providers').doc(userId).get();
+      final userDoc = await _firestore.collection('users').doc(userId).get();
 
       if (userDoc.exists) {
         final userData = userDoc.data() as Map<String, dynamic>;

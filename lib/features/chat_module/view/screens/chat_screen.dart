@@ -5,6 +5,7 @@ import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../controllers/chat_controller.dart';
 import '../../helper/chat_text.dart';
 import '../widgets/chat_card.dart';
+
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 

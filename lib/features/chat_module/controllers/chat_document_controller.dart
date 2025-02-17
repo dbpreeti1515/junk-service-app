@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/chat_module/models/chat_room_model.dart';
 
 import '../helper/chat_helper.dart';
 import '../repositories/chat_repository.dart';
@@ -17,17 +18,19 @@ class ChatDocumentController extends GetxController {
 
   //? ---------- Image
   Future<void> uploadDocument() async {
-    isUploading.value = true;
     try {
       final file = await getAttachment.pickPdf();
-
       if (file != null) {
+        isUploading.value = true;
+        // await Future.delayed(const Duration(seconds: 2));
         final chatRoomId =
             ChatDetailController.instance.chatRoomData.value.chatRoomId;
         await _chatRepository.sendDocumentMessage(
           chatRoomId: chatRoomId!,
           documentFilePath: file,
           documentName: file.path.split('/').last,
+          localPath: file.path,
+          messageType: MessageType.pdf,
         );
       }
     } catch (error, stackTrace) {

@@ -6,7 +6,7 @@ import 'package:device_preview/device_preview.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'utils/constants/app_colors.dart';
 import 'utils/constants/app_sizes.dart';
-import 'utils/routing/router.dart'; // Import Device Preview
+import 'utils/routing/router.dart'; // Import 2Device Preview
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
