@@ -1,9 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../auth/view/widgets/auth_button.dart';
 import '../../controllers/chat_image_controller.dart';
-import '../../helper/chat_cache_image.dart';
 import '../../helper/chat_text.dart';
 
 class FullScreenImageViewLocalImage extends StatelessWidget {
@@ -63,49 +64,6 @@ class FullScreenImageViewLocalImage extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class PreviewNetworkImage extends StatelessWidget {
-  final String image;
-  const PreviewNetworkImage({super.key, required this.image});
-
-  @override
-  Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: ChatText(
-          text: 'Image Preview',
-          fontSize: width * 0.05,
-          color: Colors.black,
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => Get.back(),
-          icon: const Icon(Icons.close),
-        ),
-      ),
-      body: InteractiveViewer(
-        minScale: 0.5,
-        child: ChatCacheImage(
-          image: image,
-          width: width,
-          height: height,
-          fit: BoxFit.contain,
-          isNetworkImage: true,
-          progressIndicatorBuilder: (context, url, progress) => Center(
-            child: CircularProgressIndicator(
-              color: Colors.white,
-            ),
-          ),
-          emptyWidget: const Icon(Icons.error),
         ),
       ),
     );

@@ -299,10 +299,72 @@ class ChatRepository {
           .doc(chatRoomId)
           .collection('messages')
           .orderBy('createdAt', descending: true)
+          // .limit(1)
           .snapshots()
           .map((snapshot) => snapshot.docs
               .map((doc) => MessageModel.fromMap(doc.data()))
               .toList());
+    } on FirebaseAuthException catch (e) {
+      throw AppFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AppFirebaseException(e.code).message;
+    } on FormatException catch (_) {
+      throw const FormatExceptionHandler();
+    } on PlatformException catch (e) {
+      throw PlatformExceptionHandler(e.code).message;
+    } catch (e) {
+      print('Error fetching messages: $e');
+      throw 'An unknown error occurred: $e';
+    }
+  }
+
+  // -- Get List of messages
+  Future<QuerySnapshot<Object?>> getMessagesWithLimit(
+    String chatRoomId,
+    int limit,
+    DocumentSnapshot? lastDoc,
+  ) async {
+    try {
+      Query query = _firestore
+          .collection(chatRoom)
+          .doc(chatRoomId)
+          .collection('messages')
+          .orderBy('createdAt', descending: true)
+          .limit(limit);
+
+      QuerySnapshot snapshot = await query.get();
+      return snapshot;
+    } on FirebaseAuthException catch (e) {
+      throw AppFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AppFirebaseException(e.code).message;
+    } on FormatException catch (_) {
+      throw const FormatExceptionHandler();
+    } on PlatformException catch (e) {
+      throw PlatformExceptionHandler(e.code).message;
+    } catch (e) {
+      print('Error fetching messages: $e');
+      throw 'An unknown error occurred: $e';
+    }
+  }
+
+  // -- load More Messages
+  Future<QuerySnapshot<Object?>> loadMoreMessages(
+    String chatRoomId,
+    int limit,
+    DocumentSnapshot? lastDoc,
+  ) async {
+    try {
+      Query query = _firestore
+          .collection(chatRoom)
+          .doc(chatRoomId)
+          .collection('messages')
+          .orderBy('createdAt', descending: true)
+          .startAfterDocument(lastDoc!)
+          .limit(limit);
+
+      QuerySnapshot snapshot = await query.get();
+      return snapshot;
     } on FirebaseAuthException catch (e) {
       throw AppFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {

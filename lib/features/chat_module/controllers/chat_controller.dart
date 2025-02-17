@@ -61,34 +61,30 @@ class ChatController extends GetxController {
   Future<void> streamChatRooms(BuildContext context) async {
     try {
       isLoading.value = true;
-      chatRoomDisplayList.clear();
-      await Future.delayed(const Duration(seconds: 1));
-      chatRepository.streamChatRooms().listen((fetchedChats) async {
-        "User Id : ${currentUser.uid}".log("StreamChatRooms");
-        "Fetched chat rooms: $fetchedChats".log("StreamChatRooms");
 
+      chatRepository.streamChatRooms().listen((fetchedChats) async {
         // Process each chat room in the stream
         for (var chatRoom in fetchedChats) {
           // Find the opposite participant
           final participant = chatRoom.participants!.firstWhere(
             (participant) => participant.userId != currentUser.uid,
           );
-          print("Participant: $participant");
+
           // Fetch the sender user's details
-          UserModel? sender =
-              await chatUserRepo.getProviderById(participant.userId);
+          final sender = await chatUserRepo.getProviderById(participant.userId);
           if (sender != null) {
             // Calculate unread message count
-            int unreadMessageCount = await chatRepository
+            int unreadedCount = await chatRepository
                 .getUnreadMessageCount(chatRoom.chatRoomId!);
+
             String dummyProfilePic =
                 "https://w7.pngwing.com/pngs/722/101/png-transparent-computer-icons-user-profile-circle-abstract-miscellaneous-rim-account.png";
+
             final updatedChatDisplay = ChatRoomDisplayModel(
               chatRoom: chatRoom,
               userName: sender.authInfo?.name ?? "Null",
-              // userProfileUrl: sender.authInfo?.imageUrl ?? "",  // correct
               userProfileUrl: dummyProfilePic,
-              unreadCount: unreadMessageCount,
+              unreadCount: unreadedCount,
             );
 
             // Check if the chat room already exists in the display list
@@ -115,7 +111,7 @@ class ChatController extends GetxController {
             }
           } else {
             ('Sender user not found for chat room: ${chatRoom.chatRoomId}')
-                .log("LoadChatRoomsInRealTime");
+                .log("Stream Chat Rooms");
           }
         }
 
@@ -125,11 +121,11 @@ class ChatController extends GetxController {
           final bTime = DateTime.tryParse(b.lastMessageTime) ?? DateTime(1970);
           return bTime.compareTo(aTime);
         });
+        isLoading.value = false;
       });
     } catch (error, stackTrace) {
-      ChatHelper.onErrorHandler(error, stackTrace);
-    } finally {
       isLoading.value = false;
+      ChatHelper.onErrorHandler(error, stackTrace);
     }
   }
 

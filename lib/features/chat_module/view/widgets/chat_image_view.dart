@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/chat_module/view/widgets/preview_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../helper/chat_cache_image.dart';
@@ -39,11 +40,6 @@ class ChatImageView extends StatelessWidget {
         }
 
         if (snapshot.hasError || snapshot.data == null) {
-          print("-----------------------------------------");
-          print('Failed to load image: ${snapshot.error}');
-          print("Image URL: $imageUrl");
-          print("-----------------------------------------");
-
           return shimmer;
         }
 

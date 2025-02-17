@@ -42,12 +42,11 @@ class ChatHelper {
     //   isSent: isSent,
     // );
     final documentMessage = DownloadFileBubble(
-      fileUrl: message.attachmentUrl!,
+      messageModel: message,
       time: time,
       isSent: isSent,
       statusIcon: statusIcon,
       iconColor: iconColor,
-      localPath: message.localUrl ?? "",
     );
     // final documentMessage = Container(
     //   height: 100,

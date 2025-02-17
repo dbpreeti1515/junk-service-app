@@ -39,7 +39,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 color: const Color(0xFF00ACC1),
               ),
             );
-          } else if (controller.chatRoomDisplayList.isEmpty) {
+          } else if (controller.chatRoomDisplayList.isEmpty
+              //  && controller.isLoading.value == false
+              ) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
