@@ -61,9 +61,11 @@ class ChatController extends GetxController {
   Future<void> streamChatRooms(BuildContext context) async {
     try {
       isLoading.value = true;
+      chatRoomDisplayList.clear();
       await Future.delayed(const Duration(seconds: 1));
       chatRepository.streamChatRooms().listen((fetchedChats) async {
-        // "Fetched chat rooms: $fetchedChats".log("StreamChatRooms");
+        "User Id : ${currentUser.uid}".log("StreamChatRooms");
+        "Fetched chat rooms: $fetchedChats".log("StreamChatRooms");
 
         // Process each chat room in the stream
         for (var chatRoom in fetchedChats) {
@@ -71,6 +73,7 @@ class ChatController extends GetxController {
           final participant = chatRoom.participants!.firstWhere(
             (participant) => participant.userId != currentUser.uid,
           );
+          print("Participant: $participant");
           // Fetch the sender user's details
           UserModel? sender =
               await chatUserRepo.getProviderById(participant.userId);

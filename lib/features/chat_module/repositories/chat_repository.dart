@@ -209,10 +209,13 @@ class ChatRepository {
   }
 
   // -- Send Document
+  // -- Send Document
   Future<void> sendDocumentMessage({
     required String chatRoomId,
     required File documentFilePath,
     required String documentName,
+    required String localPath,
+    required MessageType messageType,
   }) async {
     try {
       if (_auth.currentUser == null) {
@@ -252,9 +255,10 @@ class ChatRepository {
         senderID: currentUserId,
         isSeenBy: isSeenBy,
         attachmentUrl: downloadUrl,
+        localUrl: localPath,
         audioUrl: '',
         audioDuration: '',
-        messageType: MessageType.document,
+        messageType: messageType,
       );
 
       await _firestore.runTransaction((transaction) async {
@@ -446,6 +450,24 @@ class ChatRepository {
     } catch (e) {
       print('Error fetching real-time chat rooms: $e');
       throw 'An unknown error occurred: $e';
+    }
+  }
+
+  // Update any field in specific Store Collections
+  Future<void> updateSingleField(String id, Map<String, dynamic> json) async {
+    try {
+      await _firestore.collection(chatRoom).doc(id).update(json).then((value) {
+        print("------------------------------");
+        print("Updated Successfully");
+      });
+    } on FirebaseException catch (e) {
+      throw AppFirebaseException(e.code).message;
+    } on FormatException catch (_) {
+      throw const FormatExceptionHandler();
+    } on PlatformException catch (e) {
+      throw PlatformExceptionHandler(e.code).message;
+    } catch (e) {
+      throw 'Something wen wrong. Please try again';
     }
   }
 }

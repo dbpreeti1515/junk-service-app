@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/data/user_model.dart';
 import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../data/datasources/remote/opertion_handler.dart';
 import '../../../utils/components/snackbar/app_snackbar.dart';
@@ -12,10 +13,13 @@ import '../../auth/model/provider_model.dart';
 import '../models/chat_room_model.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/chat_user_repositroy.dart';
-import 'chat_image_controller.dart'; 
+import 'chat_image_controller.dart';
 
 class ChatDetailController extends GetxController {
   static ChatDetailController instance = Get.find();
+
+  BuildContext _context;
+  ChatDetailController(this._context);
 
   @override
   void onReady() {
@@ -38,6 +42,7 @@ class ChatDetailController extends GetxController {
 
   RxBool isLoadingUser = false.obs;
   RxBool isLoadingOppUser = false.obs;
+  RxBool isBlockingUser = false.obs;
   RxBool isMessageLoading = false.obs;
   RxBool isSendingMessage = false.obs;
 
@@ -64,6 +69,7 @@ class ChatDetailController extends GetxController {
       if (context.mounted) await fetchMessages(context, id);
       await markMessagesAsRead(id);
       listenChatRoom();
+      initializeBlockStatus();
     }
     isInitializingData.value = false;
   }
@@ -204,8 +210,93 @@ class ChatDetailController extends GetxController {
       isBlockedByOppositeUser.value = chatRoomData.value.participants!
           .firstWhere((participant) => participant.userId == currentUserId)
           .isUserBlock;
+
+      isBlocked.refresh();
+      isBlockedByOppositeUser.refresh();
+      'IsBlocked : ${isBlocked.value} , IsBlockedByOppositeUser : ${isBlockedByOppositeUser.value}'
+          .log("initializeBlockStatus");
+      update();
     }
   }
+
+  Future<void> updateBlockStatus(BuildContext context, bool blockStatus) async {
+    try {
+      _context.loaderOverlay.show();
+      isBlockingUser.value = true;
+      final oppUserId = oppositeUser.value!.authInfo!.userId!;
+
+      ('User with id $oppUserId  block status updated to $blockStatus')
+          .log("updateBlockStatus");
+
+      // Update the block status in the chat room participants list
+      List<Participant> updatedParticipants =
+          chatRoomData.value.participants!.map((participant) {
+        if (participant.userId == oppUserId) {
+          return Participant(
+            isUserBlock: blockStatus,
+            userId: oppUserId,
+          );
+        }
+        return participant;
+      }).toList();
+
+      ('Updated Participants : $updatedParticipants').log("updateBlockStatus");
+
+      final body = {
+        'participants': updatedParticipants.map((p) => p.toMap()).toList()
+      };
+
+      await _chatRepository.updateSingleField(
+        chatRoomData.value.chatRoomId!,
+        body,
+      );
+
+      // await updateUser(blockStatus);
+      print("Before Chat Room Participants ${chatRoomData.value.participants}");
+
+      chatRoomData.value.participants = updatedParticipants;
+      chatRoomData.refresh();
+      isBlocked.value = blockStatus;
+      await Future.delayed(const Duration(milliseconds: 500));
+      initializeBlockStatus();
+
+      print("After Chat Room Participants ${chatRoomData.value.participants}");
+      print('User with id $oppUserId  block status updated to $blockStatus');
+    } catch (error, stackTrace) {
+      ChatHelper.onErrorHandler(error, stackTrace);
+    } finally {
+      _context.loaderOverlay.hide();
+      isBlockingUser.value = false;
+    }
+  }
+
+  // Future<void> updateUser(bool blockStatus) async {
+  //   try {
+  //     final userId = currentUser.value!.authInfo!.userId!;
+  //     // Update the current user's blockedUsers list in currentUser
+  //     List<String> blockedUsers = List.from(currentUser.value!.blockedUsers);
+
+  //     if (blockStatus) {
+  //       // Add userId to blockedUsers if it's not there
+  //       if (!blockedUsers.contains(userId)) {
+  //         blockedUsers.add(userId);
+  //       }
+  //     } else {
+  //       // Remove userId from blockedUsers if it exists
+  //       blockedUsers.remove(userId);
+  //     }
+  //     final body = {'blockedUsers': blockedUsers};
+  //     await _userRepository.updateSingleField(body);
+
+  //     // Update local model to reflect the changes
+  //     currentUser.value =
+  //         currentUser.value!.copyWith(blockedUsers: blockedUsers);
+  //     currentUser.refresh();
+  //     print('Current user blocked users list: $blockedUsers');
+  //   } catch (error, stackTrace) {
+  //     ChatHelper.onErrorHandler(error, stackTrace);
+  //   }
+  // }
 
   @override
   void onClose() {

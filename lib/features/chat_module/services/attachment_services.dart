@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 class AttachmentServices {
@@ -46,32 +45,32 @@ class AttachmentServices {
     return null;
   }
 
-  Future<void> openFile(String url) async {
-    try {
-      // Get the local directory to store the file
-      final dir = await getApplicationDocumentsDirectory();
+  // Future<void> openFile(String url) async {
+  //   try {
+  //     // Get the local directory to store the file
+  //     final dir = await getApplicationDocumentsDirectory();
 
-      // Extract the file name from the URL (strip query parameters if any)
-      final fileName = url.split('/').last.split('?').first;
-      final file = File('${dir.path}/$fileName');
+  //     // Extract the file name from the URL (strip query parameters if any)
+  //     final fileName = url.split('/').last.split('?').first;
+  //     final file = File('${dir.path}/$fileName');
 
-      // Check if the file already exists locally
-      if (file.existsSync()) {
-        print('File exists locally, opening it...');
-        await OpenFilex.open(file.path); // Open the local file
-      } else {
-        // If the file doesn't exist, download it
-        print('Downloading file...');
-        final response = await HttpClient().getUrl(Uri.parse(url));
-        final downloadData = await response.close();
-        final bytes = await consolidateHttpClientResponseBytes(downloadData);
-        await file.writeAsBytes(bytes); // Save the file locally
+  //     // Check if the file already exists locally
+  //     if (file.existsSync()) {
+  //       print('File exists locally, opening it...');
+  //       await OpenFilex.open(file.path); // Open the local file
+  //     } else {
+  //       // If the file doesn't exist, download it
+  //       print('Downloading file...');
+  //       final response = await HttpClient().getUrl(Uri.parse(url));
+  //       final downloadData = await response.close();
+  //       final bytes = await consolidateHttpClientResponseBytes(downloadData);
+  //       await file.writeAsBytes(bytes); // Save the file locally
 
-        print('File downloaded, opening it...');
-        await OpenFilex.open(file.path); // Open the downloaded file
-      }
-    } catch (e) {
-      print('Error opening file: $e');
-    }
-  }
+  //       print('File downloaded, opening it...');
+  //       await OpenFilex.open(file.path); // Open the downloaded file
+  //     }
+  //   } catch (e) {
+  //     print('Error opening file: $e');
+  //   }
+  // }
 }
