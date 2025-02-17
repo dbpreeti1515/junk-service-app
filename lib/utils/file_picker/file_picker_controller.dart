@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import '../components/snackbar/app_snackbar.dart';
+import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import '../helper/check_permission.dart';
 
 class FilePickerController extends GetxController {
@@ -35,7 +35,7 @@ class FilePickerController extends GetxController {
   Future<void> pickImages(BuildContext context) async {
     bool hasPermission = await PermissionManager.checkStoragePermission();
     if (!hasPermission) {
-      AppSnackbar.customToast(context, message: "Permission denied");
+      MySnackBar.showError(title: "Permission denied");
       return;
     }
     final List<XFile> pickedImages = await _picker.pickMultiImage();
@@ -47,7 +47,7 @@ class FilePickerController extends GetxController {
   Future<void> pickDocument(BuildContext context) async {
     bool hasPermission = await PermissionManager.checkStoragePermission();
     if (!hasPermission) {
-      AppSnackbar.customToast(context, message: "Permission denied");
+      MySnackBar.showError(title: "Permission denied");
       return;
     }
 

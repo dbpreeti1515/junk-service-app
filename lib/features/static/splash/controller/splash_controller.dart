@@ -1,10 +1,7 @@
 import 'dart:developer';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/utils/logging/logger.dart';
-
 import '../../../../data/datasources/local/user_prefrence.dart';
 import '../../../../utils/routing/router.dart';
 import '../../../auth/repositories/auth_repository.dart';
@@ -21,13 +18,12 @@ class SplashController extends GetxController {
             .collection('providers')
             .doc(user.uid)
             .get();
-
         // log('User document: ${userDoc.data()}');
 
         // print('Provider doc exists: ${userDoc.data()}');
 
         if (userDoc.exists) {
-          // print('Provider doc exists: ${userDoc.data()}');
+          // log('Provider doc exists: ${userDoc.data()}');
           // Check if the profileComplete field exists in Firestore
           bool isRegistered = userDoc['isRegistered'] ?? false;
           print('Is profile complete: $isRegistered');

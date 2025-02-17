@@ -87,7 +87,7 @@ class DocumentUploadController extends GetxController {
 
       MySnackBar.showSuccess(title: 'Documents uploaded successfully!');
       // Get.offNamed(AppRouter.home); // Navigate to Home screen
-      Get.offNamed(AppRouter.navigation); // Navigate to Home screen
+      Get.offAllNamed(AppRouter.navigation);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving documents: $e');
     } finally {

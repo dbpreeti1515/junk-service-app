@@ -92,35 +92,19 @@ class AuthRepository {
   }
 
   // Email and Password Sign-In
-  Future<void> signInWithEmailAndPassword(String email, String password) async {
+  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
     if (!isValidEmail(email)) {
       throw AppExceptions('The email address is not valid.');
     }
+
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
-          email: email, password: password);
-      User? user = userCredential.user;
-      if (user != null) {
-        sendEmailVerificationAndCheck().then((value) async {
-          DocumentSnapshot userDoc = await FirebaseFirestore.instance
-              .collection('providers')
-              .doc(user.uid)
-              .get();
-          if (userDoc.exists) {
-            bool isRegistered = userDoc['isRegistered'] ?? false;
+          email: email,
+          password: password
+      );
 
-            print('isRegistered ----- $isRegistered');
-            if (isRegistered) {
-              // updateFcmToken(user.uid);
-              print('isRegistered ----- $isRegistered');
-              // Get.offAllNamed(AppRouter.home);
-              Get.offNamed(AppRouter.navigation);
-            } else {
-              Get.offAllNamed(AppRouter.businessDetails);
-            }
-          }
-        });
-      }
+      return userCredential; // ✅ Return UserCredential so it can be used in signIn()
+
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Email Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;

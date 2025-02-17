@@ -2,39 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
-import '../../../../utils/routing/router.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:get/get.dart';
 
-class BidCard extends StatelessWidget {
+import '../../../../utils/constants/app_sizes.dart';
+
+class ApplyBidCard extends StatelessWidget {
+  final String bidAmount;
   final String iconPath;
   final String title;
   final String customerName;
   final String location;
   final String description;
   final String date;
-  final String primaryButtonText;
-  final String secondaryButtonText;
-  final String secondaryButtonIconPath;
-  final VoidCallback onSecondaryButtonPressed; // Callback function
+  final String bidStatus; // ✅ New field for bid status
+  String? primaryButtonText;
+  // final String secondaryButtonText;
+  // final String secondaryButtonIconPath;
+  // final VoidCallback onSecondaryButtonPressed; // Callback function
 
-  const BidCard({
+  ApplyBidCard({
     super.key,
+    required this.bidAmount,
     required this.iconPath,
     required this.title,
     required this.customerName,
     required this.location,
     required this.description,
     required this.date,
-    required this.primaryButtonText,
-    required this.secondaryButtonText,
-    required this.secondaryButtonIconPath,
-    required this.onSecondaryButtonPressed, // Pass the function
+    required this.bidStatus, // ✅ Add to constructor
+    this.primaryButtonText,
+    // required this.secondaryButtonText,
+    // required this.secondaryButtonIconPath,
+    // required this.onSecondaryButtonPressed,
   });
 
   @override
@@ -57,12 +62,182 @@ class BidCard extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold),
                 ),
+                const Spacer(),
+                _buildStatusChip(bidStatus), // ✅ Show bid status
               ],
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name: ', customerName),
             _buildLabelText('Location: ', location),
             _buildLabelText('Description: ', description),
+            _buildLabelText('Service Date: ', date),
+            _buildLabelText('Bid Amount: ', bidAmount),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(width: 28),
+                // OutlinedButton.icon(
+                //   onPressed: onSecondaryButtonPressed,
+                //   icon: SvgPicture.asset(secondaryButtonIconPath),
+                //   label: Text(
+                //     secondaryButtonText,
+                //     style: GoogleFonts.poppins(
+                //       fontSize: 14,
+                //       color: AppColor.white,
+                //       fontWeight: FontWeight.w600,
+                //     ),
+                //   ),
+                //   style: OutlinedButton.styleFrom(
+                //     backgroundColor: AppColor.mainColor,
+                //     side: BorderSide(color: AppColor.mainColor),
+                //     shape: RoundedRectangleBorder(
+                //       borderRadius: BorderRadius.circular(8),
+                //     ),
+                //   ),
+                // ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// ✅ **Function to display bid status with color**
+  Widget _buildStatusChip(String status) {
+    Color statusColor;
+    switch (status.toLowerCase()) {
+      case "Accepted":
+        statusColor = Colors.green;
+        break;
+      case "Pending":
+        statusColor = Colors.orange;
+        break;
+      case "Rejected":
+        statusColor = Colors.red;
+        break;
+      default:
+        statusColor = Colors.grey;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: statusColor.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: GoogleFonts.poppins(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: statusColor,
+        ),
+      ),
+    );
+  }
+
+  /// **Reusable function for displaying labels**
+  Widget _buildLabelText(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: label,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+            TextSpan(
+              text: value,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.normal,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BidCard extends StatelessWidget {
+  final String iconPath;
+  final String title;
+  final String customerName;
+  final String location;
+  final String? description;
+  final String date;
+  String? primaryButtonText;
+  final String? price;
+  final String secondaryButtonText;
+  final String secondaryButtonIconPath;
+  final VoidCallback onSecondaryButtonPressed;
+  final bool isSkip;
+
+  BidCard({
+    super.key,
+    required this.iconPath,
+    required this.title,
+    required this.customerName,
+    required this.location,
+    this.description,
+    this.isSkip = false,
+    required this.date,
+    this.price,
+    this.primaryButtonText,
+    required this.secondaryButtonText,
+    required this.secondaryButtonIconPath,
+    required this.onSecondaryButtonPressed, // Pass the function
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: AppColor.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                isSkip
+                    ? Image.asset(
+                        AppImages.skipHireIcon,
+                        height: 35,
+                        width: 35,
+                      )
+                    : SvgPicture.asset(iconPath, height: 24, width: 24),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                Spacer(),
+                MyTextPoppins(
+                  text: price ?? '',
+                  fontSize: AppSizer.fontSize16,
+                  fontWeight: FontWeight.w500,
+                )
+              ],
+            ),
+            const SizedBox(height: 8),
+            _buildLabelText('Customer Name: ', customerName),
+            _buildLabelText('Location: ', location),
+            isSkip
+                ? SizedBox()
+                : _buildLabelText('Description: ', description ?? ''),
             _buildLabelText('Service Date: ', date),
             const SizedBox(height: 12),
             Row(
@@ -72,7 +247,7 @@ class BidCard extends StatelessWidget {
                   onPressed: () {},
                   icon: SvgPicture.asset(AppImages.cancelIcon),
                   label: Text(
-                    primaryButtonText,
+                    primaryButtonText ?? "",
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       color: AppColor.mainColor,
@@ -88,7 +263,7 @@ class BidCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 28),
                 OutlinedButton.icon(
-                  onPressed: onSecondaryButtonPressed, // Dynamic function call
+                  onPressed: onSecondaryButtonPressed,
                   icon: SvgPicture.asset(secondaryButtonIconPath),
                   label: Text(
                     secondaryButtonText,

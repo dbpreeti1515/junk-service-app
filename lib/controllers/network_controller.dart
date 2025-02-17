@@ -3,6 +3,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/app_snackbar.dart';
+import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 
 class NetworkManager extends GetxController {
   static NetworkManager get instance => Get.find();
@@ -27,7 +28,7 @@ class NetworkManager extends GetxController {
       final ConnectivityResult result = (await _connectivity.checkConnectivity()) as ConnectivityResult;
       _updateConnectionStatus(result); // Update status at startup
     } on PlatformException catch (e) {
-      AppSnackbar.showError(
+      MySnackBar.showError(
         title: "Error",
         message: "Failed to check connectivity: ${e.message}",
       );
@@ -38,7 +39,7 @@ class NetworkManager extends GetxController {
   Future<void> _updateConnectionStatus(ConnectivityResult result) async {
     _connectionStatus.value = result;
     if (result == ConnectivityResult.none) {
-      AppSnackbar.showError(title: "No Internet Connection");
+      MySnackBar.showError(title: "No Internet Connection");
     }
   }
 

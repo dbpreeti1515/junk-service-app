@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/bids_screen.dart';
-import 'package:junk_removal_provider/features/chat_module/view/screens/messages_screen.dart';
+import 'package:junk_removal_provider/features/chat_module/view/screens/chat_screen.dart';
 import 'package:junk_removal_provider/features/dashboard/view/screens/dashboard_screen.dart';
 import 'package:junk_removal_provider/features/jobs/view/screens/jobs_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/profile_management_screen.dart';
@@ -37,7 +37,7 @@ class NavigationMenuController extends GetxController {
     const DashboardScreen(),
     const BidsScreen(),
     const JobsScreen(),
-    const MessagesScreen(),
+    const ChatScreen(),
     const ProfileManagementScreen(),
   ];
 
@@ -52,16 +52,6 @@ class NavigationMenuController extends GetxController {
     selectedIndex.value = index;
   }
 }
-
-
-
-
-
-
-
-
-
-
 
 // import 'package:flutter/material.dart';
 // import 'package:get/get.dart';
