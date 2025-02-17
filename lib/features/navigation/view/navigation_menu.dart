@@ -100,5 +100,3 @@ class NavigationMenu extends StatelessWidget {
     );
   }
 }
-
-
