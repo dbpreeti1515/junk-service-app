@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
+import 'package:junk_removal_provider/utils/constants/app_images.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 // import '../../../../utils/components/bottom_nav/custom_bottom_nav.dart';
 import '../../../../controllers/current_user_controller.dart';
@@ -49,7 +50,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                provider?.businessInfo?.companyAddress ?? '123 Main Street',
+                provider?.businessInfo?.companyName ?? 'Company Name',
                 style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -59,7 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 children: [
                   Text(
-                    'Dublin, Ireland',
+                    provider?.businessInfo?.companyAddress ?? '123 Main Street',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       color: Colors.grey,
@@ -74,7 +75,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Stack(
               children: [
                 IconButton(
-                  icon: SvgPicture.asset("assets/icons/bell_icon.svg"),
+                  icon: SvgPicture.asset(AppImages.bellIcon),
                   onPressed: () {
                     Get.toNamed(AppRouter.notification);
                   },
@@ -143,7 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () {
-                  Get.toNamed(AppRouter.placeBid);
+                  // Get.toNamed(AppRouter.placeBid);
                 },
                 child: const FeaturedJobCard(),
               ),

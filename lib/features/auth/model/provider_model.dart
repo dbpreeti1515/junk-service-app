@@ -1152,6 +1152,7 @@ class SkipRequests {
     String? eircode,
     String? email,
     String? status,
+    String? userId,
     // Timestamp? timestamp,
   }) {
     _skipSize = skipSize;
@@ -1165,6 +1166,7 @@ class SkipRequests {
     _eircode = eircode;
     _email = email;
     _status = status;
+    _userId = userId;
     // _timestamp = timestamp;
   }
 
@@ -1180,6 +1182,7 @@ class SkipRequests {
     _eircode = json['eircode'];
     _email = json['email'];
     _status = json['status'];
+    _userId = json['userId'];
     // _timestamp = json['timestamp'] != null
     //     ? Timestamp.fromJson(json['timestamp'])
     //     : null;
@@ -1195,6 +1198,7 @@ class SkipRequests {
   String? _eircode;
   String? _email;
   String? _status;
+  String? _userId;
   // Timestamp? _timestamp;
   SkipRequests copyWith({
     String? skipSize,
@@ -1208,6 +1212,7 @@ class SkipRequests {
     String? eircode,
     String? email,
     String? status,
+    String? userId,
     // Timestamp? timestamp,
   }) =>
       SkipRequests(
@@ -1222,6 +1227,7 @@ class SkipRequests {
         eircode: eircode ?? _eircode,
         email: email ?? _email,
         status: status ?? _status,
+        userId: userId ?? _userId,
         // timestamp: timestamp ?? _timestamp,
       );
   String? get skipSize => _skipSize;
@@ -1235,6 +1241,7 @@ class SkipRequests {
   String? get eircode => _eircode;
   String? get email => _email;
   String? get status => _status;
+  String? get userId => _userId;
   // Timestamp? get timestamp => _timestamp;
 
   Map<String, dynamic> toJson() {
@@ -1250,6 +1257,7 @@ class SkipRequests {
     map['eircode'] = _eircode;
     map['email'] = _email;
     map['status'] = _status;
+    map['userId'] = _userId;
     // if (_timestamp != null) {
     //   map['timestamp'] = _timestamp?.toJson();
     // }

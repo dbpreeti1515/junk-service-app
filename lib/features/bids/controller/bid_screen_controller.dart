@@ -1,4 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+
+import '../../../utils/components/snackbar/my_snackbar.dart';
 
 class BidScreenController extends GetxController {
   var showSkipDetails = true.obs;
@@ -14,5 +18,61 @@ class BidScreenController extends GetxController {
 
   void toggleExpanded() {
     isExpanded.value = !isExpanded.value;
+  }
+
+  Future<void> updateJobStatus(String jobId, String userId) async {
+    final providerId = FirebaseAuth.instance.currentUser?.uid;
+
+    if (providerId == null || userId.isEmpty) {
+      print('Error: providerId or userId is null/empty');
+      return;
+    }
+
+    try {
+      print('~~~~~~ In update');
+      isLoading.value = true;
+      await FirebaseFirestore.instance
+          .collection('providers')
+          .doc(providerId)
+          .collection('skipRequests')
+          .doc(jobId)
+          .update({
+        'status': 'accepted',
+      });
+
+      print('Job status updated successfully in provider collection');
+      final userDocRef = FirebaseFirestore.instance.collection('users').doc(userId);
+      final userDoc = await userDocRef.get();
+      if (!userDoc.exists) {
+        print('Error: User document does not exist');
+        return;
+      }
+
+      List<dynamic> skipRequests = userDoc.data()?['skip_requests'] ?? [];
+
+      print('Fetched skip_requests: $skipRequests');
+
+      int index = skipRequests.indexWhere((element) => element['skipRequestId'] == jobId);
+
+      if (index != -1) {
+        skipRequests[index]['status'] = 'accepted';
+
+        print('Modified skip_requests: $skipRequests');
+
+        await userDocRef.update({'skip_requests': skipRequests});
+
+        print('Job status updated successfully in user collection');
+      } else {
+        print('Error: Job not found in user skip_requests');
+      }
+
+      Get.back();
+      MySnackBar.showSuccess(title: 'Success', message: 'Skip Job accepted successfully');
+      print('Job status updated successfully in user collection');
+    } catch (e) {
+      print('Error updating job status: $e');
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

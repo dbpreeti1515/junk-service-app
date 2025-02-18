@@ -3,19 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_images.dart';
+import '../../constants/app_sizes.dart';
+import '../text/my_text.dart';
 
 class CustomBottomSheet extends StatefulWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
   final String? buttonText;
+  final String? otherButtonText;
   final VoidCallback? onButtonPressed;
   final bool showButton;
   final bool showCrossButton;
   final bool autoClose;
   final int autoCloseDuration;
   final double? height;
-  final double? width;
 
   const CustomBottomSheet({
     super.key,
@@ -29,7 +31,7 @@ class CustomBottomSheet extends StatefulWidget {
     this.autoClose = false,
     this.autoCloseDuration = 4,
     this.height,
-    this.width,
+    this.otherButtonText,
   });
 
   @override
@@ -63,12 +65,12 @@ class _CustomBottomSheetState extends State<CustomBottomSheet> {
   Widget build(BuildContext context) {
     // Dynamically calculate height if not provided
     double contentHeight = widget.height ?? 150.0;
-    double contentWidth = widget.width ?? 150.0;
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
 
     return Container(
       padding: const EdgeInsets.all(16.0),
       height: contentHeight,
-      width: contentWidth,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -86,7 +88,7 @@ class _CustomBottomSheetState extends State<CustomBottomSheet> {
               alignment: Alignment.topRight,
               child: IconButton(
                 icon: SvgPicture.asset(
-                  AppImages.crossIcon,
+                  AppImages.crossIconBS,
                   width: 24,
                   height: 24,
                 ),
@@ -97,10 +99,12 @@ class _CustomBottomSheetState extends State<CustomBottomSheet> {
             ),
 
           // Title
-          Text(
-            widget.title,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          MyTextPoppins(
+            text: widget.title,
+            fontWeight: FontWeight.w400,
+            fontSize: AppSizer.fontSize18,
             textAlign: TextAlign.center,
+            maxLines: 4,
           ),
 
           // Subtitle (if provided)
@@ -129,7 +133,7 @@ class _CustomBottomSheetState extends State<CustomBottomSheet> {
             Padding(
               padding: const EdgeInsets.only(top: 16.0),
               child: SvgPicture.asset(
-                AppImages.successIcon,
+                AppImages.acceptBidIcon,
                 width: 40,
                 height: 40,
               ),
@@ -139,18 +143,47 @@ class _CustomBottomSheetState extends State<CustomBottomSheet> {
           if (widget.showButton)
             Padding(
               padding: const EdgeInsets.only(top: 16.0),
-              child: ElevatedButton(
-                onPressed: widget.onButtonPressed,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.mainColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    icon: SvgPicture.asset(AppImages.cancelIcon),
+                    label: MyTextPoppins(
+                      text: widget.otherButtonText!,
+                      fontSize: 14,
+                      color: AppColor.mainColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColor.mainColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
                   ),
-                ),
-                child: const Text(
-                  "Accept Bid",
-                  style: TextStyle(color: Colors.white, fontSize: 12),
-                ),
+                  SizedBox(
+                    width: width * 0.35,
+                    height: height * 0.055,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColor.mainColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                      ),
+                      onPressed: widget.onButtonPressed,
+                      child: MyTextPoppins(
+                        text: widget.buttonText!,
+                        color: AppColor.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
         ],

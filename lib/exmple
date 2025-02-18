@@ -646,93 +646,64 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 ///////////////////////////////////////
 
 
-class ProviderModel {
-  ProviderModel({
-    bool? isRegistered,
-    Services? services,
-    AuthInfo? authInfo,
-    BusinessInfo? businessInfo,
-    bool? status,
-    BusinessDoc? businessDoc,
-    List<SkipRequests>? skipRequests,
-  }) {
-    _isRegistered = isRegistered;
-    _services = services;
-    _authInfo = authInfo;
-    _businessInfo = businessInfo;
-    _status = status;
-    _businessDoc = businessDoc;
-    _skipRequests = skipRequests ?? [];
+Future<void> updateJobStatus(String jobId, String userId) async {
+  final providerId = FirebaseAuth.instance.currentUser?.uid;
+
+  // 🚨 Check if userId or providerId is null
+  if (providerId == null || userId.isEmpty) {
+    print('Error: providerId or userId is null/empty');
+    return;
   }
 
-  ProviderModel.fromJson(dynamic json) {
-    _isRegistered = json['isRegistered'] ?? false;
-    _services = json['services'] != null ? Services.fromJson(json['services']) : null;
-    _authInfo = json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
-    _businessInfo = json['businessInfo'] != null ? BusinessInfo.fromJson(json['businessInfo']) : null;
-    _status = json['status'] ?? false;
-    _businessDoc = json['businessDoc'] != null ? BusinessDoc.fromJson(json['businessDoc']) : null;
-    if (json['skipRequests'] != null) {
-      _skipRequests = (json['skipRequests'] as List).map((e) => SkipRequests.fromJson(e)).toList();
+  try {
+    print('~~~~~~ In update');
+    isLoading.value = true;
+
+    // ✅ Updating provider's collection (already working fine)
+    await FirebaseFirestore.instance
+        .collection('providers')
+        .doc(providerId)
+        .collection('skipRequests')
+        .doc(jobId)
+        .update({'status': 'accepted'});
+
+    print('Job status updated successfully in provider collection');
+
+    // ✅ Fetch user document
+    final userDocRef = FirebaseFirestore.instance.collection('users').doc(userId);
+    final userDoc = await userDocRef.get();
+
+    if (!userDoc.exists) {
+      print('Error: User document does not exist');
+      return;
+    }
+
+    List<dynamic> skipRequests = userDoc.data()?['skip_requests'] ?? [];
+
+    // 🚀 Debugging: Print fetched skip_requests
+    print('Fetched skip_requests: $skipRequests');
+
+    // ✅ Find index of job in the array
+    int index = skipRequests.indexWhere((element) => element['skipRequestId'] == jobId);
+
+    if (index != -1) {
+      skipRequests[index]['status'] = 'accepted';
+
+      // 🚀 Debugging: Print modified array
+      print('Modified skip_requests: $skipRequests');
+
+      // ✅ Update Firestore with modified array
+      await userDocRef.update({'skip_requests': skipRequests});
+
+      print('Job status updated successfully in user collection');
     } else {
-      _skipRequests = [];
+      print('Error: Job not found in user skip_requests');
     }
-  }
 
-  bool? _isRegistered;
-  Services? _services;
-  AuthInfo? _authInfo;
-  BusinessInfo? _businessInfo;
-  bool? _status;
-  BusinessDoc? _businessDoc;
-  List<SkipRequests>? _skipRequests;
-
-  ProviderModel copyWith({
-    bool? isRegistered,
-    Services? services,
-    AuthInfo? authInfo,
-    BusinessInfo? businessInfo,
-    bool? status,
-    BusinessDoc? businessDoc,
-    List<SkipRequests>? skipRequests,
-  }) =>
-      ProviderModel(
-        isRegistered: isRegistered ?? _isRegistered,
-        services: services ?? _services,
-        authInfo: authInfo ?? _authInfo,
-        businessInfo: businessInfo ?? _businessInfo,
-        status: status ?? _status,
-        businessDoc: businessDoc ?? _businessDoc,
-        skipRequests: skipRequests ?? _skipRequests,
-      );
-
-  bool? get isRegistered => _isRegistered;
-  Services? get services => _services;
-  AuthInfo? get authInfo => _authInfo;
-  BusinessInfo? get businessInfo => _businessInfo;
-  bool? get status => _status;
-  BusinessDoc? get businessDoc => _businessDoc;
-  List<SkipRequests>? get skipRequests => _skipRequests;
-
-  Map<String, dynamic> toJson() {
-    final map = <String, dynamic>{};
-    map['isRegistered'] = _isRegistered;
-    if (_services != null) {
-      map['services'] = _services?.toJson();
-    }
-    if (_authInfo != null) {
-      map['authInfo'] = _authInfo?.toJson();
-    }
-    if (_businessInfo != null) {
-      map['businessInfo'] = _businessInfo?.toJson();
-    }
-    map['status'] = _status;
-    if (_businessDoc != null) {
-      map['businessDoc'] = _businessDoc?.toJson();
-    }
-    if (_skipRequests != null && _skipRequests!.isNotEmpty) {
-      map['skipRequests'] = _skipRequests?.map((e) => e.toJson()).toList();
-    }
-    return map;
+    Get.back();
+  } catch (e) {
+    print('Error updating job status: $e');
+  } finally {
+    isLoading.value = false;
   }
 }

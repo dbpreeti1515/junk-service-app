@@ -114,20 +114,50 @@ class AuthRepository {
     }
   }
 
-  // Google Sign-In
   Future<UserCredential?> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) return null;
+      if (googleUser == null) return null; // User canceled sign-in
 
       final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      return await _auth.signInWithCredential(credential);
+      // Sign in with Firebase
+      UserCredential userCredential =
+      await _auth.signInWithCredential(credential);
+      User? user = userCredential.user;
+
+      if (user == null) return null; // Handle sign-in failure
+
+
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('providers')
+          .doc(user.uid)
+          .get();
+
+      if (userDoc.exists) {
+        return userCredential; // User exists, return credential
+      } else {
+        // Create a new user in Firestore
+        await FirebaseFirestore.instance.collection('providers').doc(user.uid).set({
+          'isRegistered': true,
+          'authInfo': {
+            'email': user.email ?? '',
+            'name': user.displayName ?? '',
+            'userId': user.uid,
+            'contact': '',
+            'profileImage': user.photoURL ?? '',
+            'createdAt': FieldValue.serverTimestamp() as Timestamp,
+          },
+          'userType': 'provider',
+        });
+
+        return userCredential; // New user created and signed in
+      }
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Google Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -136,6 +166,29 @@ class AuthRepository {
       throw 'An unknown error occurred: $e';
     }
   }
+
+  // Google Sign-In
+  // Future<UserCredential?> signInWithGoogle() async {
+  //   try {
+  //     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+  //     if (googleUser == null) return null;
+  //
+  //     final GoogleSignInAuthentication googleAuth =
+  //         await googleUser.authentication;
+  //     final credential = GoogleAuthProvider.credential(
+  //       accessToken: googleAuth.accessToken,
+  //       idToken: googleAuth.idToken,
+  //     );
+  //
+  //     return await _auth.signInWithCredential(credential);
+  //   } on FirebaseAuthException catch (e) {
+  //     TLoggerHelper.error('Google Sign-In Error', e);
+  //     throw AppFirebaseAuthException(e.code).message;
+  //   } catch (e) {
+  //     TLoggerHelper.error('Unknown Error during Google Sign-In', e);
+  //     throw 'An unknown error occurred: $e';
+  //   }
+  // }
 
   // Logout
   Future<void> logout() async {

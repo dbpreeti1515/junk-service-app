@@ -37,6 +37,8 @@ class CurrentUserController extends GetxController {
         .collection('skipRequests')
         .get();
 
+    print('Sub-collection fetched');
+
     return subCollectionSnap.docs
         .map((doc) => SkipRequests.fromJson(doc.data() as Map<String, dynamic>))
         .toList();

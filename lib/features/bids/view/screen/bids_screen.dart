@@ -163,13 +163,14 @@ class _BidsScreenState extends State<BidsScreen> {
           customerName: skipData?.name ?? '',
           location: skipData?.address ?? '',
           date: skipData?.serviceDate ?? '',
-          price: "€${skipData?.price}" ?? '',
+          price: "${skipData?.price}" ?? '',
           primaryButtonText: 'Cancel',
           secondaryButtonText: 'Accept Skip',
           secondaryButtonIconPath:
               'assets/icons/accept_bid.svg',
           onSecondaryButtonPressed: () {
-
+            controller.updateJobStatus(
+                skipData?.skipRequestId ?? '', skipData?.userId ?? '');
           },
         );
       },
