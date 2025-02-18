@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/routing/router.dart';
+import '../../../auth/model/provider_model.dart';
 import '../../../services/view/widgets/service_cards.dart';
 import '../../widgets/skip_hire_card.dart';
 
@@ -25,17 +28,18 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
     {'title': 'Commercial Junk', 'icon': 'assets/icons/commercial.svg'},
     {'title': 'House Clearance', 'icon': 'assets/icons/house.svg'},
     {'title': 'Shed Removal', 'icon': 'assets/icons/shed.svg'},
-    {'title': '    Single Item', 'icon': 'assets/icons/item.svg'},
+    {'title': 'Single Item', 'icon': 'assets/icons/item.svg'},
     {'title': 'Kitchen Removal', 'icon': 'assets/icons/kitchen.svg'},
     {'title': 'Garden Waste', 'icon': 'assets/icons/garden.svg'},
     {'title': 'Attic Clearance', 'icon': 'assets/icons/attic.svg'},
     {'title': 'Shed Clearout', 'icon': 'assets/icons/shed.svg'},
   ];
-
+  late CurrentUserController curUserController;
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+     curUserController = Get.find();
   }
 
   @override
@@ -48,146 +52,172 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
   Widget build(BuildContext context) {
     // final width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        leading: null,
-        centerTitle: true,
-        title: Text(
-          "Profile",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Get.toNamed(AppRouter.settings);
-            },
-            icon: SvgPicture.asset('assets/icons/settings_icon.svg'),
+    return Obx(
+       () {
+         var data = curUserController.providerModel.value;
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            leading: null,
+            centerTitle: true,
+            title: Text(
+              "Profile",
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+            ),
+            actions: [
+              IconButton(
+                onPressed: () {
+                  Get.toNamed(AppRouter.settings);
+                },
+                icon: SvgPicture.asset('assets/icons/settings_icon.svg'),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Provider Info
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 36,
-                  backgroundColor: AppColor.mainColor.withOpacity(0.1),
-                  child: SvgPicture.asset(
-                    'assets/icons/company_logo.svg',
-                    height: 36,
-                    width: 36,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "SkipRight Hire",
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                // Provider Info
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+
+                    Stack(
+                      children: [
+                        Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            image: DecorationImage(
+                              image: NetworkImage(data?.businessInfo?.companyLogo  ?? 'assets/icons/company_logo.svg',),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child:  CircleAvatar(
+                            radius: 36,
+                            backgroundColor: AppColor.mainColor.withOpacity(0.1),
+                          ),
+                        ),
+                      ],
+                    ),
+
+
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.star,
-                              size: 16, color: Colors.orange),
-                          const SizedBox(width: 4),
                           Text(
-                            "4.8",
+                            data?.businessInfo?.companyName ?? "SkipRight Hire",
                             style: GoogleFonts.poppins(
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(Icons.star,
+                                  size: 16, color: Colors.orange),
+                              const SizedBox(width: 4),
+                              Text(
+                                "4.8",
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                               "(0 reviews)",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
                           Text(
-                            "(600 reviews)",
+                            data?.businessInfo?.companyAddress ?? "Unit 5, Industrial Park, Greenwood Business Estate,\nDublin 12, D12 K8X4, Ireland.",
                             style: GoogleFonts.poppins(
+                              fontSize: 14,
                               color: Colors.grey,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "Unit 5, Industrial Park, Greenwood Business Estate,\nDublin 12, D12 K8X4, Ireland.",
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.businessDetails);
+                      },
+                      icon: Icon(Icons.edit, color: AppColor.mainColor, size: 16),
+                      label: Text(
+                        "Edit",
+                        style: GoogleFonts.poppins(color: AppColor.mainColor),
                       ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Tabs Section
+                TabBar(
+                  controller: _tabController,
+                  labelColor: AppColor.mainColor,
+                  unselectedLabelColor: Colors.grey,
+                  indicatorColor: AppColor.mainColor,
+                  tabs: const [
+                    Tab(text: "Junk"),
+                    Tab(text: "Skip Hire"),
+                    Tab(text: "About"),
+                    Tab(text: "Reviews"),
+                  ],
+                ),
+
+                // Tab Content
+                SizedBox(
+                  height: AppSizer.height,
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      // Junk Tab
+                      _buildGridContent(junkServices, data?.services?.junkService ?? []),
+                      // Skip Hire Tab
+                      _buildSkipHireTab(data?.services?.skipServices ?? []),
+                      // About Tab
+                      _buildAboutTab(data?.businessInfo?.companyDescription ?? '', data?.businessInfo?.businessEmail ?? '', data?.businessInfo?.companyAddress ?? '', data?.businessInfo?.phoneNumber ?? ''),
+                      // Reviews Tab
+                      _buildReviewsTab()
                     ],
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: () {
-                    Get.toNamed(AppRouter.businessDetails);
-                  },
-                  icon: Icon(Icons.edit, color: AppColor.mainColor, size: 16),
-                  label: Text(
-                    "Edit",
-                    style: GoogleFonts.poppins(color: AppColor.mainColor),
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 16),
-
-            // Tabs Section
-            TabBar(
-              controller: _tabController,
-              labelColor: AppColor.mainColor,
-              unselectedLabelColor: Colors.grey,
-              indicatorColor: AppColor.mainColor,
-              tabs: const [
-                Tab(text: "Junk"),
-                Tab(text: "Skip Hire"),
-                Tab(text: "About"),
-                Tab(text: "Reviews"),
-              ],
-            ),
-
-            // Tab Content
-            SizedBox(
-              height: 400,
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  // Junk Tab
-                  _buildGridContent(junkServices),
-                  // Skip Hire Tab
-                  _buildSkipHireTab(),
-                  // About Tab
-                  _buildAboutTab(),
-                  // Reviews Tab
-                  _buildReviewsTab()
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      // bottomNavigationBar: CustomBottomNavBar(),
+          ),
+          // bottomNavigationBar: CustomBottomNavBar(),
+        );
+      }
     );
   }
 
-  Widget _buildGridContent(List<Map<String, String>> services) {
+  Widget _buildGridContent(List<Map<String, String>> services, List<String> junkServices) {
+    // Filter the services that exist in junkServices
+    final filteredServices = services.where((service) => junkServices.contains(service['title'])).toList();
+
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: GridView.builder(
-        itemCount: services.length,
+        itemCount: filteredServices.length,  // Use filtered list
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           mainAxisSpacing: 8,
@@ -195,7 +225,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
           childAspectRatio: 1,
         ),
         itemBuilder: (context, index) {
-          final service = services[index];
+          final service = filteredServices[index];  // Get from filtered list
           return ServiceCard(
             title: service['title']!,
             iconPath: service['icon']!,
@@ -206,9 +236,10 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
       ),
     );
   }
+
 }
 
-Widget _buildSkipHireTab() {
+Widget _buildSkipHireTab(List<String> skipServices) {
   final skipHireData = [
     {
       'title': '2- Cubic Yard Skip',
@@ -234,19 +265,21 @@ Widget _buildSkipHireTab() {
 
   return ListView.builder(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    itemCount: skipHireData.length,
+    itemCount:  skipServices.length,
     itemBuilder: (context, index) {
-      final skip = skipHireData[index];
+      final skip = skipServices[index];
+      final price = 80*((index+1)*2);
       return SkipHireCard(
-        title: skip['title']!,
-        price: skip['price']!,
-        imagePath: skip['icon']!,
+        title: skipServices[index]!,
+        price: "\$ ${price}",
+        imagePath: "assets/icons/skip_hire.png",
       );
     },
   );
 }
 
-Widget _buildAboutTab() {
+Widget _buildAboutTab(String detail, String email, String location, String contact) {
+
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16.0),
     child: Column(
@@ -264,7 +297,7 @@ Widget _buildAboutTab() {
         ),
         const SizedBox(height: 8),
         Text(
-          "QuickClear Skips has been providing reliable junk removal and skip hire services across Ireland for over 10 years. We specialize in efficient waste management solutions at affordable prices.",
+          detail.isNotEmpty ? detail : 'Unavailable',
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: Colors.grey[700],
@@ -296,7 +329,7 @@ Widget _buildAboutTab() {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'info@skiprighthires.ie',
+                email.isNotEmpty ? email : 'Unavailable',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   color: Colors.grey[700],
@@ -319,7 +352,7 @@ Widget _buildAboutTab() {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Unit 5, Industrial Park, Greenwood Business Estate, Dublin 12, D12 K8X4, Ireland.',
+                location.isNotEmpty ? location : 'Unavailable',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   color: Colors.grey[700],
@@ -342,7 +375,7 @@ Widget _buildAboutTab() {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '+353 87 1234567',
+                contact.isNotEmpty ? contact : 'Unavailable',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   color: Colors.grey[700],
