@@ -19,8 +19,7 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     // final width = MediaQuery.sizeOf(context).width;
     // final height = MediaQuery.sizeOf(context).height;
-    final controller =
-        Get.put(NavigationMenuController(preferredIndex: selectedIndex));
+    final controller =  Get.put(NavigationMenuController(preferredIndex: selectedIndex));
 
     return PopScope(
       canPop: false,
@@ -100,5 +99,3 @@ class NavigationMenu extends StatelessWidget {
     );
   }
 }
-
-
