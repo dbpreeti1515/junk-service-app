@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
+// ** NOT USED IN THIS VERSION
 class ChatNotificationController extends GetxController {
   static ChatNotificationController instance = Get.find();
 
@@ -13,8 +14,7 @@ class ChatNotificationController extends GetxController {
       required String messageContent}) async {
     try {
       var headers = {'Content-Type': 'application/json'};
-      var request = http.Request(
-          'POST', Uri.parse('https://abilityapp.vercel.app/send-notification'));
+      var request = http.Request('POST', Uri.parse(""));
 
       request.body = json.encode({
         "token": fcmToken,
@@ -29,6 +29,8 @@ class ChatNotificationController extends GetxController {
 
       if (response.statusCode == 200) {
       } else {}
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 }

@@ -1,9 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../constants/app_sizes.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../helper/debouncing.dart';
-import '../text/my_text.dart';
 
 enum SnackbarType { success, error, warning, info }
 
@@ -20,6 +19,7 @@ class AppSnackbar {
     SnackbarType type = SnackbarType.success, // Default type is success
   }) {
     final width = MediaQuery.sizeOf(context).width;
+    final height = MediaQuery.sizeOf(context).height;
 
     // Determine the color and icon based on the type
     Color getColor(SnackbarType type) {
@@ -58,8 +58,7 @@ class AppSnackbar {
             Container(
               width: width * 0.028,
               constraints: BoxConstraints(
-                minHeight: AppSizer.height *
-                    0.08, // Set your minimum height here (e.g., 50)
+                minHeight: height * 0.08,
               ),
               decoration: BoxDecoration(
                 borderRadius: const BorderRadius.only(
@@ -88,19 +87,21 @@ class AppSnackbar {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Title
-                    MyTextPoppins(
-                      text: title,
-                      fontSize: AppSizer.fontSize14,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    Text(title,
+                        style: GoogleFonts.poppins(
+                          fontSize: width * 0.036,
+                          fontWeight: FontWeight.w800,
+                        )),
                     // Message (conditionally rendered)
                     if (message.isNotEmpty) ...[
                       const SizedBox(height: 4), // Small gap
-                      MyTextPoppins(
-                        text: message,
-                        fontSize: AppSizer.fontSize12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black54,
+                      Text(
+                        message,
+                        style: GoogleFonts.poppins(
+                          fontSize: width * 0.031,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black54,
+                        ),
                       ),
                     ],
                   ],

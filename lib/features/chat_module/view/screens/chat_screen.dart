@@ -19,6 +19,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     controller = Get.put(ChatController());
     controller.streamChatRooms(context);
+
     super.initState();
   }
 

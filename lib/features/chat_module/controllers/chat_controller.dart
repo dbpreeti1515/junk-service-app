@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/data/user_model.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import '../../../data/datasources/remote/opertion_handler.dart';
 import '../../../utils/components/snackbar/app_snackbar.dart';
@@ -27,7 +26,15 @@ class ChatController extends GetxController {
   final chatRoomDisplayList = <ChatRoomDisplayModel>[].obs;
   RxString createChatRoomError = ''.obs;
 
-  // -- Create Chat Room
+  /// Creates a chat room with the specified user.
+  ///
+  /// This function attempts to create a chat room between the current user
+  /// and the user specified by [secondUserId]. It handles loading overlays,
+  /// retries on failure, and displays a snackbar with an error message if
+  /// the operation fails.
+  ///
+  /// [context] is used to show or hide loading overlays and display snackbars.
+  /// [secondUserId] is the ID of the user to create the chat room with.
   Future<void> createChatRoom(BuildContext context, String secondUserId) async {
     try {
       context.loaderOverlay.show();
@@ -50,14 +57,22 @@ class ChatController extends GetxController {
         );
       }
     } catch (error, stackTrace) {
-      print('Error creating chat room with participants: $error');
       ChatHelper.onErrorHandler(error, stackTrace);
     } finally {
       context.loaderOverlay.hide();
     }
   }
 
-  // -- Stream Chat Rooms
+  /// Streams all the chat rooms the current user is a part of.
+  ///
+  /// Listens for changes in the chat rooms and updates the display list accordingly.
+  /// If a chat room is added, removed, or updated, the display list is updated
+  /// to reflect the changes.
+  ///
+  /// The display list is sorted by last message time [Latest message first].
+  ///
+  /// [context] is used to show or hide loading overlays and display snackbars.
+  ///
   Future<void> streamChatRooms(BuildContext context) async {
     try {
       isLoading.value = true;
@@ -71,7 +86,7 @@ class ChatController extends GetxController {
           );
 
           // Fetch the sender user's details
-          final sender = await chatUserRepo.getProviderById(participant.userId);
+          final sender = await chatUserRepo.getSenderById(participant.userId);
           if (sender != null) {
             // Calculate unread message count
             int unreadedCount = await chatRepository

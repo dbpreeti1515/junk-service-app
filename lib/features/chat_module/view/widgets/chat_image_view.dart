@@ -5,7 +5,6 @@ import 'package:junk_removal_provider/features/chat_module/view/widgets/preview_
 import 'package:shimmer/shimmer.dart';
 
 import '../../helper/chat_cache_image.dart';
-import 'full_screen_image_viewer.dart';
 
 class ChatImageView extends StatelessWidget {
   final String imageUrl;

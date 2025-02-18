@@ -22,7 +22,6 @@ class ChatDocumentController extends GetxController {
       final file = await getAttachment.pickPdf();
       if (file != null) {
         isUploading.value = true;
-        // await Future.delayed(const Duration(seconds: 2));
         final chatRoomId =
             ChatDetailController.instance.chatRoomData.value.chatRoomId;
         await _chatRepository.sendDocumentMessage(
@@ -30,7 +29,7 @@ class ChatDocumentController extends GetxController {
           documentFilePath: file,
           documentName: file.path.split('/').last,
           localPath: file.path,
-          messageType: MessageType.pdf,
+          messageType: MessageType.document,
         );
       }
     } catch (error, stackTrace) {

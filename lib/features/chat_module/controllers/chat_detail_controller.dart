@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/data/user_model.dart';
+import 'package:junk_removal_provider/features/chat_module/helper/chat_constant.dart';
 import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 
@@ -27,12 +28,16 @@ class ChatDetailController extends GetxController {
     super.onReady();
   }
 
+  // ** Variables
   final ChatUserRepositroy _userRepository = ChatUserRepositroy();
   final ChatRepository _chatRepository = ChatRepository();
-  final ScrollController scrollController = ScrollController();
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final _handler = UnifiedOperationHandler();
+  final ScrollController scrollController = ScrollController();
+  final messageController = TextEditingController();
+  DocumentSnapshot? _lastDocument;
+  static const int _pageSize = 20; // Adjust the number of messages per page
 
+  // ** Observable Variables
   RxBool isInitializingData = false.obs;
   RxBool isBlocked = false.obs;
   RxBool isBlockedByOppositeUser = false.obs;
@@ -40,7 +45,6 @@ class ChatDetailController extends GetxController {
   Rxn<UserModel?> oppositeUser = Rxn<UserModel?>();
   Rx<ChatRoomModel> chatRoomData = ChatRoomModel().obs;
   RxList<MessageModel> messages = <MessageModel>[].obs;
-  final messageController = TextEditingController();
 
   RxBool isLoadingUser = false.obs;
   RxBool isLoadingOppUser = false.obs;
@@ -50,29 +54,28 @@ class ChatDetailController extends GetxController {
   RxBool isLoadingMore = false.obs;
   RxBool hasMoreMessages = true.obs;
 
-  DocumentSnapshot? _lastDocument;
-  static const int _pageSize = 7; // Adjust the number of messages per page
-
   // -- Error
   RxString messageError = ''.obs;
   RxString blockError = ''.obs;
   RxString messengeSendingError = ''.obs;
   RxString userErrorMessage = ''.obs;
 
-  setIsMessageLoading(bool value) {
+  // ** Helper Functions
+  // Set Message Loading
+  void setIsMessageLoading(bool value) {
     isMessageLoading.value = value;
     isMessageLoading.refresh();
   }
 
+  // Initialize Chat
   void initializer(BuildContext context, ChatRoomModel chatRoom) async {
-    isInitializingData.value = true;
     isInitializingData.value = true;
     chatRoomData.value = chatRoom;
     await loadCurrentUser();
 
     if (chatRoom.chatRoomId != null) {
       final id = chatRoom.chatRoomId!;
-      //   if (context.mounted) await sendMessage(context);
+
       await getOppUser();
       if (context.mounted) await fetchMessages(context, id);
       await markMessagesAsRead(id);
@@ -83,19 +86,31 @@ class ChatDetailController extends GetxController {
     isInitializingData.value = false;
   }
 
-  listenScrollController(BuildContext context, String id) {
+  // Listening to Scroll
+  void listenScrollController(BuildContext context, String id) {
     scrollController.addListener(() {
       if (scrollController.position.pixels ==
           scrollController.position.maxScrollExtent) {
-        loadMoreMessages(context, id); // Load more messages
+        loadMoreMessages(context, id);
       }
     });
+  }
+
+  // When New Message Arrives Scroll to Bottom
+  void scrollToLast() {
+    if (scrollController.hasClients) {
+      scrollController.animateTo(
+        scrollController.position.minScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   // For Managing Block, Typing and Seen Status
   void listenChatRoom() {
     FirebaseFirestore.instance
-        .collection('ChatRoom')
+        .collection(ChatConstant.chatRoom)
         .doc(chatRoomData.value.chatRoomId)
         .snapshots()
         .listen((snapshot) {
@@ -107,12 +122,13 @@ class ChatDetailController extends GetxController {
     });
   }
 
+  // ** User Part **
+  // Loading Current User
   Future<void> loadCurrentUser() async {
     try {
       isLoadingUser.value = true;
       ProviderModel? user = await _userRepository.getCurrentUser();
       if (user != null) {
-        "User Fetched Successfully -- ${user.toString()}".log();
         currentUser.value = user;
         currentUser.refresh();
       } else {
@@ -121,36 +137,75 @@ class ChatDetailController extends GetxController {
     } catch (error, stackTrace) {
       userErrorMessage.value = error.toString();
       ChatHelper.onErrorHandler(error, stackTrace);
-      print('Error, Error loading user: : $error');
     } finally {
       isLoadingUser.value = false;
     }
   }
 
+  // Loading Opposite User
   Future<void> getOppUser() async {
     try {
       isLoadingOppUser.value = true;
 
-      //   final userId = FirebaseAuth.instance.currentUser!.uid;
       final userId = currentUser.value!.authInfo!.userId;
       var oppositeParticipant = chatRoomData.value.participants!.firstWhere(
         (participant) => participant.userId != userId,
       );
 
       final senderId = oppositeParticipant.userId;
-      oppositeUser.value = await _userRepository.getProviderById(senderId);
-      "Opp User Fetched Successfully -- ${oppositeUser.value.toString()}".log();
+      oppositeUser.value = await _userRepository.getSenderById(senderId);
       initializeBlockStatus();
     } catch (error, stackTrace) {
-      // userErrorMessage.value = error.toString();
       ChatHelper.onErrorHandler(error, stackTrace);
-      print('Error, Error loading Opp user: : $error');
     } finally {
       isLoadingOppUser.value = false;
     }
   }
 
-  /// **Fetch Initial Messages with Pagination**
+  // ** Message Part **
+  Future<void> sendMessage(BuildContext context) async {
+    try {
+      if (messageController.text.isEmpty) return;
+
+      final result = await _handler.execute(
+        context: context,
+        operation: () => _chatRepository.sendMessage(
+          chatRoomId: chatRoomData.value.chatRoomId!,
+          textMessage: messageController.text,
+          messageType: MessageType.text,
+        ),
+        isLoading: isSendingMessage,
+        errorMessage: messengeSendingError,
+        retries: 3,
+        onSuccess: (value) {
+          messageController.clear();
+        },
+      );
+      if (result.isFailure) {
+        AppSnackbar.showSnackbar(
+          type: SnackbarType.error,
+          context: context,
+          title: "Oh Snap!",
+          message: result.error.toString(),
+        );
+      }
+    } catch (error, stackTrace) {
+      messengeSendingError.value = error.toString();
+      ChatHelper.onErrorHandler(error, stackTrace);
+    }
+  }
+
+  Future<void> markMessagesAsRead(String chatRoomId) async {
+    try {
+      if (currentUser.value != null) {
+        await _chatRepository.markMessagesAsSeen(chatRoomId);
+      }
+    } catch (error, stackTrace) {
+      ChatHelper.onErrorHandler(error, stackTrace);
+    }
+  }
+
+  // Fetch Initial Messages with Pagination
   Future<void> fetchMessages(BuildContext context, String chatRoomId) async {
     try {
       setIsMessageLoading(true);
@@ -162,21 +217,6 @@ class ChatDetailController extends GetxController {
         _pageSize,
         null,
       );
-
-      // if (response.isNotEmpty) {
-      //   messages.assignAll(response);
-      // }else{
-      //   hasMoreMessages.value = false;
-      // }
-
-      // Query query = _firestore
-      //     .collection("ChatRoom")
-      //     .doc(chatRoomId)
-      //     .collection('messages')
-      //     .orderBy('createdAt', descending: true)
-      //     .limit(_pageSize);
-
-      // QuerySnapshot snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
         _lastDocument = snapshot.docs.last;
@@ -190,7 +230,6 @@ class ChatDetailController extends GetxController {
       }
 
       messages.refresh();
-      print("Messages Fetched Successfully -- ${messages.length}");
 
       // Start listening for new messages (only latest)
       listenForNewMessages(chatRoomId);
@@ -202,7 +241,7 @@ class ChatDetailController extends GetxController {
     }
   }
 
-  /// **Load More Messages (for Pagination)**
+  // Load More Messages (for Pagination)
   Future<void> loadMoreMessages(BuildContext context, String chatRoomId) async {
     if (_lastDocument == null ||
         isLoadingMore.value ||
@@ -239,107 +278,46 @@ class ChatDetailController extends GetxController {
     }
   }
 
-  /// **Listen for Only New Messages in Real-Time**
+  /// Listen for new messages in real-time.
+  ///
+  /// Listens for new messages from the ChatRepository and updates the messages list accordingly.
+  /// If the message is already in the list, it is updated with the latest data.
+  /// If the message is not in the list, it is added to the top of the list.
+  ///
+  /// The messages list is refreshed after each update.
+  ///
+  /// If an error occurs while listening for new messages, the error is handled by the
+  /// [ChatHelper.onErrorHandler] function.
   void listenForNewMessages(String chatRoomId) {
     try {
-      _firestore
-          .collection('ChatRoom')
-          .doc(chatRoomId)
-          .collection('messages')
-          .orderBy('createdAt', descending: true)
-          .limit(1) // Only listen for the latest message
-          .snapshots()
-          .listen((snapshot) {
-        if (snapshot.docs.isNotEmpty) {
-          MessageModel newMessage =
-              MessageModel.fromMap(snapshot.docs.first.data());
+      final snapshot = _chatRepository.listenForNewMessages(chatRoomId);
 
-          if (messages.isEmpty ||
-              messages.first.messageId != newMessage.messageId) {
-            messages.insert(0, newMessage);
-            if (scrollController.hasClients) {
-              scrollController.animateTo(
-                scrollController.position.minScrollExtent,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-              );
+      snapshot.listen((snapshot) {
+        if (snapshot.docs.isNotEmpty) {
+          for (var change in snapshot.docChanges) {
+            if (change.type == DocumentChangeType.modified) {
+              final data = change.doc.data() as Map<String, dynamic>;
+              String messageId = data['messageId'];
+              final newMessage = MessageModel.fromMap(data);
+              int index = messages.indexWhere((m) => m.messageId == messageId);
+              if (index != -1) {
+                messages[index] = newMessage;
+              } else {
+                scrollToLast();
+                messages.insert(0, newMessage);
+              }
             }
-            messages.refresh();
           }
         }
+        messages.refresh();
       });
     } catch (error, stackTrace) {
       ChatHelper.onErrorHandler(error, stackTrace);
     }
   }
 
-  // Future<void> fetchMessages(BuildContext context, String chatRoomId) async {
-  //   try {
-  //     // context.loaderOverlay.show();
-  //     setIsMessageLoading(true);
-  //     messages.clear();
-  //     await Future.delayed(const Duration(seconds: 2));
-  //     print("Is Message Loading: ${isMessageLoading.value}");
-  //     _chatRepository.getMessages(chatRoomId).listen((data) {
-  //       messages.assignAll(data);
-  //       messages.refresh();
-  //       "Messages Fetched Successfully -- ${messages.toString()}".log();
-  //     });
-  //   } catch (error, stackTrace) {
-  //     messageError.value = error.toString();
-  //     ChatHelper.onErrorHandler(error, stackTrace);
-  //     print('Error, Error loading messages: : $error');
-  //   } finally {
-  //     //  context.loaderOverlay.hide();
-  //     setIsMessageLoading(false);
-  //     print("Is Message Loading: ${isMessageLoading.value}");
-  //   }
-  // }
-
-  Future<void> markMessagesAsRead(String chatRoomId) async {
-    try {
-      if (currentUser.value != null) {
-        await _chatRepository.markMessagesAsSeen(chatRoomId);
-      }
-    } catch (error, stackTrace) {
-      ChatHelper.onErrorHandler(error, stackTrace);
-    }
-  }
-
-  Future<void> sendMessage(BuildContext context) async {
-    try {
-      if (messageController.text.isEmpty) {
-        return;
-      }
-      final result = await _handler.execute(
-        context: context,
-        operation: () => _chatRepository.sendMessage(
-          chatRoomId: chatRoomData.value.chatRoomId!,
-          textMessage: messageController.text,
-          messageType: MessageType.text,
-          // textMessage: message,
-        ),
-        isLoading: isSendingMessage,
-        errorMessage: messengeSendingError,
-        retries: 3,
-        onSuccess: (value) {
-          messageController.clear();
-        },
-      );
-      if (result.isFailure) {
-        AppSnackbar.showSnackbar(
-          type: SnackbarType.error,
-          context: context,
-          title: "Oh Snap!",
-          message: result.error.toString(),
-        );
-      }
-    } catch (error, stackTrace) {
-      messengeSendingError.value = error.toString();
-      ChatHelper.onErrorHandler(error, stackTrace);
-    }
-  }
-
+  // ** Block User Part **
+  // Initialize Block Status
   void initializeBlockStatus() {
     if (oppositeUser.value != null && currentUser.value != null) {
       String oppositeUserId = oppositeUser.value!.authInfo!.userId!;
@@ -355,20 +333,17 @@ class ChatDetailController extends GetxController {
 
       isBlocked.refresh();
       isBlockedByOppositeUser.refresh();
-      'IsBlocked : ${isBlocked.value} , IsBlockedByOppositeUser : ${isBlockedByOppositeUser.value}'
-          .log("initializeBlockStatus");
+
       update();
     }
   }
 
+  // Update Block Status
   Future<void> updateBlockStatus(BuildContext context, bool blockStatus) async {
     try {
       _context.loaderOverlay.show();
       isBlockingUser.value = true;
       final oppUserId = oppositeUser.value!.authInfo!.userId!;
-
-      ('User with id $oppUserId  block status updated to $blockStatus')
-          .log("updateBlockStatus");
 
       // Update the block status in the chat room participants list
       List<Participant> updatedParticipants =
@@ -382,8 +357,6 @@ class ChatDetailController extends GetxController {
         return participant;
       }).toList();
 
-      ('Updated Participants : $updatedParticipants').log("updateBlockStatus");
-
       final body = {
         'participants': updatedParticipants.map((p) => p.toMap()).toList()
       };
@@ -394,7 +367,6 @@ class ChatDetailController extends GetxController {
       );
 
       // await updateUser(blockStatus);
-      print("Before Chat Room Participants ${chatRoomData.value.participants}");
 
       chatRoomData.value.participants = updatedParticipants;
       chatRoomData.refresh();
@@ -402,7 +374,6 @@ class ChatDetailController extends GetxController {
       await Future.delayed(const Duration(milliseconds: 500));
       initializeBlockStatus();
 
-      print("After Chat Room Participants ${chatRoomData.value.participants}");
       print('User with id $oppUserId  block status updated to $blockStatus');
     } catch (error, stackTrace) {
       ChatHelper.onErrorHandler(error, stackTrace);
@@ -421,8 +392,7 @@ class ChatDetailController extends GetxController {
   }
 }
 
-
-
+  // ** Function can be usefull if you want to block user account
   // Future<void> updateUser(bool blockStatus) async {
   //   try {
   //     final userId = currentUser.value!.authInfo!.userId!;
