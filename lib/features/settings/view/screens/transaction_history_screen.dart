@@ -86,7 +86,6 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                         title:
                             'Your transaction history downloaded successfully!',
                         autoClose: true,
-                        width: width,
                       ));
             },
             style: ElevatedButton.styleFrom(

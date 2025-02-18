@@ -94,7 +94,6 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       builder: (context) => CustomBottomSheet(
                         title: 'Details Updated Successfully!',
                         autoClose: true,
-                        width : width
                       ),
                     );
                   },

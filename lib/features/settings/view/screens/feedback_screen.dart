@@ -134,7 +134,6 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                         "We appreciate you taking the time to share your thoughts about our app. Your feedback helps us improve the experience for everyone. If you have any further suggestions, feel free to reach out!",
                     autoClose: true,
                     height: height * 0.3,
-                    width: width,
                   ),
                 );
               },

@@ -323,11 +323,14 @@ class JobCard extends StatelessWidget {
   final String title;
   final String customerName;
   final String location;
-  final String description;
+  final String? description;
   final String date;
+  final String? price;
   final String primaryButtonText;
   final String secondaryButtonText;
   final String secondaryButtonIconPath;
+  final bool isSkip;
+  final VoidCallback onComplete;
 
   const JobCard({
     super.key,
@@ -335,11 +338,14 @@ class JobCard extends StatelessWidget {
     required this.title,
     required this.customerName,
     required this.location,
-    required this.description,
+    this.description,
     required this.date,
     required this.primaryButtonText,
     required this.secondaryButtonText,
     required this.secondaryButtonIconPath,
+    this.isSkip = false,
+    this.price,
+    required this.onComplete,
   });
 
   @override
@@ -355,19 +361,33 @@ class JobCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                SvgPicture.asset(iconPath, height: 24, width: 24),
+                isSkip
+                    ? Image.asset(
+                        AppImages.skipHireIcon,
+                        height: 30,
+                        width: 30,
+                      )
+                    : SvgPicture.asset(iconPath, height: 24, width: 24),
                 const SizedBox(width: 8),
                 Text(
                   title,
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold),
                 ),
+                Spacer(),
+                MyTextPoppins(
+                  text: price ?? '',
+                  fontSize: AppSizer.fontSize16,
+                  fontWeight: FontWeight.w500,
+                )
               ],
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name: ', customerName),
             _buildLabelText('Location: ', location),
-            _buildLabelText('Description: ', description),
+            isSkip
+                ? SizedBox()
+                : _buildLabelText('Description: ', description ?? ''),
             _buildLabelText('Service Date: ', date),
             const SizedBox(height: 12),
             Row(
@@ -393,7 +413,7 @@ class JobCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: onComplete,
                   icon: SvgPicture.asset(AppImages.placeBidIcon),
                   label: Text(
                     secondaryButtonText,
