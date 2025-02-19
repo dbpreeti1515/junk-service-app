@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../controller/my_services_controller.dart';
@@ -38,30 +39,47 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: 'My Services',
-        showBackButton: true,
-      ),
-      body: Column(
-        children: [
-          // Tab Bar
-          Container(
-            margin: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildOptionButton('Junk Removal', 0),
-                _buildOptionButton('Skip Hire', 1),
-              ],
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: CustomAppBar(
+            title: 'My Services',
+            showBackButton: true,
+          ),
+          body: Column(
+            children: [
+              // Tab Bar
+              Container(
+                margin: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildOptionButton('Junk Removal', 0),
+                    _buildOptionButton('Skip Hire', 1),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: _selectedIndex == 0 ? _buildJunkTab() : _buildSkipTab(),
+              ),
+              // Save Button
+            ],
+          ),
+        ),
+        Obx(() => _controller.isLoading.value
+            ? Container(
+          width: AppSizer.width,
+          height: AppSizer.height,
+          color: Colors.black.withOpacity(0.5),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: AppColor.mainColor,
+              // strokeWidth: width * 0.0025,
             ),
           ),
-          Expanded(
-            child: _selectedIndex == 0 ? _buildJunkTab() : _buildSkipTab(),
-          ),
-          // Save Button
-        ],
-      ),
+        )
+            : const SizedBox()),
+      ],
     );
   }
 

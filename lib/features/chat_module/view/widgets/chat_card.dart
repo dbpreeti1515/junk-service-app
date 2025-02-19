@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../utils/constants/app_colors.dart';
 import '../../controllers/chat_controller.dart';
 import '../../helper/chat_cache_image.dart';
 import '../../helper/chat_helper.dart';
@@ -84,7 +85,7 @@ class ChatCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.pink,
+                      color: AppColor.mainColor,
                     ),
                     child: Text(
                       chatRoom.unreadCount.toString(),

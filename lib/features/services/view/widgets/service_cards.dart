@@ -21,7 +21,7 @@ class ServiceCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: isSelected ? Colors.teal.withOpacity(0.1) : Colors.white,
           borderRadius: BorderRadius.circular(8),

@@ -2,120 +2,146 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
+import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../auth/model/provider_model.dart';
+import '../../../bids/controller/bid_screen_controller.dart';
 
-class FeaturedJobCard extends StatelessWidget {
-   const FeaturedJobCard({super.key});
+class FeaturedJobCard extends StatefulWidget {
+  const FeaturedJobCard({super.key});
+
+  @override
+  State<FeaturedJobCard> createState() => _FeaturedJobCardState();
+}
+
+class _FeaturedJobCardState extends State<FeaturedJobCard> {
+  final BidScreenController controller = Get.put(BidScreenController());
+  final CurrentUserController currentUserController = Get.find();
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Featured Job',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  Get.toNamed(AppRouter.myJobs);
-                },
-                child: Text(
-                  "View All",
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: AppColor.black,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-            ],
-          ),
+    String providerId =
+        currentUserController.providerModel.value?.authInfo?.userId ?? "";
+    return StreamBuilder<List<BidModelClass>>(
+        stream: controller.fetchJunkRemovalBids(providerId),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text("No Junk Removal Requests Found"));
+          }
 
-          // Image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
-              "assets/images/featured_job.png",
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
+          var filteredBids = snapshot.data!;
+
+          var bid = filteredBids[0];
+          return Container(
+            margin: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(color: Colors.grey.shade300, blurRadius: 5)
+              ],
             ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Job Info and Place Bid Button in a Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Job Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Household Junk',
+                      'Featured Job',
                       style: GoogleFonts.poppins(
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Dun Laoghaire-Rathdown\n2 days ago',
-                      style: GoogleFonts.poppins(
-                        color: Colors.grey,
-                        fontSize: 14,
+                    TextButton(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.myJobs);
+                      },
+                      child: Text(
+                        "View All",
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: AppColor.black,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
 
-              // "Place Bid" Button
-              OutlinedButton.icon(
-                onPressed: () {
-                  Get.toNamed(AppRouter.placeBid);
-                },
-                icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
-                label: Text(
-                  'Place Bid',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: AppColor.mainColor,
-                    fontWeight: FontWeight.w600,
+                // Image
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    bid.images![0],
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  side: BorderSide(color: AppColor.mainColor),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+
+                const SizedBox(height: 12),
+
+                // Job Info and Place Bid Button in a Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Job Details
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          MyTextPoppins(
+                            text: bid.junkType ?? 'Unknown Junk',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          const SizedBox(height: 4),
+                          MyTextPoppins(
+                            text: bid.location ?? '',
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // "Place Bid" Button
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.placeBid);
+                      },
+                      icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
+                      label: Text(
+                        'Place Bid',
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: AppColor.mainColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        side: BorderSide(color: AppColor.mainColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+              ],
+            ),
+          );
+        });
   }
 }

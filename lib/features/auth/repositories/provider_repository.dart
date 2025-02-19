@@ -25,6 +25,16 @@ class ProviderRepository {
         'isRegistered': false,
         'status': true,
       }, SetOptions(merge: true));
+
+      print('!!! Provider Auth Info Saved');
+      // Create an empty sub collection for business doc
+      await _firestore
+          .collection('providers')
+          .doc(uid)
+          .collection('skipRequests')
+          .doc()
+          .set({});
+      print('~~~~~~~~~~~~ Sub Collection Created');
     } catch (e) {
       TLoggerHelper.error('Fire-store AuthInfo Save Error', e);
       throw 'Failed to save auth information: $e';

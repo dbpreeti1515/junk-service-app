@@ -6,6 +6,7 @@ import 'package:junk_removal_provider/features/bids/view/widgets/toggle_widget.d
 import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bottom_sheet.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../bids/model/static_data/bid_sample_data.dart';
@@ -122,44 +123,46 @@ class _JobsScreenState extends State<JobsScreen> {
 
   // Skip Hire List
   Widget _buildSkipHireList() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(10),
-      itemCount: skipHireBids.length,
-      itemBuilder: (context, index) {
-        final skipData =
-            currentUserController.providerModel.value!.skipRequests?[index];
-        return JobCard(
-          isSkip: true,
-          iconPath: ('assets/icons/shed.svg'),
-          title: skipData?.skipSize ?? 'Unknown Skip',
-          customerName: skipData?.name ?? 'Unknown Skip',
-          location: skipData?.address ?? 'Unknown Skip',
-          date: skipData?.serviceDate ?? 'Unknown Skip',
-          price: skipData?.price ?? 'Unknown Skip',
-          primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Job Completed',
-          secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
-          onComplete: () {
-            showModalBottomSheet(
-                context: context,
-                builder: (context) {
-                  return CustomBottomSheet(
-                    title:
-                        "You are about to accept ${skipData?.name}'s skip hire request for ${skipData?.price}.\n Do you want to proceed?",
-                    showButton: true,
-                    otherButtonText: "Cancel",
-                    buttonText: "Accept",
-                    onButtonPressed: ()  {
-
-                    },
-                    showCrossButton: true,
-                    height: AppSizer.height * 0.3,
-                    autoClose: false,
-                  );
-                });
-          },
-        );
-      },
-    );
+    final skipRequests =
+        currentUserController.providerModel.value?.skipRequests ?? [];
+    return skipRequests.isEmpty
+        ? const Center(
+            child: MyTextPoppins(text: 'No Skip Hire Requests Found'))
+        : ListView.builder(
+            padding: const EdgeInsets.all(10),
+            itemCount: skipRequests.length,
+            itemBuilder: (context, index) {
+              final skipData = skipRequests[index];
+              return JobCard(
+                isSkip: true,
+                iconPath: ('assets/icons/shed.svg'),
+                title: skipData.skipSize ?? 'Unknown Skip',
+                customerName: skipData.name ?? 'Unknown Skip',
+                location: skipData.address ?? 'Unknown Skip',
+                date: skipData.serviceDate ?? 'Unknown Skip',
+                price: skipData.price ?? 'Unknown Skip',
+                primaryButtonText: 'Cancel',
+                secondaryButtonText: 'Job Completed',
+                secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
+                onComplete: () {
+                  showModalBottomSheet(
+                      context: context,
+                      builder: (context) {
+                        return CustomBottomSheet(
+                          title:
+                              "You are about to accept ${skipData.name}'s skip hire request for ${skipData.price}.\n Do you want to proceed?",
+                          showButton: true,
+                          otherButtonText: "Cancel",
+                          buttonText: "Accept",
+                          onButtonPressed: () {},
+                          showCrossButton: true,
+                          height: AppSizer.height * 0.3,
+                          autoClose: false,
+                        );
+                      });
+                },
+              );
+            },
+          );
   }
 }
