@@ -1,13 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
+import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../auth/model/provider_model.dart';
 
-class RatingReviewScreen extends StatelessWidget {
+class RatingReviewScreen extends StatefulWidget {
   const RatingReviewScreen({super.key});
 
   @override
+  State<RatingReviewScreen> createState() => _RatingReviewScreenState();
+}
+
+class _RatingReviewScreenState extends State<RatingReviewScreen> {
+
+  late CurrentUserController curUserController;
+  @override
+  void initState() {
+    super.initState();
+    curUserController = Get.find();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    var data = curUserController.providerModel.value;
     return Scaffold(
         backgroundColor: Colors.white,
       appBar: CustomAppBar(title: 'Rating & Reviews'),
@@ -25,7 +43,7 @@ class RatingReviewScreen extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      "4.8",
+                      '${_calculateAverageRating(data?.reviews ?? []) ?? 0.0}',
                       style: GoogleFonts.poppins(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -48,7 +66,7 @@ class RatingReviewScreen extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      "154",
+                      '( ${_getStarRatings(data?.reviews ?? [])[6] ?? 0.0} review)',
                       style: GoogleFonts.poppins(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -73,7 +91,7 @@ class RatingReviewScreen extends StatelessWidget {
               child: ListView.builder(
                 itemCount: 5, // Static number for now
                 itemBuilder: (context, index) {
-                  return _buildReviewCard(context);
+                  return _buildReviewCard(context,data?.reviews ?? []);
                 },
               ),
             ),
@@ -83,7 +101,7 @@ class RatingReviewScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildReviewCard(BuildContext context) {
+  Widget _buildReviewCard(BuildContext context, List<Reviews> reviewsList) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
@@ -176,5 +194,38 @@ class RatingReviewScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+// Function to calculate the average rating
+  double _calculateAverageRating(List<Reviews> reviewsList) {
+    if (reviewsList.isEmpty) return 0.0;
+    double totalRating = 0;
+    for (var review in reviewsList) {
+      totalRating += review.rating ?? 0;
+    }
+    return totalRating / reviewsList.length;
+  }
+
+// Function to calculate the star rating distribution (1 to 5 stars)
+  Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
+    Map<int, int> starRatings = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}; // 6 represents total reviews count
+
+    int totalReviews = 0; // To count all reviews, including those with no rating
+
+    for (var review in reviewsList) {
+      final rating = review.rating?.toInt();
+
+      // Increment total reviews count
+      totalReviews++;
+
+      if (rating != null && starRatings.containsKey(rating)) {
+        starRatings[rating] = (starRatings[rating] ?? 0) + 1;
+      }
+    }
+
+    // Set the total reviews count in the map (6 represents total reviews)
+    starRatings[6] = totalReviews;
+
+    return starRatings;
   }
 }

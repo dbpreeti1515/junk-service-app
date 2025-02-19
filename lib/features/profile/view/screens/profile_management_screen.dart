@@ -131,14 +131,14 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
                                   size: 16, color: Colors.orange),
                               const SizedBox(width: 4),
                               Text(
-                                "4.8",
+                                '${_calculateAverageRating(data?.reviews ?? []) ?? 0.0}',
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(width: 4),
                               Text(
-                               "(0 reviews)",
+                                '( ${_getStarRatings(data?.reviews ?? [])[6] ?? 0.0} review)',
                                 style: GoogleFonts.poppins(
                                   color: Colors.grey,
                                 ),
@@ -197,7 +197,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
                       // About Tab
                       _buildAboutTab(data?.businessInfo?.companyDescription ?? '', data?.businessInfo?.businessEmail ?? '', data?.businessInfo?.companyAddress ?? '', data?.businessInfo?.phoneNumber ?? ''),
                       // Reviews Tab
-                      _buildReviewsTab()
+                      _buildReviewsTab(data?.reviews ?? []),
                     ],
                   ),
                 ),
@@ -389,7 +389,165 @@ Widget _buildAboutTab(String detail, String email, String location, String conta
   );
 }
 
-Widget _buildReviewsTab() {
+// Widget _buildReviewsTab(List<Reviews> reviewsList) {
+//   return SingleChildScrollView(
+//     padding: const EdgeInsets.symmetric(horizontal: 16),
+//     child: Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         const SizedBox(height: 16),
+//
+//         // Client Ratings & Reviews Title
+//         Text(
+//           "Client Ratings & Reviews",
+//           style: GoogleFonts.poppins(
+//             fontSize: 16,
+//             fontWeight: FontWeight.bold,
+//           ),
+//         ),
+//         const SizedBox(height: 8),
+//
+//         // Ratings Section
+//         Row(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             // Average Rating
+//             Column(
+//               children: [
+//                 Text(
+//                   "4.8",
+//                   style: GoogleFonts.poppins(
+//                     fontSize: 36,
+//                     fontWeight: FontWeight.bold,
+//                     color: AppColor.mainColor,
+//                   ),
+//                 ),
+//                 const SizedBox(height: 4),
+//                 Text(
+//                   "154 reviews",
+//                   style: GoogleFonts.poppins(
+//                     fontSize: 14,
+//                     color: Colors.grey[700],
+//                   ),
+//                 ),
+//               ],
+//             ),
+//             const SizedBox(width: 16),
+//
+//             // Rating Bars
+//             Expanded(
+//               child: Column(
+//                 children: List.generate(5, (index) {
+//                   final star = 5 - index;
+//                   final count = [163, 39, 3, 0, 0][index];
+//                   final percentage = (count / 163).clamp(0.0, 1.0);
+//                   return Padding(
+//                     padding: const EdgeInsets.symmetric(vertical: 2.0),
+//                     child: Row(
+//                       children: [
+//                         Text(
+//                           "$star",
+//                           style: GoogleFonts.poppins(
+//                             fontSize: 14,
+//                             color: Colors.grey[700],
+//                           ),
+//                         ),
+//                         const SizedBox(width: 8),
+//                         Expanded(
+//                           child: LinearProgressIndicator(
+//                             value: percentage,
+//                             backgroundColor: Colors.grey[300],
+//                             valueColor:
+//                                 AlwaysStoppedAnimation(AppColor.mainColor),
+//                           ),
+//                         ),
+//                         const SizedBox(width: 8),
+//                         Text(
+//                           "$count",
+//                           style: GoogleFonts.poppins(
+//                             fontSize: 14,
+//                             color: Colors.grey[700],
+//                           ),
+//                         ),
+//                       ],
+//                     ),
+//                   );
+//                 }),
+//               ),
+//             ),
+//           ],
+//         ),
+//
+//         const SizedBox(height: 16),
+//         const Divider(),
+//         const SizedBox(height: 8),
+//
+//         // All Reviews Title
+//         Row(
+//           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//           children: [
+//             Text(
+//               "All Reviews",
+//               style: GoogleFonts.poppins(
+//                 fontSize: 16,
+//                 fontWeight: FontWeight.bold,
+//               ),
+//             ),
+//
+//             // Dropdown Menu
+//             DropdownButton<String>(
+//               value: "Recent Reviews",
+//               items: const [
+//                 DropdownMenuItem(
+//                   value: "Recent Reviews",
+//                   child: Text("Recent Reviews"),
+//                 ),
+//                 DropdownMenuItem(
+//                   value: "Old Reviews",
+//                   child: Text("Recent Reviews"),
+//                 ),
+//                 DropdownMenuItem(
+//                   value: "Highest Rated",
+//                   child: Text("Highest Rated"),
+//                 ),
+//                 DropdownMenuItem(
+//                   value: "Lowest Rated",
+//                   child: Text("Lowest Rated"),
+//                 ),
+//               ],
+//               onChanged: (value) {},
+//               style: GoogleFonts.poppins(
+//                 fontSize: 14,
+//                 color: Colors.black,
+//               ),
+//               underline: const SizedBox(), // Remove the underline
+//               icon: const Icon(Icons.keyboard_arrow_down),
+//             ),
+//           ],
+//         ),
+//         const SizedBox(height: 8),
+//
+//         // Review List
+//         ListView.builder(
+//           shrinkWrap: true,
+//           physics: const NeverScrollableScrollPhysics(),
+//           itemCount: 2,
+//           itemBuilder: (context, index) {
+//             return _buildReviewCard();
+//           },
+//         ),
+//       ],
+//     ),
+//   );
+// }
+
+Widget _buildReviewsTab(List<Reviews> reviewsList) {
+  // Calculate the average rating
+  double averageRating = _calculateAverageRating(reviewsList);
+
+  // Get star distribution (1 to 5 star ratings count)
+  Map<int, int> starRatings = _getStarRatings(reviewsList);
+
   return SingleChildScrollView(
     padding: const EdgeInsets.symmetric(horizontal: 16),
     child: Column(
@@ -415,7 +573,7 @@ Widget _buildReviewsTab() {
             Column(
               children: [
                 Text(
-                  "4.8",
+                  averageRating.toStringAsFixed(1),
                   style: GoogleFonts.poppins(
                     fontSize: 36,
                     fontWeight: FontWeight.bold,
@@ -424,7 +582,7 @@ Widget _buildReviewsTab() {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "154 reviews",
+                  "${reviewsList.length} reviews",
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     color: Colors.grey[700],
@@ -439,8 +597,8 @@ Widget _buildReviewsTab() {
               child: Column(
                 children: List.generate(5, (index) {
                   final star = 5 - index;
-                  final count = [163, 39, 3, 0, 0][index];
-                  final percentage = (count / 163).clamp(0.0, 1.0);
+                  final count = starRatings[star] ?? 0;
+                  final percentage = (count / reviewsList.length).clamp(0.0, 1.0);
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2.0),
                     child: Row(
@@ -458,7 +616,7 @@ Widget _buildReviewsTab() {
                             value: percentage,
                             backgroundColor: Colors.grey[300],
                             valueColor:
-                                AlwaysStoppedAnimation(AppColor.mainColor),
+                            AlwaysStoppedAnimation(AppColor.mainColor),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -531,9 +689,9 @@ Widget _buildReviewsTab() {
         ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: 2,
+          itemCount: reviewsList.length,
           itemBuilder: (context, index) {
-            return _buildReviewCard();
+            return _buildReviewCard(reviewsList[index]);
           },
         ),
       ],
@@ -541,7 +699,114 @@ Widget _buildReviewsTab() {
   );
 }
 
-Widget _buildReviewCard() {
+// Function to calculate the average rating
+double _calculateAverageRating(List<Reviews> reviewsList) {
+  if (reviewsList.isEmpty) return 0.0;
+  double totalRating = 0;
+  for (var review in reviewsList) {
+    totalRating += review.rating ?? 0;
+  }
+  return totalRating / reviewsList.length;
+}
+
+// Function to calculate the star rating distribution (1 to 5 stars)
+Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
+  Map<int, int> starRatings = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}; // 6 represents total reviews count
+
+  int totalReviews = 0; // To count all reviews, including those with no rating
+
+  for (var review in reviewsList) {
+    final rating = review.rating?.toInt();
+
+    // Increment total reviews count
+    totalReviews++;
+
+    if (rating != null && starRatings.containsKey(rating)) {
+      starRatings[rating] = (starRatings[rating] ?? 0) + 1;
+    }
+  }
+
+  // Set the total reviews count in the map (6 represents total reviews)
+  starRatings[6] = totalReviews;
+
+  return starRatings;
+}
+
+// Widget _buildReviewCard() {
+//   return Padding(
+//     padding: const EdgeInsets.symmetric(vertical: 8.0),
+//     child: Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Row(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             CircleAvatar(
+//               radius: 20,
+//               backgroundImage: AssetImage("assets/images/chat_profile.png"),
+//             ),
+//             const SizedBox(width: 8),
+//             Expanded(
+//               child: Column(
+//                 crossAxisAlignment: CrossAxisAlignment.start,
+//                 children: [
+//                   Text(
+//                     "Aditi N.",
+//                     style: GoogleFonts.poppins(
+//                       fontSize: 14,
+//                       fontWeight: FontWeight.bold,
+//                     ),
+//                   ),
+//                   Text(
+//                     "Jul 21, 2024 • 11:59 am • Household Junk Removal",
+//                     style: GoogleFonts.poppins(
+//                       fontSize: 12,
+//                       color: Colors.grey[700],
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//             Container(
+//               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+//               decoration: BoxDecoration(
+//                 color: AppColor.mainColor,
+//                 borderRadius: BorderRadius.circular(4),
+//               ),
+//               child: Text(
+//                 "4.5",
+//                 style: GoogleFonts.poppins(
+//                   fontSize: 12,
+//                   color: Colors.white,
+//                   fontWeight: FontWeight.bold,
+//                 ),
+//               ),
+//             ),
+//           ],
+//         ),
+//         const SizedBox(height: 8),
+//         Text(
+//           "Hired a medium-sized skip for a home renovation project. The skip was delivered promptly, and the staff were very helpful in explaining how long I could keep it. The only issue was that the collection was delayed by a day, but overall a great experience. Will use SkipRight Hires again!",
+//           style: GoogleFonts.poppins(
+//             fontSize: 14,
+//             color: Colors.grey[700],
+//           ),
+//         ),
+//         const SizedBox(height: 4),
+//         Text(
+//           "view more",
+//           style: GoogleFonts.poppins(
+//             fontSize: 14,
+//             color: AppColor.mainColor,
+//             fontWeight: FontWeight.bold,
+//           ),
+//         ),
+//       ],
+//     ),
+//   );
+// }
+
+Widget _buildReviewCard(Reviews review) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 8.0),
     child: Column(
@@ -552,7 +817,7 @@ Widget _buildReviewCard() {
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundImage: AssetImage("assets/images/chat_profile.png"),
+              backgroundImage: NetworkImage(review.profilePic ?? "assets/images/chat_profile.png"),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -560,14 +825,14 @@ Widget _buildReviewCard() {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Aditi N.",
+                    review.name ?? "Anonymous",
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
-                    "Jul 21, 2024 • 11:59 am • Household Junk Removal",
+                    review.date ?? "Unknown Date",
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: Colors.grey[700],
@@ -583,7 +848,7 @@ Widget _buildReviewCard() {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                "4.5",
+                review.rating?.toStringAsFixed(1) ?? "0.0",
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: Colors.white,
@@ -595,7 +860,7 @@ Widget _buildReviewCard() {
         ),
         const SizedBox(height: 8),
         Text(
-          "Hired a medium-sized skip for a home renovation project. The skip was delivered promptly, and the staff were very helpful in explaining how long I could keep it. The only issue was that the collection was delayed by a day, but overall a great experience. Will use SkipRight Hires again!",
+          review.review ?? "No Review Provided",
           style: GoogleFonts.poppins(
             fontSize: 14,
             color: Colors.grey[700],
@@ -613,4 +878,5 @@ Widget _buildReviewCard() {
       ],
     ),
   );
-}
+}//
+
