@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:junk_removal_provider/features/chat_module/download/download_file.dart';
+import 'package:junk_removal_provider/features/chat_module/download/download_file_bubble.dart';
 
 import 'dart:developer' as dev show log;
 
@@ -36,11 +36,14 @@ class ChatHelper {
       iconColor: iconColor,
     );
 
-    final pdfMessage = SizedBox();
-    //    fileUrl: message.attachmentUrl!,
-    //   time: time,
-    //   isSent: isSent,
-    // );
+    final pdfMessage = DownloadFileBubble(
+      messageModel: message,
+      time: time,
+      isSent: isSent,
+      statusIcon: statusIcon,
+      iconColor: iconColor,
+    );
+
     final documentMessage = DownloadFileBubble(
       messageModel: message,
       time: time,
@@ -48,18 +51,12 @@ class ChatHelper {
       statusIcon: statusIcon,
       iconColor: iconColor,
     );
-    // final documentMessage = Container(
-    //   height: 100,
-    //   width: 200,
-    //   color: Colors.red,
-    // );
-    // final pdfMessage = DownloadFile(fileNmae: message);
 
     switch (message.messageType) {
       case MessageType.text:
         return textMessage;
       case MessageType.pdf:
-        return documentMessage;
+        return pdfMessage;
       case MessageType.document:
         return documentMessage;
       case MessageType.image:

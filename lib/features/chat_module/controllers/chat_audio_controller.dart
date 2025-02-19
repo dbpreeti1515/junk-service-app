@@ -9,8 +9,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../models/chat_room_model.dart';
 import '../repositories/chat_repository.dart';
 
-// --- Working on it ---
-
+// ** NOT USED IN THIS VERSION
 class ChatAudioController extends GetxController {
   static ChatAudioController instance = Get.find();
 

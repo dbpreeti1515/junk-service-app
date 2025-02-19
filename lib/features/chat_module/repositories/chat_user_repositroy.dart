@@ -12,6 +12,8 @@ import '../../../data/exceptions/platform_exception.dart';
 class ChatUserRepositroy {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final myCollection = "providers";
+  final senderCollection = "users";
 
   // Function to fetch user data by userId and map it to UserModel
   Future<ProviderModel?> getCurrentUser() async {
@@ -22,7 +24,7 @@ class ChatUserRepositroy {
       }
 
       final userDoc =
-          await _firestore.collection('providers').doc(userId).get();
+          await _firestore.collection(myCollection).doc(userId).get();
       if (userDoc.exists) {
         final userData = userDoc.data() as Map<String, dynamic>;
         return ProviderModel.fromJson(userData);
@@ -43,9 +45,10 @@ class ChatUserRepositroy {
   }
 
   // Function to fetch user data by userId and map it to UserModel
-  Future<UserModel?> getProviderById(String userId) async {
+  Future<UserModel?> getSenderById(String userId) async {
     try {
-      final userDoc = await _firestore.collection('users').doc(userId).get();
+      final userDoc =
+          await _firestore.collection(senderCollection).doc(userId).get();
 
       if (userDoc.exists) {
         final userData = userDoc.data() as Map<String, dynamic>;
