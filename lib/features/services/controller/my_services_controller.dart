@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
@@ -47,6 +48,29 @@ class MyServicesController extends GetxController {
       MySnackBar.showSuccess(title: 'Services saved successfully!');
 
       Get.toNamed(AppRouter.docUpload);
+    } catch (e) {
+      MySnackBar.showError(title: 'Error saving Services details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Save selected services to Firestore
+  Future<void> saveSelectedServicesUpdate(BuildContext context) async {
+    isLoading.value = true;
+    try {
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+
+      Map<String, dynamic> services = {
+        'junkService': selectedJunkServices,
+        'skipServices': selectedSkipHireServices,
+      };
+
+      await _providerRepository.saveServices(uid, services);
+
+      MySnackBar.showSuccess(title: 'Services saved successfully!');
+
+      Navigator.pop(context);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving Services details: $e');
     } finally {

@@ -125,7 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           {
             "iconPath": AppImages.myServiceIcon,
             "label": "My Services",
-            "route": AppRouter.myServices
+            "route": AppRouter.update_services_screen
           },
           {
             "iconPath": AppImages.bankIcon,
@@ -150,7 +150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           {
             "iconPath": AppImages.jobsIcon,
             "label": "My Jobs",
-            "route": AppRouter.myJobs
+            "route": AppRouter.update_services_screen
           },
         ],
       },

@@ -22,6 +22,7 @@ import 'package:junk_removal_provider/features/settings/view/screens/notificatio
 import 'package:junk_removal_provider/features/settings/view/screens/privacy_policy.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/rating_review_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/update_services_screen.dart';
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
@@ -46,6 +47,7 @@ abstract class AppRouter {
   static const myServices = '/myServices';
   static const bids = '/bids';
   static const myJobs = '/my-jobs';
+  static const update_services_screen = '/update_services_screen';
   static const profile = '/profile';
   static const message = '/messages';
   static const placeBid = '/place-bid';
@@ -87,6 +89,7 @@ abstract class AppRouter {
     GetPage(name: notification, page: () => const NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),
     GetPage(name: myJobs, page: () => const JobsScreen()),
+    GetPage(name: update_services_screen, page: () => const UpdateServicesScreen()),
     GetPage(name: message, page: () => const ChatScreen()),
     GetPage(name: profile, page: () => const ProfileManagementScreen()),
     GetPage(
