@@ -2,9 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
+import '../../../controllers/current_user_controller.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../auth/model/provider_model.dart';
 
 class BidScreenController extends GetxController {
+  final CurrentUserController currentUserController = Get.find();
   var showSkipDetails = true.obs;
   var isExpanded = false.obs;
   var isLoading = false.obs;
@@ -19,6 +22,32 @@ class BidScreenController extends GetxController {
   void toggleExpanded() {
     isExpanded.value = !isExpanded.value;
   }
+
+  Stream<List<BidModelClass>> fetchJunkRemovalBids(String providerId) {
+    return FirebaseFirestore.instance
+        .collection('junk_requests')
+        .snapshots()
+        .map((snapshot) {
+      var bids = snapshot.docs.map((doc) {
+        return BidModelClass.fromJson(doc.data() as Map<String, dynamic>, doc.id);
+      }).toList();
+
+      // ✅ Filtering logic
+      return bids.where((bid) {
+        bool alreadyBid = bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+        bool bidAccepted = bid.acceptedBid != null &&
+            bid.acceptedBid!['providerId'] != null &&
+            bid.acceptedBid!['providerId'] != providerId;
+        bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+
+        /// Again Fetching Provider data
+        currentUserController.fetchProviderData();
+        print('!!!! Provider Fetched Again');
+        return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+      }).toList();
+    });
+  }
+
 
   Future<void> updateJobStatus(String jobId, String userId) async {
     final providerId = FirebaseAuth.instance.currentUser?.uid;

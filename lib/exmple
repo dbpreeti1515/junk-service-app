@@ -707,3 +707,156 @@ Future<void> updateJobStatus(String jobId, String userId) async {
     isLoading.value = false;
   }
 }
+/////////////////////
+
+
+import 'dart:io';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/routing/router.dart';
+import '../../auth/repositories/provider_repository.dart';
+
+class BusinessDetailsController extends GetxController {
+  final ProviderRepository _providerRepository = ProviderRepository();
+
+  final companyNameController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final addressController = TextEditingController();
+  final eircodeController = TextEditingController();
+  final phoneNumberController = TextEditingController();
+  final emailController = TextEditingController();
+
+  var logoFile = Rxn<File>();
+  var companyLogoUrl = ''.obs;
+
+  var businessHours = <String, Map<String, dynamic>>{
+    'monday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+    'tuesday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+    'wednesday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+    'thursday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+    'friday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+    'saturday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+    'sunday': {'open': true, 'openingTime': '9:00 AM', 'closingTime': '5:00 PM'},
+  }.obs;
+
+  var isLoading = false.obs;
+
+  void toggleBusinessDay(String day, bool isOpen) {
+    businessHours[day]!['open'] = isOpen;
+    if (!isOpen) {
+      businessHours[day]!['openingTime'] = '';
+      businessHours[day]!['closingTime'] = '';
+    }
+    businessHours.refresh();
+  }
+
+  void setBusinessHours(String day, String field, String time) {
+    businessHours[day]![field] = time;
+    businessHours.refresh();
+  }
+
+  Future<void> pickTime(BuildContext context, String day, String field) async {
+    TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedTime != null) {
+      String formattedTime = pickedTime.format(context);
+      businessHours[day]![field] = formattedTime;
+      businessHours.refresh();
+    }
+  }
+
+  Future<void> saveBusinessDetails() async {
+    isLoading.value = true;
+    try {
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+
+      Map<String, dynamic> businessInfo = {
+        'companyName': companyNameController.text.trim(),
+        'companyDescription': descriptionController.text.trim(),
+        'companyAddress': addressController.text.trim(),
+        'eirCode': eircodeController.text.trim(),
+        'phoneNumber': phoneNumberController.text.trim(),
+        'businessEmail': emailController.text.trim(),
+        'businessHours': businessHours,
+        'companyLogo': companyLogoUrl.value,
+      };
+
+      await _providerRepository.saveBusinessInfo(uid: uid, businessInfo: businessInfo);
+      MySnackBar.showSuccess(title: 'Business details saved successfully!');
+      Get.toNamed(AppRouter.myServices);
+    } catch (e) {
+      MySnackBar.showError(title: 'Error saving business details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> pickLogoImage() async {
+    final picker = ImagePicker();
+    try {
+      final XFile? pickedFile = await picker.pickImage(source: ImageSource.gallery);
+      if (pickedFile != null) {
+        logoFile.value = File(pickedFile.path);
+      }
+    } catch (e) {
+      MySnackBar.showError(title: 'Error picking Image');
+    }
+  }
+
+  void clearLogo() {
+    logoFile.value = null;
+  }
+
+  Future<void> saveDocTemp() async {
+    isLoading.value = true;
+    try {
+      String userId = FirebaseAuth.instance.currentUser!.uid;
+
+      String? businessIdUrl = await uploadFile('businessId');
+      String? insuranceIdUrl = await uploadFile('insuranceId');
+      String? wasteCollectionPermitUrl = await uploadFile('wasteCollectionPermit');
+
+      if (businessIdUrl == null || insuranceIdUrl == null || wasteCollectionPermitUrl == null) {
+        MySnackBar.showError(title: 'Error uploading documents. Please try again.');
+        return;
+      }
+
+      Map<String, dynamic> docs = {
+        'businessId': businessIdUrl,
+        'insuranceId': insuranceIdUrl,
+        'wasteCollectionPermit': wasteCollectionPermitUrl,
+      };
+
+      await _providerRepository.saveBusinessDoc(uid: userId, businessDoc: docs);
+      MySnackBar.showSuccess(title: 'Business Document saved successfully!');
+      Get.offNamed(AppRouter.navigation);
+    } catch (e) {
+      MySnackBar.showError(title: 'Error saving business details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<String?> uploadFile(String docType) async {
+    File? file = logoFile.value;
+    if (file == null) return null;
+    try {
+      String userId = FirebaseAuth.instance.currentUser!.uid;
+      String fileName = '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      Reference storageRef = FirebaseStorage.instance.ref().child('business_docs/$fileName');
+      UploadTask uploadTask = storageRef.putFile(file);
+      TaskSnapshot snapshot = await uploadTask;
+      return await snapshot.ref.getDownloadURL();
+    } catch (e) {
+      MySnackBar.showError(title: 'Error uploading file: $e');
+      return null;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 // import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -91,8 +92,6 @@ class BusinessDetailsController extends GetxController {
     }
   }
 
-
-
   Future<void> saveBusinessDetails() async {
     isLoading.value = true;
     try {
@@ -108,7 +107,8 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
-        'companyLogo':  'https://www.junkluggers.com/img/upload/josh-cohen-junkluggers-founder.jpg',
+        'companyLogo':
+            'https://www.junkluggers.com/img/upload/josh-cohen-junkluggers-founder.jpg',
       };
 
       await _providerRepository.saveBusinessInfo(
@@ -148,25 +148,28 @@ class BusinessDetailsController extends GetxController {
     logoFile.value = null;
   }
 
-
   Future<void> saveDocTemp() async {
     isLoading.value = true;
     try {
-      String userid = FirebaseAuth.instance.currentUser!.uid;
+      String userId = FirebaseAuth.instance.currentUser!.uid;
 
+      String? businessIdUrl = await uploadFile('businessId');
+      String? insuranceIdUrl = await uploadFile('insuranceId');
+      String? wasteCollectionPermitUrl = await uploadFile('wasteCollectionPermit');
+
+      if (businessIdUrl == null || insuranceIdUrl == null || wasteCollectionPermitUrl == null) {
+        MySnackBar.showError(title: 'Error uploading documents. Please try again.');
+        return;
+      }
 
       Map<String, dynamic> docs = {
-        'businessId': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-        'insuranceId': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-        'wasteCollectionPermit': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+        'businessId': businessIdUrl,
+        'insuranceId': insuranceIdUrl,
+        'wasteCollectionPermit': wasteCollectionPermitUrl,
       };
 
-      await _providerRepository.saveBusinessDoc(uid : userid, businessDoc: docs);
-
-      // Show success snack-bar
+      await _providerRepository.saveBusinessDoc(uid: userId, businessDoc: docs);
       MySnackBar.showSuccess(title: 'Business Document saved successfully!');
-
-      // Get.toNamed(AppRouter.home);
       Get.offNamed(AppRouter.navigation);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving business details: $e');
@@ -174,6 +177,50 @@ class BusinessDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
+
+  Future<String?> uploadFile(String docType) async {
+    File? file = logoFile.value;
+    if (file == null) return null;
+    try {
+      String userId = FirebaseAuth.instance.currentUser!.uid;
+      String fileName = '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      Reference storageRef = FirebaseStorage.instance.ref().child('business_docs/$fileName');
+      UploadTask uploadTask = storageRef.putFile(file);
+      TaskSnapshot snapshot = await uploadTask;
+      return await snapshot.ref.getDownloadURL();
+    } catch (e) {
+      MySnackBar.showError(title: 'Error uploading file: $e');
+      return null;
+    }
+  }
+
+  // Future<void> saveDocTemp() async {
+  //   isLoading.value = true;
+  //   try {
+  //     String userid = FirebaseAuth.instance.currentUser!.uid;
+  //
+  //     Map<String, dynamic> docs = {
+  //       'businessId':
+  //           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+  //       'insuranceId':
+  //           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+  //       'wasteCollectionPermit':
+  //           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
+  //     };
+  //
+  //     await _providerRepository.saveBusinessDoc(uid: userid, businessDoc: docs);
+  //
+  //     // Show success snack-bar
+  //     MySnackBar.showSuccess(title: 'Business Document saved successfully!');
+  //
+  //     // Get.toNamed(AppRouter.home);
+  //     Get.offNamed(AppRouter.navigation);
+  //   } catch (e) {
+  //     MySnackBar.showError(title: 'Error saving business details: $e');
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
   // Upload logo to Firebase Storage
   // Future<String?> _uploadLogoToStorage() async {
   //   if (logoFile.value == null) return null;

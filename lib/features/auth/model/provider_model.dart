@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProviderModel {
   ProviderModel({
+    List<Reviews>? reviews,
     bool? isRegistered,
     Services? services,
     AuthInfo? authInfo,
@@ -17,6 +18,7 @@ class ProviderModel {
     _status = status;
     _businessDoc = businessDoc;
     _skipRequests = skipRequests ?? [];
+    _reviews = reviews;
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -37,6 +39,12 @@ class ProviderModel {
     } else {
       _skipRequests = [];
     }
+    if (json['reviews'] != null) {
+      _reviews = [];
+      json['reviews'].forEach((v) {
+        _reviews?.add(Reviews.fromJson(v));
+      });
+    }
   }
   bool? _isRegistered;
   Services? _services;
@@ -45,6 +53,7 @@ class ProviderModel {
   bool? _status;
   BusinessDoc? _businessDoc;
   List<SkipRequests>? _skipRequests;
+  List<Reviews>? _reviews;
   ProviderModel copyWith({
     bool? isRegistered,
     Services? services,
@@ -53,8 +62,10 @@ class ProviderModel {
     bool? status,
     BusinessDoc? businessDoc,
     List<SkipRequests>? skipRequests,
+    List<Reviews>? reviews,
   }) =>
       ProviderModel(
+        reviews: reviews ?? _reviews,
         isRegistered: isRegistered ?? _isRegistered,
         services: services ?? _services,
         authInfo: authInfo ?? _authInfo,
@@ -70,6 +81,7 @@ class ProviderModel {
   bool? get status => _status;
   BusinessDoc? get businessDoc => _businessDoc;
   List<SkipRequests>? get skipRequests => _skipRequests;
+  List<Reviews>? get reviews => _reviews;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -89,6 +101,9 @@ class ProviderModel {
     }
     if (_skipRequests != null && _skipRequests!.isNotEmpty) {
       map['skipRequests'] = _skipRequests?.map((e) => e.toJson()).toList();
+    }
+    if (_reviews != null) {
+      map['reviews'] = _reviews?.map((v) => v.toJson()).toList();
     }
     return map;
   }
@@ -1298,3 +1313,82 @@ class SkipRequests {
 //     return map;
 //   }
 // }
+
+class Reviews {
+  Reviews({
+    String? date,
+    String? junkType,
+    String? junkRequestId,
+    String? review,
+    String? profilePic,
+    String? name,
+    num? rating,
+    String? userId,}){
+    _date = date;
+    _junkType = junkType;
+    _junkRequestId = junkRequestId;
+    _review = review;
+    _profilePic = profilePic;
+    _name = name;
+    _rating = rating;
+    _userId = userId;
+  }
+
+  Reviews.fromJson(dynamic json) {
+    _date = json['date'];
+    _junkType = json['junkType'];
+    _junkRequestId = json['junkRequestId'];
+    _review = json['review'];
+    _profilePic = json['profilePic'];
+    _name = json['name'];
+    _rating = json['rating'];
+    _userId = json['userId'];
+  }
+  String? _date;
+  String? _junkType;
+  String? _junkRequestId;
+  String? _review;
+  String? _profilePic;
+  String? _name;
+  num? _rating;
+  String? _userId;
+  Reviews copyWith({  String? date,
+    String? junkType,
+    String? junkRequestId,
+    String? review,
+    String? profilePic,
+    String? name,
+    num? rating,
+    String? userId,
+  }) => Reviews(  date: date ?? _date,
+    junkType: junkType ?? _junkType,
+    junkRequestId: junkRequestId ?? _junkRequestId,
+    review: review ?? _review,
+    profilePic: profilePic ?? _profilePic,
+    name: name ?? _name,
+    rating: rating ?? _rating,
+    userId: userId ?? _userId,
+  );
+  String? get date => _date;
+  String? get junkType => _junkType;
+  String? get junkRequestId => _junkRequestId;
+  String? get review => _review;
+  String? get profilePic => _profilePic;
+  String? get name => _name;
+  num? get rating => _rating;
+  String? get userId => _userId;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['date'] = _date;
+    map['junkType'] = _junkType;
+    map['junkRequestId'] = _junkRequestId;
+    map['review'] = _review;
+    map['profilePic'] = _profilePic;
+    map['name'] = _name;
+    map['rating'] = _rating;
+    map['userId'] = _userId;
+    return map;
+  }
+
+}

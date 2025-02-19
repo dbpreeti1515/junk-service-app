@@ -151,7 +151,7 @@ class AuthRepository {
             'userId': user.uid,
             'contact': '',
             'profileImage': user.photoURL ?? '',
-            'createdAt': FieldValue.serverTimestamp() as Timestamp,
+            'createdAt': FieldValue.serverTimestamp(),
           },
           'userType': 'provider',
         });

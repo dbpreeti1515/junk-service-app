@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
+import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/constants/app_sizes.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
-import '../widgets/bid_place_bottom_sheet.dart';
 
 class PlaceBidScreen extends StatefulWidget {
   final BidModelClass bid;
@@ -30,13 +33,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       final dashboardController = Get.find<DashboardController>();
 
       if (dashboardController.providerModel.value == null) {
-        Get.snackbar(
-          "Error",
-          "Provider data not found!",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+        MySnackBar.showError(
+          title: "Error",
+          message: "Provider data not found!",
         );
+
         return;
       }
 
@@ -44,12 +45,9 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       String notes = notesController.text.trim();
 
       if (bidAmount.isEmpty || notes.isEmpty) {
-        Get.snackbar(
-          "Error",
-          "Bid amount and notes cannot be empty!",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+        MySnackBar.showError(
+          title: "Error",
+          message: "Bid amount and notes cannot be empty!",
         );
         return;
       }
@@ -130,55 +128,47 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         await providerRef
             .set({"appliedBids": appliedBids}, SetOptions(merge: true));
 
-        Get.snackbar(
-          "Success",
-          existingBidIndex != -1
+        MySnackBar.showSuccess(
+          title: "Success",
+          message: existingBidIndex != -1
               ? "Your bid has been updated successfully."
               : "Your bid has been placed successfully.",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
         );
+        Get.back();
       } else {
-        Get.snackbar(
-          "Error",
-          "The junk request does not exist.",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
+        MySnackBar.showError(
+          title: "Error",
+          message: "The junk request does not exist.",
         );
         return;
       }
 
       // Show confirmation bottom sheet
-      showBidPlacedBottomSheet(context);
+      // showBidPlacedBottomSheet(context);
     } catch (e) {
-      Get.snackbar(
-        "Error",
-        "Failed to place the bid. Please try again.",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
+      MySnackBar.showError(
+        title: "Error",
+        message: "Failed to place the bid. Please try again.",
       );
       print("Error placing bid: $e");
     }
   }
 
-  void showBidPlacedBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isDismissible: false,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const BidPlacedBottomSheet(),
-    );
-
-    Future.delayed(const Duration(seconds: 3), () {
-      if (Get.isBottomSheetOpen ?? false) {
-        Get.back(); // Close the bottom sheet
-      }
-    });
-  }
+  // void showBidPlacedBottomSheet(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     isDismissible: false,
+  //     isScrollControlled: true,
+  //     backgroundColor: Colors.transparent,
+  //     builder: (_) => const BidPlacedBottomSheet(),
+  //   );
+  //
+  //   Future.delayed(const Duration(seconds: 3), () {
+  //     if (Get.isBottomSheetOpen ?? false) {
+  //       Get.back(); // Close the bottom sheet
+  //     }
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -223,30 +213,81 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
               ),
               SizedBox(height: height * 0.015),
 
-              // Information Section
-              _buildInfoText("Kind of Junk", bid.junkType ?? "N/A"),
-              _buildInfoText("Type", bid.selectedServices?.join(", ") ?? "N/A"),
-              _buildInfoText("Expected amount of junk to be disposed",
-                  "Volume: ${bid.volume ?? 'N/A'} cubic yards, Size: ${bid.size ?? 'N/A'}"),
+              _buildSectionTitle("Kind of Junk :"),
+              _buildContentText(
+                  bid.selectedServices?.join(', ') ?? '', width * 0.9),
+              SizedBox(height: 12),
+              _buildSectionTitle("Type :"),
+              _buildContentText(bid.junkType ?? '', width * 0.9),
 
-              // Description
-              _buildInfoSection("Description", bid.description ?? "N/A"),
+              SizedBox(height: 12),
+              _buildSectionTitle(
+                "Expected amount of junk to be disposed",
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildInfoColumn("Volume :", bid.volume ?? '', "cubic yards"),
+                  _buildInfoColumn(
+                      "Is Equivalent to :", bid.size ?? '', "wheelie bins"),
+                ],
+              ),
 
-              // Special Instructions
-              _buildInfoSection("Special Instructions",
-                  bid.instructions ?? "No special instructions."),
+              SizedBox(height: 12),
+              _buildSectionTitle("Description :"),
+              _buildContentText(bid.description ?? '', width * 0.9),
 
-              // Service Date Picker
-              _buildInfoText("Service Date", bid.serviceDate ?? "N/A"),
+              SizedBox(height: 12),
+              _buildSectionTitle("Special Instructions :"),
+              _buildContentText(bid.instructions ?? '', width * 0.9),
+              SizedBox(height: 12),
+              _buildDateTimeField("Service Date :", bid.serviceDate ?? ""),
 
-              // Service Time
-              _buildInfoText("Service Time",
-                  "${bid.serviceStartTime} - ${bid.serviceEndTime}"),
+              SizedBox(height: 12),
 
-              // Location
-              _buildInfoText("Location", bid.location ?? "N/A"),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildSectionTitle(
+                    "Service Time :",
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment
+                        .center, // Align items vertically at center
+                    children: [
+                      Expanded(
+                        child: _buildContentText(
+                            "${bid.serviceStartTime}", width * 0.02),
+                      ),
+                      SizedBox(width: width * 0.02),
+                      Expanded(
+                        child: _buildContentText(
+                            "${bid.startPeriod}", width * 0.01),
+                      ),
+                      SizedBox(width: width * 0.02),
+                      Container(
+                        margin: const EdgeInsets.only(right: 10),
+                        child: MyTextPoppins(
+                            text: 'To', fontSize: AppSizer.fontSize14),
+                      ),
+                      Expanded(
+                        child: _buildContentText(
+                            "${bid.serviceEndTime}", width * 0.02),
+                      ),
+                      SizedBox(width: width * 0.02),
+                      Expanded(
+                        child:
+                            _buildContentText("${bid.endPeriod}", width * 0.01),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              SizedBox(height: 12),
+              _buildSectionTitle("Location :"),
+              _buildLocationField(bid.location ?? ''),
 
-              // Notes
+              SizedBox(height: 12),
               _buildInputField(
                   "Add Notes", "Add notes here...", notesController),
 
@@ -351,6 +392,48 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     ]);
   }
 
+  Widget _buildSectionTitle(String title) {
+    return MyTextPoppins(
+      text: title,
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
+      color: Colors.black,
+    );
+  }
+
+  Widget _buildContentText(String content, double? width) {
+    return Container(
+      width: width,
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: MyTextPoppins(
+        text: content,
+        fontSize: 14,
+        color: Colors.black,
+        height: 1.5,
+      ),
+    );
+  }
+
+  Widget _buildInfoColumn(String title, String value, String unit) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(title),
+        Row(
+          children: [
+            _buildContentText(value, null),
+            SizedBox(width: 4),
+            MyTextPoppins(text: unit, fontSize: 12, color: Colors.black54),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildInfoText(String title, String content) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -366,6 +449,51 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           Text(
             content,
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateTimeField(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(label),
+        SizedBox(height: 8),
+        Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: MyTextPoppins(
+            text: value,
+            fontSize: 14,
+            color: Colors.black,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationField(String address) {
+    return Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          SvgPicture.asset(AppImages.locationIcon, width: 20, height: 20),
+          SizedBox(width: 8),
+          Expanded(
+            child: MyTextPoppins(
+              text: address,
+              fontSize: 14,
+              color: Colors.black,
+            ),
           ),
         ],
       ),
@@ -418,11 +546,13 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
             maxLines: 3,
             decoration: InputDecoration(
               hintText: hintText,
-              filled: true,
-              fillColor: Colors.grey[200],
-              border: OutlineInputBorder(
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizer.inputFieldRadius),
+                borderSide: BorderSide(color: AppColor.containerGreyBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide.none,
+                borderSide: BorderSide(color: AppColor.mainColor),
               ),
             ),
           ),

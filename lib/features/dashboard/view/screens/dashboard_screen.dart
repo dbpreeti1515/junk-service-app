@@ -121,13 +121,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: InfoCards(
-                      title: 'Jobs in Progress',
-                      count:
-                          dashboardController.jobsInProgressCount.toString() ??
-                              "",
-                      color: Colors.purple.shade50,
-                      height: 120,
+                    child: InkWell(
+                      onTap: () => Get.toNamed(AppRouter.myJobs),
+                      child: InfoCards(
+                        title: 'Jobs in Progress',
+                        count:
+                            dashboardController.jobsInProgressCount.toString() ??
+                                "",
+                        color: Colors.purple.shade50,
+                        height: 120,
+                      ),
                     ),
                   ),
                 ],

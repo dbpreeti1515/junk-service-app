@@ -21,45 +21,64 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: 'Business Details',
-        showBackButton: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 10),
-            _buildTextField('Company Name :', _controller.companyNameController,
-                'Company Name'),
-            _buildUploadLogoSection(),
-            _buildTextField('About the company :',
-                _controller.descriptionController, 'Description',
-                maxLines: 3),
-            _buildTextField(
-                'Address:', _controller.addressController, 'Address',
-                maxLines: 2),
-            _buildTextField(
-                'Eircode :', _controller.eircodeController, 'Eircode'),
-            _buildTextField('Business Phone Number :', _controller.phoneNumberController,
-                'Phone Number'),
-            _buildTextField('Business Email :', _controller.emailController, 'Email'),
-            const SizedBox(height: 10),
-            BusinessHoursSection(),
-            const SizedBox(height: 15),
-            _buildUploadButton(width),
-            const SizedBox(height: 20),
-          ],
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: CustomAppBar(
+            title: 'Business Details',
+            showBackButton: true,
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                _buildTextField('Company Name :',
+                    _controller.companyNameController, 'Company Name', false),
+                _buildUploadLogoSection(),
+                _buildTextField('About the company :',
+                    _controller.descriptionController, 'Description', false,
+                    maxLines: 3),
+                _buildTextField(
+                    'Address:', _controller.addressController, 'Address', false,
+                    maxLines: 2),
+                _buildTextField('Eircode :', _controller.eircodeController,
+                    'Eircode', false),
+                _buildTextField('Business Phone Number :',
+                    _controller.phoneNumberController, 'Phone Number', true),
+                _buildTextField('Business Email :', _controller.emailController,
+                    'Email', false),
+                const SizedBox(height: 10),
+                BusinessHoursSection(),
+                const SizedBox(height: 15),
+                _buildUploadButton(width),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
         ),
-      ),
+        Obx(() => _controller.isLoading.value
+            ? Container(
+                width: width,
+                height: height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.mainColor,
+                    // strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
+            : const SizedBox()),
+      ],
     );
   }
 
-  Widget _buildTextField(
-      String label, TextEditingController controller, String hintText,
+  Widget _buildTextField(String label, TextEditingController controller,
+      String hintText, bool? isNumeric,
       {int maxLines = 1}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
@@ -71,6 +90,8 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
           TextField(
             controller: controller,
             maxLines: maxLines,
+            keyboardType:
+                isNumeric ?? false ? TextInputType.number : TextInputType.text,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(color: AppColor.grey),

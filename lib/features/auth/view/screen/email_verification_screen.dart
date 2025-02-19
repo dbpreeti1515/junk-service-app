@@ -6,8 +6,8 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/validators/validators.dart';
-import '../../../business_management/view/screens/document_upload_screen.dart';
 import '../../controller/email_verification_controller.dart';
+import '../widgets/auth_button.dart';
 import '../widgets/custom_text_input.dart';
 
 class EmailVerificationScreen extends StatelessWidget {

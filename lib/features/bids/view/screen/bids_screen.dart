@@ -26,6 +26,8 @@ class _BidsScreenState extends State<BidsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String providerId =
+        currentUserController.providerModel.value?.authInfo?.userId ?? "";
     return Scaffold(
       appBar: CustomAppBar(
         title: "Bids",
@@ -46,7 +48,7 @@ class _BidsScreenState extends State<BidsScreen> {
           Obx(() {
             return Expanded(
               child: controller.showSkipDetails.value
-                  ? _buildJunkRemovalList()
+                  ? _buildJunkRemovalList(providerId)
                   : _buildSkipHireList(),
             );
           })
@@ -58,54 +60,59 @@ class _BidsScreenState extends State<BidsScreen> {
 
   // Junk Removal List
   // ✅ Junk Removal List (with filtering)
-  Widget _buildJunkRemovalList() {
-    String providerId =
-        currentUserController.providerModel.value?.authInfo?.userId ?? "";
-    print("Logged-in Provider ID: $providerId");
-    print('~~~~~${currentUserController.providerModel.value?.skipRequests?.length}');
+  // Widget _buildJunkRemovalList() {
+  // String providerId =
+  //     currentUserController.providerModel.value?.authInfo?.userId ?? "";
+  // print("Logged-in Provider ID: $providerId");
+  // print('~~~~~${currentUserController.providerModel.value?.skipRequests?.length}');
+  //
+  // return StreamBuilder<QuerySnapshot>(
+  //   stream:
+  //       FirebaseFirestore.instance.collection('junk_requests').snapshots(),
+  //   builder: (context, snapshot) {
+  //     if (snapshot.connectionState == ConnectionState.waiting) {
+  //       return const Center(child: CircularProgressIndicator());
+  //     }
+  //     if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+  //       return const Center(child: Text("No Junk Removal Requests Found"));
+  //     }
+  //
+  //     var junkRemovalBids = snapshot.data!.docs.map((doc) {
+  //       return BidModelClass.fromJson(
+  //           doc.data() as Map<String, dynamic>, doc.id);
+  //     }).toList();
+  //
+  //     print("Total Bids Found: ${junkRemovalBids.length}"); // ✅ Debugging
+  //
+  //     // ✅ Filter bids based on conditions
+  //     var filteredBids = junkRemovalBids.where((bid) {
+  //       bool alreadyBid =
+  //           bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+  //       bool bidAccepted = bid.acceptedBid != null &&
+  //           bid.acceptedBid!['providerId'] != null &&
+  //           bid.acceptedBid!['providerId'] != providerId;
+  //       bool bidStatusAccepted =
+  //           bid.status?.toLowerCase() == "accepted"; // Ensure lowercase check
+  //
+  //       // print("Bid ID: ${bid.id}, Status: ${bid.status}"); // ✅ Debugging
+  //
+  //       return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+  //     }).toList();
+  //
+  //     print("Filtered Bids Remaining: ${filteredBids.length}"); // ✅ Debugging
 
-    return StreamBuilder<QuerySnapshot>(
-      stream:
-          FirebaseFirestore.instance.collection('junk_requests').snapshots(),
+  Widget _buildJunkRemovalList(String providerId) {
+    return StreamBuilder<List<BidModelClass>>(
+      stream: controller.fetchJunkRemovalBids(providerId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(child: Text("No Junk Removal Requests Found"));
         }
 
-        var junkRemovalBids = snapshot.data!.docs.map((doc) {
-          return BidModelClass.fromJson(
-              doc.data() as Map<String, dynamic>, doc.id);
-        }).toList();
-
-        print("Total Bids Found: ${junkRemovalBids.length}"); // ✅ Debugging
-
-        // ✅ Filter bids based on conditions
-        var filteredBids = junkRemovalBids.where((bid) {
-          bool alreadyBid =
-              bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
-          bool bidAccepted = bid.acceptedBid != null &&
-              bid.acceptedBid!['providerId'] != null &&
-              bid.acceptedBid!['providerId'] != providerId;
-          bool bidStatusAccepted =
-              bid.status?.toLowerCase() == "accepted"; // Ensure lowercase check
-
-          // print("Bid ID: ${bid.id}, Status: ${bid.status}"); // ✅ Debugging
-
-          return !alreadyBid && !bidAccepted && !bidStatusAccepted;
-        }).toList();
-
-        print("Filtered Bids Remaining: ${filteredBids.length}"); // ✅ Debugging
-
-        if (filteredBids.isEmpty) {
-          return const Center(
-              child: MyTextPoppins(
-            text: " No Available Bids\nCheck Pending Bids",
-            fontWeight: FontWeight.w500,
-          ));
-        }
+        var filteredBids = snapshot.data!;
 
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -149,15 +156,19 @@ class _BidsScreenState extends State<BidsScreen> {
 
   // Skip Hire List
   Widget _buildSkipHireList() {
-    return  ListView.builder(
+    // currentUserController.fetchProviderData();
+    return ListView.builder(
       padding: const EdgeInsets.all(12),
-      itemCount: currentUserController.providerModel.value?.skipRequests?.length,
+      itemCount:
+          currentUserController.providerModel.value?.skipRequests?.length,
       itemBuilder: (context, index) {
-        var skipData = currentUserController.providerModel.value?.skipRequests![index];
+        var skipData =
+            currentUserController.providerModel.value?.skipRequests![index];
         print('Skip Data: $skipData');
-        print('~~~~~${currentUserController.providerModel.value?.skipRequests?.length}');
+        print(
+            '~~~~~${currentUserController.providerModel.value?.skipRequests?.length}');
         return BidCard(
-            isSkip: true,
+          isSkip: true,
           iconPath: ('assets/icons/shed.svg'),
           title: skipData?.skipSize ?? '',
           customerName: skipData?.name ?? '',
@@ -166,8 +177,7 @@ class _BidsScreenState extends State<BidsScreen> {
           price: "${skipData?.price}" ?? '',
           primaryButtonText: 'Cancel',
           secondaryButtonText: 'Accept Skip',
-          secondaryButtonIconPath:
-              'assets/icons/accept_bid.svg',
+          secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
           onSecondaryButtonPressed: () {
             controller.updateJobStatus(
                 skipData?.skipRequestId ?? '', skipData?.userId ?? '');
