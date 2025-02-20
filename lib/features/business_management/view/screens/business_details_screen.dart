@@ -95,8 +95,13 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(color: AppColor.grey),
-              border: OutlineInputBorder(
+              enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8.0),
+                borderSide: BorderSide(color: AppColor.containerGreyBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: AppColor.mainColor),
               ),
               contentPadding:
                   const EdgeInsets.symmetric(vertical: 14, horizontal: 12),

@@ -7,7 +7,7 @@ import '../../../../utils/routing/router.dart';
 import '../../../auth/repositories/auth_repository.dart';
 
 class SplashController extends GetxController {
-  Future<bool> _isRegistered() async {
+  Future<bool> statusCheck() async {
     try {
       var user = FirebaseAuth.instance.currentUser;
       if (user != null) {
@@ -25,9 +25,9 @@ class SplashController extends GetxController {
         if (userDoc.exists) {
           // log('Provider doc exists: ${userDoc.data()}');
           // Check if the profileComplete field exists in Firestore
-          bool isRegistered = userDoc['isRegistered'] ?? false;
-          print('Is profile complete: $isRegistered');
-          return isRegistered;
+          bool status = userDoc['status'] ?? false;
+          print('Is profile complete: $status');
+          return status;
         } else {
           print('User document does not exist');
           return false;
@@ -54,12 +54,12 @@ class SplashController extends GetxController {
         bool isloggedIn = await AuthRepository().isUserLoggedIn();
         print("isloggedIn $isloggedIn");
         if (isloggedIn) {
-          bool isRegistered = await _isRegistered();
-          if (isRegistered) {
+          bool status = await statusCheck();
+          if (status) {
             // Get.offNamed(AppRouter.home);
             Get.offNamed(AppRouter.navigation);
           } else {
-            Get.offNamed(AppRouter.signUp);
+            Get.offNamed(AppRouter.signIn);
           }
         } else {
           Get.offNamed(AppRouter.signUp);
