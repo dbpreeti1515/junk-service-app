@@ -13,7 +13,6 @@ import '../../../utils/routing/router.dart';
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-
   User? get currentUser => _auth.currentUser;
 
   // String deviceToken = '';
@@ -92,19 +91,59 @@ class AuthRepository {
   }
 
   // Email and Password Sign-In
-  Future<UserCredential> signInWithEmailAndPassword(String email, String password) async {
+  Future<User?> signInWithEmailAndPassword(
+      String email, String password) async {
     if (!isValidEmail(email)) {
       throw AppExceptions('The email address is not valid.');
     }
 
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
-          email: email,
-          password: password
-      );
+          email: email, password: password);
 
-      return userCredential; // ✅ Return UserCredential so it can be used in signIn()
+      User? user = userCredential.user;
+      if (user != null) {
+        sendEmailVerificationAndCheck().then((value) async {
 
+          Get.offAllNamed(AppRouter.businessDetails);
+          MySnackBar.showSuccess(
+              title: 'Success', message: 'Email Verification Completed');
+
+          DocumentSnapshot userDoc = await FirebaseFirestore.instance
+              .collection('providers')
+              .doc(user.uid)
+              .get();
+
+          await FirebaseFirestore.instance
+              .collection('providers')
+              .doc(user.uid)
+              .update({
+            'isRegistered': true,
+          });
+
+
+          if (userDoc.exists) {
+            bool status = userDoc['status'] ?? false;
+            print('Status ----- $status');
+            if (status) {
+              // updateFcmToken(user.uid);
+              print('Form----Status ----- $status');
+              Get.offNamed(AppRouter.navigation);
+              // Login successful
+              MySnackBar.showSuccess(
+                title: 'Success',
+                message: 'Signed in successfully!',
+              );
+            } else {
+              Get.offAllNamed(AppRouter.businessDetails);
+              return user;
+            }
+          }
+        });
+      } else {
+        throw Exception("Authentication failed. User not found.");
+      }
+      return user;
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Email Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -120,7 +159,7 @@ class AuthRepository {
       if (googleUser == null) return null; // User canceled sign-in
 
       final GoogleSignInAuthentication googleAuth =
-      await googleUser.authentication;
+          await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
@@ -128,11 +167,10 @@ class AuthRepository {
 
       // Sign in with Firebase
       UserCredential userCredential =
-      await _auth.signInWithCredential(credential);
+          await _auth.signInWithCredential(credential);
       User? user = userCredential.user;
 
       if (user == null) return null; // Handle sign-in failure
-
 
       DocumentSnapshot userDoc = await FirebaseFirestore.instance
           .collection('providers')
@@ -143,7 +181,10 @@ class AuthRepository {
         return userCredential; // User exists, return credential
       } else {
         // Create a new user in Firestore
-        await FirebaseFirestore.instance.collection('providers').doc(user.uid).set({
+        await FirebaseFirestore.instance
+            .collection('providers')
+            .doc(user.uid)
+            .set({
           'isRegistered': true,
           'authInfo': {
             'email': user.email ?? '',

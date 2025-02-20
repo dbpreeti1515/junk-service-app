@@ -75,7 +75,6 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                     ),
                   ],
                 ),
-
                 // Image
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
