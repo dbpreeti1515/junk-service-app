@@ -120,7 +120,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           {
             "iconPath": AppImages.businessIcon,
             "label": "Business Information",
-            "route": AppRouter.transactionhistory
+            "route": AppRouter.update_business_details
           },
           {
             "iconPath": AppImages.myServiceIcon,

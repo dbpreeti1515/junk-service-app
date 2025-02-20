@@ -23,6 +23,16 @@ class BusinessDetailsController extends GetxController {
   var logoFile = Rxn<File>();
   var companyLogoUrl = ''.obs;
 
+
+  var businessIdFile = Rxn<File>();
+  var businessIdUrl = ''.obs;
+
+  var insuranceIdFile = Rxn<File>();
+  var insuranceIdUrl = ''.obs;
+
+  var wasteCollectionPermitFile = Rxn<File>();
+  var wasteCollectionPermitUrl = ''.obs;
+
   var businessHours = <String, Map<String, dynamic>>{
     'monday': {
       'open': true,
@@ -66,10 +76,6 @@ class BusinessDetailsController extends GetxController {
   // Toggle the open/closed status for a specific day
   void toggleBusinessDay(String day, bool isOpen) {
     businessHours[day]!['open'] = isOpen;
-    if (!isOpen) {
-      businessHours[day]!['openingTime'] = '';
-      businessHours[day]!['closingTime'] = '';
-    }
     businessHours.refresh();
   }
 
@@ -107,8 +113,7 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
-        'companyLogo':
-            'https://www.junkluggers.com/img/upload/josh-cohen-junkluggers-founder.jpg',
+        'companyLogo': companyLogoUrl.isNotEmpty ? companyLogoUrl : logoFile,
       };
 
       await _providerRepository.saveBusinessInfo(
@@ -121,6 +126,61 @@ class BusinessDetailsController extends GetxController {
       Get.toNamed(AppRouter.myServices);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving business details: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> updateSaveBusinessDetails() async {
+    isLoading.value = true;
+    try {
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+
+      // String? logoUrl = await _uploadLogoToStorage();
+
+      if(companyLogoUrl.isNotEmpty || logoFile.value != null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+      if(businessIdUrl.isNotEmpty || businessIdFile.value != null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+      if(insuranceIdUrl.isNotEmpty || insuranceIdFile.value != null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+      if(wasteCollectionPermitUrl.isNotEmpty || wasteCollectionPermitFile.value != null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+//
+      Map<String, dynamic> businessInfo = {
+        'companyName': companyNameController.text.trim(),
+        'companyDescription': descriptionController.text.trim(),
+        'companyAddress': addressController.text.trim(),
+        'eirCode': eircodeController.text.trim(),
+        'phoneNumber': phoneNumberController.text.trim(),
+        'businessEmail': emailController.text.trim(),
+        'businessHours': businessHours,
+        'companyLogo': companyLogoUrl.isNotEmpty ? companyLogoUrl : logoFile,
+      };
+
+      Map<String, dynamic> businessDoc = {
+        'businessId': businessIdUrl.isNotEmpty ? businessIdUrl : businessIdFile,
+        'insuranceId': insuranceIdUrl.isNotEmpty ? insuranceIdUrl : insuranceIdFile,
+        'wasteCollectionPermit': wasteCollectionPermitUrl.isNotEmpty ? wasteCollectionPermitUrl : wasteCollectionPermitFile,
+      };
+
+
+      await _providerRepository.saveBusinessInfo(
+          uid: uid, businessInfo: businessInfo);
+
+      await _providerRepository.saveBusinessDoc(uid: uid, businessDoc: businessDoc);
+
+      // Show success snack-bar
+      MySnackBar.showSuccess(title: 'Business details saved successfully!');
+
+      // Redirect to the "My Services" screen
+      Get.toNamed(AppRouter.myServices);
+    } catch (e,s) {
+      MySnackBar.showError(title: 'Error saving business details: $e $s');
     } finally {
       isLoading.value = false;
     }
@@ -143,9 +203,34 @@ class BusinessDetailsController extends GetxController {
     }
   }
 
+  // Function to pick image
+  Future<void> pickImage(Rxn<File> file) async {
+    final picker = ImagePicker();
+
+    try {
+      final XFile? pickedFile =
+      await picker.pickImage(source: ImageSource.gallery);
+
+      if (pickedFile != null) {
+        file.value = File(pickedFile.path);
+        print("-------------------------  ${ businessIdFile.value} -------- ${file.value}");
+        file.refresh();
+        // file.value = File(pickedFile.path);
+      }
+    } catch (e) {
+      // print("Error picking image: $e");
+      MySnackBar.showError(title: 'Error picking Image');
+    }
+  }
+
   // Function to clear the selected logo
   void clearLogo() {
     logoFile.value = null;
+  }
+
+  // Function to clear the selected logo
+  void clearImage(File? file) {
+    file = null;
   }
 
   Future<void> saveDocTemp() async {

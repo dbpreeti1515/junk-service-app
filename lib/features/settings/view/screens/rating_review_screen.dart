@@ -66,7 +66,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                 Column(
                   children: [
                     Text(
-                      '( ${_getStarRatings(data?.reviews ?? [])[6] ?? 0.0} review)',
+                      '${_getStarRatings(data?.reviews ?? [])[6] ?? 0.0}',
                       style: GoogleFonts.poppins(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -87,114 +87,114 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
             const SizedBox(height: 24),
 
             // Reviews List
-            Expanded(
-              child: ListView.builder(
-                itemCount: 5, // Static number for now
-                itemBuilder: (context, index) {
-                  return _buildReviewCard(context,data?.reviews ?? []);
-                },
-              ),
-            ),
+            _buildReviewsTab(data?.reviews ?? []),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildReviewCard(BuildContext context, List<Reviews> reviewsList) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+  Widget _buildReviewsTab(List<Reviews> reviewsList) {
+    // Calculate the average rating
+    double averageRating = _calculateAverageRating(reviewsList);
+
+    // Get star distribution (1 to 5 star ratings count)
+    Map<int, int> starRatings = _getStarRatings(reviewsList);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Reviewer Info
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundImage: AssetImage('assets/images/chat_profile.png'),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Ciara N.",
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "Jul 21, 2024 • 11:59 am • Household Junk Removal",
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Rating Badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColor.mainColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  "4.5",
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.mainColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Review Content
-          Text(
-            "I'm so impressed with the efficiency and professionalism of the junk removal team. They were quick, careful, and made sure to dispose of everything responsibly. My home looks fantastic now!",
-            style: GoogleFonts.poppins(fontSize: 14),
-          ),
-          const SizedBox(height: 8),
-
-          // View More / Less Button
-          GestureDetector(
-            onTap: () {
-              // Add logic for expanding or collapsing text
+          // Review List
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: reviewsList.length,
+            itemBuilder: (context, index) {
+              return _buildReviewCard(reviewsList[index]);
             },
-            child: Text(
-              "view more",
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: AppColor.mainColor,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildReviewCard(Reviews review) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundImage: NetworkImage(review.profilePic ?? "assets/images/chat_profile.png"),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      review.name ?? "Anonymous",
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      review.date ?? "Unknown Date",
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColor.mainColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  review.rating?.toStringAsFixed(1) ?? "0.0",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            review.review ?? "No Review Provided",
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.grey[700],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            "view more",
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: AppColor.mainColor,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }//
+
+
 
 // Function to calculate the average rating
   double _calculateAverageRating(List<Reviews> reviewsList) {

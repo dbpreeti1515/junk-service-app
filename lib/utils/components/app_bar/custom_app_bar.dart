@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+
+import '../../constants/app_sizes.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -28,13 +31,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               onPressed: onBack ?? () => Get.back(),
             )
           : null,
-      title: Text(
-        title,
-        style: TextStyle(
+      title: MyTextPoppins(
+        text : title,
           color: titleColor,
           fontSize: 18,
+          height: AppSizer.height*0.02,
           fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }
