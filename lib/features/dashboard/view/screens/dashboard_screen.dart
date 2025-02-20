@@ -40,6 +40,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Obx(() {
       var provider = dashboardController.providerModel.value;
+      var businessHours = provider?.businessInfo?.businessHours ?? '';
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(

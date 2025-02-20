@@ -24,12 +24,11 @@ class SignInController extends GetxController {
     isSignIn.value = true;
 
     try {
-      UserCredential userCredential = await _authRepository.signInWithEmailAndPassword(
+      User? user = await _authRepository.signInWithEmailAndPassword(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
 
-      User? user = userCredential.user;
       if (user == null) {
         throw Exception("Authentication failed. User not found.");
       }
@@ -64,15 +63,19 @@ class SignInController extends GetxController {
         await FirebaseAuth.instance.signOut();
         throw Exception("Access denied. Only providers can log in.");
       }
-
-      // Login successful
-      MySnackBar.showSuccess(
-        title: 'Success',
-        message: 'Signed in successfully!',
-      );
-
+     if (user.emailVerified == false){
+       MySnackBar.showSuccess(
+         title: 'Success',
+         message: 'Verification Email Sent!',
+       );
+     }else{
+       MySnackBar.showSuccess(
+         title: 'Success',
+         message: 'Sign in Successfully!',
+       );
+     }
       // Navigate to the home screen
-      Get.offAllNamed(AppRouter.navigation);
+      // Get.offAllNamed(AppRouter.navigation);
 
     } catch (e) {
       MySnackBar.showError(

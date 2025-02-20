@@ -33,9 +33,9 @@ class SignupController extends GetxController {
     isSigningUp.value = true;
 
     try {
-
       // Registering user
-      UserCredential userCredential = await _authRepo.registerWithEmailAndPassword(
+      UserCredential userCredential =
+          await _authRepo.registerWithEmailAndPassword(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
@@ -61,26 +61,19 @@ class SignupController extends GetxController {
         // Get.offNamed(AppRouter.signIn);
         Get.offNamed(AppRouter.businessDetails);
 
-        // await FirebaseFirestore.instance
-        //     .collection('providers')
-        //     .doc(FirebaseAuth.instance.currentUser!.uid)
-        //     .update({
-        //   'isRegistered': true,
-        // });
+        MySnackBar.showSuccess(
+          title: 'Success',
+          message: 'Email Verification Completed',
+        );
+
+        await FirebaseFirestore.instance
+            .collection('providers')
+            .doc(FirebaseAuth.instance.currentUser!.uid)
+            .update({
+          'isRegistered': true,
+        });
+
       });
-
-
-      // MySnackBar.showSuccess(
-      //   title: 'Success',
-      //   message: 'Account created successfully!',
-      // );
-
-      MySnackBar.showSuccess(
-        title: 'Success',
-        message: 'Email Verification Completed',
-      );
-
-
     } catch (e) {
       MySnackBar.showError(
         title: 'Error',
@@ -115,6 +108,4 @@ class SignupController extends GetxController {
       isGoogleSigningIn.value = false;
     }
   }
-
-
 }

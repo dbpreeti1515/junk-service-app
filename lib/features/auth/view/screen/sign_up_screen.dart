@@ -35,7 +35,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             padding: EdgeInsets.symmetric(horizontal: AppSizer.horizontal20),
             child: Form(
               key: signUpController.signUpFormKey,
-              autovalidateMode: AutovalidateMode.always,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: Obx(() => Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -87,14 +87,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       SizedBox(height: AppSizer.vertical10),
-                      signUpController.isSigningUp.value
-                          ? const CircularProgressIndicator(
-                              color: AppColor.mainColor,
-                            )
-                          : AuthButton(
-                              text: AppText.signupTitle,
-                              onPressed: () => signUpController.signUp(context),
-                            ),
+                      AuthButton(
+                          text: AppText.signupTitle,
+                          onPressed: () {
+                            if (signUpController.signUpFormKey.currentState!
+                                .validate()) {
+                              signUpController.signUp(context);
+                            }
+                          }),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -141,25 +141,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               },
                             ),
                       SizedBox(height: AppSizer.vertical30),
-                      // signUpController.isGoogleSigningIn.value
-                      //     ? const CircularProgressIndicator(
-                      //         color: AppColor.mainColor,
-                      //       )
-                      //     : Row(
-                      //         mainAxisAlignment: MainAxisAlignment.center,
-                      //         children: [
-                      //           IconButton(
-                      //             icon: SvgPicture.asset(AppImages.googleIcon),
-                      //             onPressed: () =>
-                      //                 signUpController.signInWithGoogle(context),
-                      //           ),
-                      //           SizedBox(width: 10),
-                      //           IconButton(
-                      //             icon: SvgPicture.asset(AppImages.facebookIcon),
-                      //             onPressed: () {},
-                      //           ),
-                      //         ],
-                      //       ),
                     ],
                   )),
             ),
