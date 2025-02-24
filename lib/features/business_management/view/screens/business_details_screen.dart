@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/features/auth/view/widgets/auth_button.dart';
 import 'package:junk_removal_provider/features/business_management/contoller/business_details_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
@@ -54,7 +55,19 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                 const SizedBox(height: 10),
                 BusinessHoursSection(),
                 const SizedBox(height: 15),
-                _buildUploadButton(width),
+                Obx(() {
+                  return AuthButton(
+                    text: 'Save Details',
+                    onPressed: _controller.isButtonEnabled.value
+                        ? () {
+                            _controller.saveBusinessDetails();
+                          }
+                        : null,
+                    buttonColor: _controller.isButtonEnabled.value
+                        ? AppColor.mainColor
+                        : AppColor.greyColor,
+                  );
+                }),
                 const SizedBox(height: 20),
               ],
             ),
@@ -95,8 +108,13 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(color: AppColor.grey),
-              border: OutlineInputBorder(
+              enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8.0),
+                borderSide: BorderSide(color: AppColor.containerGreyBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: AppColor.mainColor),
               ),
               contentPadding:
                   const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -107,33 +125,33 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     );
   }
 
-  Widget _buildUploadButton(double width) {
-    return Center(
-      child: SizedBox(
-        width: width * 0.9,
-        child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColor.mainColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-            onPressed: _controller.isLoading.value
-                ? null
-                : _controller.saveBusinessDetails,
-            child: _controller.isLoading.value
-                ? const CircularProgressIndicator(
-                    color: AppColor.white,
-                  )
-                : MyTextPoppins(
-                    text: 'Save',
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                    color: Colors.white)),
-      ),
-    );
-  }
+  // Widget _buildUploadButton(double width) {
+  //   return Center(
+  //     child: SizedBox(
+  //       width: width * 0.9,
+  //       child: ElevatedButton(
+  //           style: ElevatedButton.styleFrom(
+  //             backgroundColor: AppColor.mainColor,
+  //             shape: RoundedRectangleBorder(
+  //               borderRadius: BorderRadius.circular(10),
+  //             ),
+  //             padding: const EdgeInsets.symmetric(vertical: 16),
+  //           ),
+  //           onPressed: _controller.isLoading.value
+  //               ? null
+  //               : _controller.saveBusinessDetails,
+  //           child: _controller.isLoading.value
+  //               ? const CircularProgressIndicator(
+  //                   color: AppColor.white,
+  //                 )
+  //               : MyTextPoppins(
+  //                   text: 'Save',
+  //                   fontWeight: FontWeight.w600,
+  //                   fontSize: 16,
+  //                   color: Colors.white)),
+  //     ),
+  //   );
+  // }
 
   Widget _buildUploadLogoSection() {
     return Obx(() {

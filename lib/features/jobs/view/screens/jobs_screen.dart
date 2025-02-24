@@ -127,7 +127,7 @@ class _JobsScreenState extends State<JobsScreen> {
         currentUserController.providerModel.value?.skipRequests ?? [];
     return skipRequests.isEmpty
         ? const Center(
-            child: MyTextPoppins(text: 'No Skip Hire Requests Found'))
+            child: MyTextPoppins(text: 'No Skip Hire Requests Accepted'))
         : ListView.builder(
             padding: const EdgeInsets.all(10),
             itemCount: skipRequests.length,

@@ -6,7 +6,11 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 
+import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
+import '../../../../utils/components/bottom_sheets/custom_bottom_sheet.dart';
+import '../../../../utils/components/text/my_text.dart';
+import '../../../../utils/constants/app_sizes.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 import '../../controller/bid_screen_controller.dart';
@@ -23,6 +27,7 @@ class ApplyBids extends StatefulWidget {
 
 class _ApplyBidsState extends State<ApplyBids> {
   final BidScreenController controller = Get.put(BidScreenController());
+  final CurrentUserController currentUserController = Get.find();
 
   @override
   Widget build(BuildContext context) {
@@ -143,32 +148,44 @@ class _ApplyBidsState extends State<ApplyBids> {
     );
   }
 
-  // Skip Hire List
   Widget _buildSkipHireList() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: skipHireBids.length,
+    final skipRequests =
+        currentUserController.providerModel.value?.skipRequests ?? [];
+    return skipRequests.isEmpty
+        ? const Center(
+        child: MyTextPoppins(text: 'No Skip Hire Requests Accepted'))
+        : ListView.builder(
+      padding: const EdgeInsets.all(10),
+      itemCount: skipRequests.length,
       itemBuilder: (context, index) {
-        final bid = skipHireBids[index];
-        return BidCard(
+        final skipData = skipRequests[index];
+        return JobCard(
+          isSkip: true,
           iconPath: ('assets/icons/shed.svg'),
-          title: bid['title']!,
-          customerName: bid['customerName']!,
-          location: bid['location']!,
-          description: bid['description']!,
-          date: bid['date']!,
+          title: skipData.skipSize ?? 'Unknown Skip',
+          customerName: skipData.name ?? 'Unknown Skip',
+          location: skipData.address ?? 'Unknown Skip',
+          date: skipData.serviceDate ?? 'Unknown Skip',
+          price: skipData.price ?? 'Unknown Skip',
           primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Accept Skip',
-          secondaryButtonIconPath:
-          'assets/icons/accept_bid.svg', // SVG for secondary button
-          onSecondaryButtonPressed: () {
-            // Navigate to PlaceBidScreen with selected bid
-            // Navigator.push(
-            //   context,
-            //   MaterialPageRoute(
-            //     builder: (context) => PlaceBidScreen(bid: bid),
-            //   ),
-            // );
+          secondaryButtonText: 'Job Completed',
+          secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
+          onComplete: () {
+            // showModalBottomSheet(
+            //     context: context,
+            //     builder: (context) {
+            //       return CustomBottomSheet(
+            //         title:
+            //         "You are about to accept ${skipData.name}'s skip hire request for ${skipData.price}.\n Do you want to proceed?",
+            //         showButton: true,
+            //         otherButtonText: "Cancel",
+            //         buttonText: "Accept",
+            //         onButtonPressed: () {},
+            //         showCrossButton: true,
+            //         height: AppSizer.height * 0.3,
+            //         autoClose: false,
+            //       );
+            //     });
           },
         );
       },

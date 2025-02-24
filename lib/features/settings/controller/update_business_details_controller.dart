@@ -102,7 +102,7 @@ class UpdateBusinessDetailsController extends GetxController {
     isLoading.value = true;
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
-
+ 
       if(companyLogoUrl.value.isEmpty && logoFile.value == null) {
         MySnackBar.showError(title: 'Error saving business details. Please try again.');
         return ;}
@@ -128,7 +128,7 @@ class UpdateBusinessDetailsController extends GetxController {
       if(wasteCollectionPermitUrl.value.isEmpty ) {
         wasteCollectionPermitUrl.value = (await _uploadLogoToStorage("wasteCollectionPermit", wasteCollectionPermitFile))??'';
       }
-
+ 
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
@@ -137,6 +137,7 @@ class UpdateBusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
+ 
         'companyLogo': companyLogoUrl.value ,
       };
 
@@ -145,7 +146,7 @@ class UpdateBusinessDetailsController extends GetxController {
         'insuranceId': insuranceIdUrl.value.isNotEmpty ? insuranceIdUrl.value : insuranceIdFile,
         'wasteCollectionPermit': wasteCollectionPermitUrl.value,
       };
-
+ 
       await _providerRepository.saveBusinessInfo(
           uid: uid, businessInfo: businessInfo);
 
@@ -157,10 +158,12 @@ class UpdateBusinessDetailsController extends GetxController {
       // Redirect to the "My Services" screen
       Get.toNamed(AppRouter.myServices);
     } catch (e,s) {
+ 
       MySnackBar.showError(title: 'Error saving business details: $e');
       print("""Error saving business details: $e $s""");
     } finally {
       isLoading.value = false;//
+ 
     }
   }
 
@@ -284,7 +287,7 @@ class UpdateBusinessDetailsController extends GetxController {
 //     isLoading.value = false;
 //   }
 // }
-// Upload logo to Firebase Storage
+ 
 Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
   if (file == null) return null;
 
@@ -303,4 +306,4 @@ Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
   }
 }
 
-}
+} 

@@ -150,11 +150,15 @@ class DocumentUploadField extends StatelessWidget {
                 color: Colors.grey.shade200,
                 borderRadius: BorderRadius.circular(4.0),
               ),
-              child: Text(
-                fileName.isNotEmpty ? fileName : 'Upload file',
-                style: const TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
+              child: SizedBox(
+                width: 120,
+                child: Text(
+                  fileName.isNotEmpty ? fileName : 'Upload file',
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),

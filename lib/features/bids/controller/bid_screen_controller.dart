@@ -41,8 +41,8 @@ class BidScreenController extends GetxController {
         bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
 
         /// Again Fetching Provider data
-        currentUserController.fetchProviderData();
-        print('!!!! Provider Fetched Again');
+        // currentUserController.fetchProviderData();
+        // print('!!!! Provider Fetched Again');
         return !alreadyBid && !bidAccepted && !bidStatusAccepted;
       }).toList();
     });

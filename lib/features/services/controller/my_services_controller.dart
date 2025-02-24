@@ -13,8 +13,23 @@ class MyServicesController extends GetxController {
   var selectedSkipHireServices = <String>[].obs;
 
   var isLoading = false.obs;
+  var isButtonEnabled = false.obs;
 
-  // Toggle selection for Junk Services
+  @override
+  void onInit() {
+    super.onInit();
+    // Binding
+    ever(selectedJunkServices, (_) {
+      isButtonEnabled.value = selectedJunkServices.isNotEmpty;
+    });
+  }
+
+  void checkIsSelected() {
+    isButtonEnabled.value = selectedJunkServices.isNotEmpty;
+    isButtonEnabled.refresh();
+  }
+
+  // // Toggle selection for Junk Services
   void toggleJunkService(String serviceName) {
     if (selectedJunkServices.contains(serviceName)) {
       selectedJunkServices.remove(serviceName);
@@ -23,7 +38,7 @@ class MyServicesController extends GetxController {
     }
   }
 
-  // Toggle selection for Skip Hire Services
+  // // Toggle selection for Skip Hire Services
   void toggleSkipService(String serviceName) {
     if (selectedSkipHireServices.contains(serviceName)) {
       selectedSkipHireServices.remove(serviceName);
@@ -40,12 +55,12 @@ class MyServicesController extends GetxController {
 
       Map<String, dynamic> services = {
         'junkService': selectedJunkServices,
-        'skipServices': selectedSkipHireServices,
+        // 'skipServices': selectedSkipHireServices,
       };
 
       await _providerRepository.saveServices(uid, services);
 
-      MySnackBar.showSuccess(title: 'Services saved successfully!');
+      MySnackBar.showSuccess(title: 'Success', message: 'Services saved successfully!');
 
       Get.toNamed(AppRouter.docUpload);
     } catch (e) {
@@ -63,7 +78,7 @@ class MyServicesController extends GetxController {
 
       Map<String, dynamic> services = {
         'junkService': selectedJunkServices,
-        'skipServices': selectedSkipHireServices,
+        // 'skipServices': selectedSkipHireServices,
       };
 
       await _providerRepository.saveServices(uid, services);

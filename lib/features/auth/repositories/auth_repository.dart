@@ -106,8 +106,8 @@ class AuthRepository {
         sendEmailVerificationAndCheck().then((value) async {
 
           Get.offAllNamed(AppRouter.businessDetails);
-          MySnackBar.showSuccess(
-              title: 'Success', message: 'Email Verification Completed');
+          // MySnackBar.showSuccess(
+          //     title: 'Success', message: 'Email Verification Completed');
 
           DocumentSnapshot userDoc = await FirebaseFirestore.instance
               .collection('providers')

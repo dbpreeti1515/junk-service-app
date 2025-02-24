@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
@@ -23,8 +24,7 @@ class PlaceBidScreen extends StatefulWidget {
 }
 
 class _PlaceBidScreenState extends State<PlaceBidScreen> {
-  // Controllers for Bid Amount and Notes
-  TextEditingController bidAmountController = TextEditingController();
+  final PlacedBidController controller = Get.put(PlacedBidController());
   TextEditingController notesController = TextEditingController();
   var isLoading = false.obs;
 
@@ -41,7 +41,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         return;
       }
 
-      String bidAmount = bidAmountController.text.trim();
+      String bidAmount = controller.bidAmountController.text.trim();
       String notes = notesController.text.trim();
 
       if (bidAmount.isEmpty || notes.isEmpty) {
@@ -300,15 +300,22 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildText("Your share :", "€96.65"),
-                      _buildText("D-Clutter share :", "€25.57"),
-                      _buildText("Credit card fees :", "€2.78"),
+                      // _buildText("Your share :", "€96.65"),
+                      // _buildText("D-Clutter share :", "€25.57"),
+                      // _buildText("Credit card fees :", "€2.78"),
+                      Obx(() => buildInfoTile(
+                          "Company Share", controller.companyShare.value)),
+                      Obx(() => buildInfoTile(
+                          "Credit Card Fee", controller.creditCardFee.value)),
+                      Obx(() => buildInfoTile(
+                          "Your Share", controller.yourShare.value,
+                          isBold: true)),
                     ],
                   ),
                   SizedBox(
                     width: width * 0.4,
                     child: TextField(
-                      controller: bidAmountController,
+                      controller: controller.bidAmountController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
@@ -434,27 +441,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 
-  Widget _buildInfoText(String title, String content) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "$title :",
-            style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          SizedBox(height: 5),
-          Text(
-            content,
-            style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600]),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildDateTimeField(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -500,34 +486,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 
-  Widget _buildInfoSection(String title, String content) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "$title :",
-            style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              content,
-              style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600]),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildInputField(
       String label, String hintText, TextEditingController controller) {
     return Padding(
@@ -561,18 +519,20 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 
-  Widget _buildText(String label, String amount) {
+  Widget buildInfoTile(String title, double value, {bool isBold = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style:
-                  GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600])),
+          Text("$title :", style: TextStyle(fontSize: 16)),
           SizedBox(width: 8),
-          Text(amount,
-              style: GoogleFonts.poppins(
-                  fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(
+            "\$${value.toStringAsFixed(2)}",
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+          ),
         ],
       ),
     );

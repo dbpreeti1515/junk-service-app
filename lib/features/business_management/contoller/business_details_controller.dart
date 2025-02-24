@@ -22,7 +22,41 @@ class BusinessDetailsController extends GetxController {
 
   var logoFile = Rxn<File>();
   var companyLogoUrl = ''.obs;
+  var isButtonEnabled = false.obs; // for button logic
+ 
+  @override
+  void onInit() {
+    super.onInit();
+    fieldListener();
+  }
 
+  // it is listing to all the fields
+  void fieldListener() {
+    for (var controller in [
+      companyNameController,
+      descriptionController,
+      addressController,
+      eircodeController,
+      phoneNumberController,
+      emailController
+    ]) {
+      controller.addListener(checkFormValidation);
+    }
+  }
+
+  // Check if all required fields are filled
+
+  void checkFormValidation() {
+    isButtonEnabled.value = companyNameController.text.isNotEmpty &&
+        logoFile.value != null &&
+        descriptionController.text.isNotEmpty &&
+        addressController.text.isNotEmpty &&
+        eircodeController.text.isNotEmpty &&
+        phoneNumberController.text.isNotEmpty &&
+        emailController.text.isNotEmpty;
+  }
+
+ 
   var businessHours = <String, Map<String, dynamic>>{
     'monday': {
       'open': true,
@@ -97,7 +131,9 @@ class BusinessDetailsController extends GetxController {
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
 
-      // String? logoUrl = await _uploadLogoToStorage();
+      String? logoUrl = await _uploadLogoToStorage();
+
+      print('----logoUrl----: $logoUrl');
 
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
@@ -107,20 +143,24 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
-        'companyLogo':
-        'https://www.junkluggers.com/img/upload/josh-cohen-junkluggers-founder.jpg',
+ 
+        'companyLogo': logoUrl,
+ 
       };
 
       await _providerRepository.saveBusinessInfo(
           uid: uid, businessInfo: businessInfo);
 
       // Show success snack-bar
-      MySnackBar.showSuccess(title: 'Business details saved successfully!');
+      MySnackBar.showSuccess(title: 'Success', message: 'Business details saved successfully!');
 
       // Redirect to the "My Services" screen
       Get.toNamed(AppRouter.myServices);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving business details: $e');
+ 
+       print("Error saving business details: $e");
+ 
     } finally {
       isLoading.value = false;
     }
@@ -132,7 +172,9 @@ class BusinessDetailsController extends GetxController {
 
     try {
       final XFile? pickedFile =
-      await picker.pickImage(source: ImageSource.gallery);
+ 
+          await picker.pickImage(source: ImageSource.gallery);
+ 
 
       if (pickedFile != null) {
         logoFile.value = File(pickedFile.path);
@@ -157,8 +199,15 @@ class BusinessDetailsController extends GetxController {
       String? insuranceIdUrl = await uploadFile('insuranceId');
       String? wasteCollectionPermitUrl = await uploadFile('wasteCollectionPermit');
 
-      if (businessIdUrl == null || insuranceIdUrl == null || wasteCollectionPermitUrl == null) {
-        MySnackBar.showError(title: 'Error uploading documents. Please try again.');
+      print('-------------businessIdUrl: $businessIdUrl');
+      print('-------------insuranceIdUrl: $insuranceIdUrl');
+      print('-------------wasteCollectionPermitUrl: $wasteCollectionPermitUrl');
+
+      if (businessIdUrl == null ||
+          insuranceIdUrl == null ||
+          wasteCollectionPermitUrl == null) {
+        MySnackBar.showError(
+            title: 'Error uploading documents. Please try again.');
         return;
       }
 
@@ -183,8 +232,10 @@ class BusinessDetailsController extends GetxController {
     if (file == null) return null;
     try {
       String userId = FirebaseAuth.instance.currentUser!.uid;
-      String fileName = '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference storageRef = FirebaseStorage.instance.ref().child('business_docs/$fileName');
+      String fileName =
+          '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      Reference storageRef =
+          FirebaseStorage.instance.ref().child('business_docs/$fileName');
       UploadTask uploadTask = storageRef.putFile(file);
       TaskSnapshot snapshot = await uploadTask;
       return await snapshot.ref.getDownloadURL();
@@ -222,21 +273,23 @@ class BusinessDetailsController extends GetxController {
 //   }
 // }
 // Upload logo to Firebase Storage
-// Future<String?> _uploadLogoToStorage() async {
-//   if (logoFile.value == null) return null;
-//
-//   try {
-//     String uid = FirebaseAuth.instance.currentUser!.uid;
-//     String fileName = 'logos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
-//     Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
-//     await storageRef.putFile(logoFile.value!);
-//
-//     // Get download URL
-//     String downloadUrl = await storageRef.getDownloadURL();
-//     return downloadUrl;
-//   } catch (e) {
-//     MySnackBar.showError(title: 'Error uploading logo: $e');
-//     return null;
-//   }
-// }
+ 
+Future<String?> _uploadLogoToStorage() async {
+  if (logoFile.value == null) return null;
+
+  try {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    String fileName = 'logos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+    await storageRef.putFile(logoFile.value!);
+
+    // Get download URL
+    String downloadUrl = await storageRef.getDownloadURL();
+    return downloadUrl;
+  } catch (e) {
+    MySnackBar.showError(title: 'Error uploading logo: $e');
+    return null;
+  }
 }
+} 
+ 
