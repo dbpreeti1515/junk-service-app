@@ -384,5 +384,4 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
       );
     });
   }
-
 }
