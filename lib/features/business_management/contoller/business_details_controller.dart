@@ -23,7 +23,7 @@ class BusinessDetailsController extends GetxController {
   var logoFile = Rxn<File>();
   var companyLogoUrl = ''.obs;
   var isButtonEnabled = false.obs; // for button logic
-
+ 
   @override
   void onInit() {
     super.onInit();
@@ -56,6 +56,7 @@ class BusinessDetailsController extends GetxController {
         emailController.text.isNotEmpty;
   }
 
+ 
   var businessHours = <String, Map<String, dynamic>>{
     'monday': {
       'open': true,
@@ -99,6 +100,10 @@ class BusinessDetailsController extends GetxController {
   // Toggle the open/closed status for a specific day
   void toggleBusinessDay(String day, bool isOpen) {
     businessHours[day]!['open'] = isOpen;
+    if (!isOpen) {
+      businessHours[day]!['openingTime'] = '';
+      businessHours[day]!['closingTime'] = '';
+    }
     businessHours.refresh();
   }
 
@@ -138,7 +143,9 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
+ 
         'companyLogo': logoUrl,
+ 
       };
 
       await _providerRepository.saveBusinessInfo(
@@ -151,7 +158,9 @@ class BusinessDetailsController extends GetxController {
       Get.toNamed(AppRouter.myServices);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving business details: $e');
+ 
        print("Error saving business details: $e");
+ 
     } finally {
       isLoading.value = false;
     }
@@ -163,7 +172,9 @@ class BusinessDetailsController extends GetxController {
 
     try {
       final XFile? pickedFile =
+ 
           await picker.pickImage(source: ImageSource.gallery);
+ 
 
       if (pickedFile != null) {
         logoFile.value = File(pickedFile.path);
@@ -262,6 +273,7 @@ class BusinessDetailsController extends GetxController {
 //   }
 // }
 // Upload logo to Firebase Storage
+ 
 Future<String?> _uploadLogoToStorage() async {
   if (logoFile.value == null) return null;
 
@@ -279,4 +291,5 @@ Future<String?> _uploadLogoToStorage() async {
     return null;
   }
 }
-}
+} 
+ 

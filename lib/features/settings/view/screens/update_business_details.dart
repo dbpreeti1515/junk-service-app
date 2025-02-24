@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/features/settings/controller/update_business_details_controller.dart';
 
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
@@ -184,10 +185,11 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
-            onPressed: () {},
-            // controller.isLoading.value
-            //     ? null
-            //     : controller.saveBusinessDetails,
+ 
+            onPressed: controller.isLoading.value
+                ? null
+                : controller.updateSaveBusinessDetails,
+ 
             child: controller.isLoading.value
                 ? const CircularProgressIndicator(
               color: AppColor.white,
@@ -333,7 +335,9 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: (){},    //controller.clearImage(file.value);
+ 
+                  onTap: (){controller.clearImage(file);},
+ 
                   child: Container(
                     margin: EdgeInsets.all(5),
                     decoration: const BoxDecoration(
@@ -385,5 +389,4 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
       );
     });
   }
-
 }

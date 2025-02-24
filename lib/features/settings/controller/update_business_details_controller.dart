@@ -102,22 +102,33 @@ class UpdateBusinessDetailsController extends GetxController {
     isLoading.value = true;
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
+ 
+      if(companyLogoUrl.value.isEmpty && logoFile.value == null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+      if(businessIdUrl.value.isEmpty && businessIdFile.value == null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+      if(insuranceIdUrl.value.isEmpty && insuranceIdFile.value == null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
+      if(wasteCollectionPermitUrl.value.isEmpty && wasteCollectionPermitFile.value == null) {
+        MySnackBar.showError(title: 'Error saving business details. Please try again.');
+        return ;}
 
-      // String? logoUrl = await _uploadLogoToStorage();
-
-      if(companyLogoUrl.isNotEmpty || logoFile.value != null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(businessIdUrl.isNotEmpty || businessIdFile.value != null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(insuranceIdUrl.isNotEmpty || insuranceIdFile.value != null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(wasteCollectionPermitUrl.isNotEmpty || wasteCollectionPermitFile.value != null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-//
+      if(companyLogoUrl.value.isEmpty ) {
+        companyLogoUrl.value = (await _uploadLogoToStorage("companyLogo", logoFile))??'';
+      }
+      if(businessIdUrl.value.isEmpty ) {
+        businessIdUrl.value = (await _uploadLogoToStorage("businessId", businessIdFile))??'';
+      }
+      if(insuranceIdUrl.value.isEmpty ) {
+        insuranceIdUrl.value = (await _uploadLogoToStorage("insuranceId", insuranceIdFile))??'';
+      }
+      if(wasteCollectionPermitUrl.value.isEmpty ) {
+        wasteCollectionPermitUrl.value = (await _uploadLogoToStorage("wasteCollectionPermit", wasteCollectionPermitFile))??'';
+      }
+ 
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
@@ -126,16 +137,16 @@ class UpdateBusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
-        'companyLogo': companyLogoUrl.isNotEmpty ? companyLogoUrl : logoFile,
+ 
+        'companyLogo': companyLogoUrl.value ,
       };
 
       Map<String, dynamic> businessDoc = {
-        'businessId': businessIdUrl.isNotEmpty ? businessIdUrl : businessIdFile,
-        'insuranceId': insuranceIdUrl.isNotEmpty ? insuranceIdUrl : insuranceIdFile,
-        'wasteCollectionPermit': wasteCollectionPermitUrl.isNotEmpty ? wasteCollectionPermitUrl : wasteCollectionPermitFile,
+        'businessId': businessIdUrl.value.isNotEmpty ? businessIdUrl.value : businessIdFile,
+        'insuranceId': insuranceIdUrl.value.isNotEmpty ? insuranceIdUrl.value : insuranceIdFile,
+        'wasteCollectionPermit': wasteCollectionPermitUrl.value,
       };
-
-
+ 
       await _providerRepository.saveBusinessInfo(
           uid: uid, businessInfo: businessInfo);
 
@@ -147,9 +158,12 @@ class UpdateBusinessDetailsController extends GetxController {
       // Redirect to the "My Services" screen
       Get.toNamed(AppRouter.myServices);
     } catch (e,s) {
-      MySnackBar.showError(title: 'Error saving business details: $e $s');
+ 
+      MySnackBar.showError(title: 'Error saving business details: $e');
+      print("""Error saving business details: $e $s""");
     } finally {
-      isLoading.value = false;
+      isLoading.value = false;//
+ 
     }
   }
 
@@ -273,22 +287,23 @@ class UpdateBusinessDetailsController extends GetxController {
 //     isLoading.value = false;
 //   }
 // }
-// Upload logo to Firebase Storage
-// Future<String?> _uploadLogoToStorage() async {
-//   if (logoFile.value == null) return null;
-//
-//   try {
-//     String uid = FirebaseAuth.instance.currentUser!.uid;
-//     String fileName = 'logos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
-//     Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
-//     await storageRef.putFile(logoFile.value!);
-//
-//     // Get download URL
-//     String downloadUrl = await storageRef.getDownloadURL();
-//     return downloadUrl;
-//   } catch (e) {
-//     MySnackBar.showError(title: 'Error uploading logo: $e');
-//     return null;
-//   }
-// }
+ 
+Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
+  if (file == null) return null;
+
+  try {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+    String fileName = '$type/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+    await storageRef.putFile(file.value!);
+
+    // Get download URL
+    String downloadUrl = await storageRef.getDownloadURL();
+    return downloadUrl;
+  } catch (e) {
+    MySnackBar.showError(title: 'Error uploading logo: $e');
+    return null;
+  }
 }
+
+} 

@@ -84,7 +84,7 @@ class MyServicesController extends GetxController {
       await _providerRepository.saveServices(uid, services);
 
       MySnackBar.showSuccess(title: 'Services saved successfully!');
-
+//
       Navigator.pop(context);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving Services details: $e');
