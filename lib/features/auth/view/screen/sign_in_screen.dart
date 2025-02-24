@@ -45,7 +45,7 @@ class SignInScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       CustomTextInput(
-                        hintText: 'Email Address/Contact Number',
+                        hintText: 'Email Address',
                         svgPath: AppImages.eContactIcon,
                         controller: signInController.emailController,
                         validator: Validator.validateEmail,

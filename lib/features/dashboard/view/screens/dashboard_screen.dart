@@ -25,7 +25,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final DashboardController dashboardController =
       Get.put(DashboardController());
   final CurrentUserController currentUserController =
-  Get.put(CurrentUserController(), permanent: true);
+  Get.put(CurrentUserController());
 
   @override
   void initState() {
@@ -154,14 +154,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
 
               // Complete Profile Card
-              const ProfileCompletionCard(),
+              // const ProfileCompletionCard(),
 
               const SizedBox(height: 20),
               const BidsSection(),
             ],
           ),
         ),
-        // bottomNavigationBar: CustomBottomNavBar(),
       );
     });
   }

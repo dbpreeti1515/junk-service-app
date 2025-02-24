@@ -100,11 +100,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         children: [
                           const Text("Already a member?"),
                           TextButton(
-                              onPressed: () => Get.offNamed(AppRouter.signIn),
-                              child: MyTextPoppins(
-                                text: "Sign In",
-                                color: AppColor.mainColor,
-                              )),
+                            onPressed: () => Get.offNamed(AppRouter.signIn),
+                            child: MyTextPoppins(
+                              text: "Sign In",
+                              color: AppColor.mainColor,
+                            ),
+                          ),
                         ],
                       ),
                       Row(

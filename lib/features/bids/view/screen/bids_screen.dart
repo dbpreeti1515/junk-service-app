@@ -8,6 +8,8 @@ import 'package:junk_removal_provider/features/dashboard/controller/dashboard_co
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_shimmer.dart';
+import '../../../../utils/constants/app_sizes.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../model/static_data/bid_sample_data.dart';
 import '../widgets/bid_card.dart';
@@ -157,7 +159,29 @@ class _BidsScreenState extends State<BidsScreen> {
   // Skip Hire List
   Widget _buildSkipHireList() {
     // currentUserController.fetchProviderData();
-    return ListView.builder(
+    final skipRequests =
+        currentUserController.providerModel.value?.skipRequests ?? [];
+    return controller.isLoading.value
+        ? ListView.builder(
+      itemCount: 2,
+      itemBuilder: (context, index) => Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: CustomShimmer(
+          height: AppSizer.height * 0.275,
+          width: AppSizer.width * 0.95,
+          borderRadius: 12,
+        ),
+      ),
+    )
+        : skipRequests.isEmpty
+        ? Center(
+      child: MyTextPoppins(
+          text: "No Skip Request available",
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Colors.grey),
+    )
+        : ListView.builder(
       padding: const EdgeInsets.all(12),
       itemCount:
           currentUserController.providerModel.value?.skipRequests?.length,

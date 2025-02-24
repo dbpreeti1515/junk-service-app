@@ -47,7 +47,6 @@ class ProviderRepository {
   Future<void> saveServices(String uid, Map<String, dynamic> services) async {
     await _firestore.collection('providers').doc(uid).set({
       'services': services,
-      'status': true,
     }, SetOptions(merge: true));
   }
 
@@ -56,6 +55,7 @@ class ProviderRepository {
       {required String uid, required Map<String, dynamic> businessDoc}) async {
     await _firestore.collection('providers').doc(uid).set({
       'businessDoc': businessDoc,
+      'status': true,
     }, SetOptions(merge: true));
   }
 

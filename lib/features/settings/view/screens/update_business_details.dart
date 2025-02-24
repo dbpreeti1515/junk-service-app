@@ -13,6 +13,7 @@ import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../business_management/contoller/business_details_controller.dart';
 import '../../../business_management/view/widgets/business_hours_section.dart';
+import '../../controller/update_business_details_controller.dart';
 
 class UpdateBusinessDetails extends StatefulWidget {
   const UpdateBusinessDetails({super.key});
@@ -24,8 +25,8 @@ class UpdateBusinessDetails extends StatefulWidget {
 
 
 class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
-  final BusinessDetailsController controller =
-  Get.put(BusinessDetailsController());
+  final UpdateBusinessDetailsController controller =
+  Get.put(UpdateBusinessDetailsController());
 
   late CurrentUserController curUserController;
  
@@ -183,9 +184,10 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
-            onPressed: controller.isLoading.value
-                ? null
-                : controller.saveBusinessDetails,
+            onPressed: () {},
+            // controller.isLoading.value
+            //     ? null
+            //     : controller.saveBusinessDetails,
             child: controller.isLoading.value
                 ? const CircularProgressIndicator(
               color: AppColor.white,
@@ -331,7 +333,7 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: (){controller.clearImage(file.value);},
+                  onTap: (){},    //controller.clearImage(file.value);
                   child: Container(
                     margin: EdgeInsets.all(5),
                     decoration: const BoxDecoration(
