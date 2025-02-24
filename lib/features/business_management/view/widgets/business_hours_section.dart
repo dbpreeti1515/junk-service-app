@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../settings/controller/update_business_details_controller.dart';
 import '../../contoller/business_details_controller.dart';
 
 class BusinessHoursSection extends StatelessWidget {
@@ -129,8 +130,8 @@ class BusinessHoursSection extends StatelessWidget {
 class UpdateBusinessHoursSection extends StatelessWidget {
   UpdateBusinessHoursSection({super.key});
 
-  final BusinessDetailsController _controller =
-  Get.find<BusinessDetailsController>();
+  final UpdateBusinessDetailsController _controller =
+  Get.find<UpdateBusinessDetailsController>();
 
   @override
   Widget build(BuildContext context) {
