@@ -3,11 +3,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
-import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/routing/router.dart';
 import '../../../auth/model/provider_model.dart';
+import '../../../chat_module/helper/chat_cache_image.dart';
 import '../../../services/view/widgets/service_cards.dart';
 import '../../widgets/skip_hire_card.dart';
 
@@ -39,7 +40,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-     curUserController = Get.find();
+    curUserController = Get.find();
   }
 
   @override
@@ -50,193 +51,204 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
 
   @override
   Widget build(BuildContext context) {
-    // final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.of(context).size.width;
 
-    return Obx(
-       () {
-         var data = curUserController.providerModel.value;
+    return Obx(() {
+      var data = curUserController.providerModel.value;
 
-        return Scaffold(
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          elevation: 0,
           backgroundColor: Colors.white,
-          appBar: AppBar(
-            elevation: 0,
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.black,
-            leading: null,
-            centerTitle: true,
-            title: Text(
-              "Profile",
-              style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-            ),
-            actions: [
-              IconButton(
-                onPressed: () {
-                  Get.toNamed(AppRouter.settings);
-                },
-                icon: SvgPicture.asset('assets/icons/settings_icon.svg'),
-              ),
-            ],
+          foregroundColor: Colors.black,
+          // leading: null,
+          centerTitle: true,
+          title: Text(
+            "Profile",
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Provider Info
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
+          actions: [
+            IconButton(
+              onPressed: () {
+                Get.toNamed(AppRouter.settings);
+              },
+              icon: SvgPicture.asset('assets/icons/settings_icon.svg'),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Provider Info
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(100),
+                    child: ChatCacheImage(
+                      image: data?.businessInfo?.companyLogo ?? '',
+                      width: width * 0.25,
+                      height: width * 0.25,
+                      isNetworkImage: data?.businessInfo?.companyLogo != "",
+                      emptyWidget: ChatCacheImage(
+                        image: data?.businessInfo?.companyLogo ?? '',
+                        width: width * 0.14,
+                        height: width * 0.14,
+                        isNetworkImage: true,
+                      ),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  // Container(
+                  //   width: 100,
+                  //   height: 100,
+                  //   decoration: BoxDecoration(
+                  //     shape: BoxShape.circle,
+                  //     image: DecorationImage(
+                  //       image: NetworkImage(
+                  //         data?.businessInfo?.companyLogo ?? '',
+                  //       ),
+                  //       fit: BoxFit.cover,
+                  //     ),
+                  //   ),
+                  // ),
 
-                    Stack(
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            image: DecorationImage(
-                              image: NetworkImage(data?.businessInfo?.companyLogo  ?? 'assets/icons/company_logo.svg',),
-                              fit: BoxFit.cover,
-                            ),
+                        Text(
+                          data?.businessInfo?.companyName?.capitalize ?? "SkipRight Hire",
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child:  CircleAvatar(
-                            radius: 36,
-                            backgroundColor: AppColor.mainColor.withOpacity(0.1),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(Icons.star,
+                                size: 16, color: Colors.orange),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${_calculateAverageRating(data?.reviews ?? []) ?? 0.0}',
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '( ${_getStarRatings(data?.reviews ?? [])[6] ?? 0.0} review)',
+                              style: GoogleFonts.poppins(
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          data?.businessInfo?.companyAddress?.capitalize ??
+                              "Unit 5, Industrial Park, Greenwood Business Estate,\nDublin 12, D12 K8X4, Ireland.",
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            color: Colors.grey,
                           ),
                         ),
                       ],
                     ),
-
-
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            data?.businessInfo?.companyName ?? "SkipRight Hire",
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.star,
-                                  size: 16, color: Colors.orange),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${_calculateAverageRating(data?.reviews ?? []) ?? 0.0}',
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '( ${_getStarRatings(data?.reviews ?? [])[6] ?? 0.0} review)',
-                                style: GoogleFonts.poppins(
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            data?.businessInfo?.companyAddress ?? "Unit 5, Industrial Park, Greenwood Business Estate,\nDublin 12, D12 K8X4, Ireland.",
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () {
-                        Get.toNamed(AppRouter.businessDetails);
-                      },
-                      icon: Icon(Icons.edit, color: AppColor.mainColor, size: 16),
-                      label: Text(
-                        "Edit",
-                        style: GoogleFonts.poppins(color: AppColor.mainColor),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Tabs Section
-                TabBar(
-                  controller: _tabController,
-                  labelColor: AppColor.mainColor,
-                  unselectedLabelColor: Colors.grey,
-                  indicatorColor: AppColor.mainColor,
-                  tabs: const [
-                    Tab(text: "Junk"),
-                    Tab(text: "Skip Hire"),
-                    Tab(text: "About"),
-                    Tab(text: "Reviews"),
-                  ],
-                ),
-
-                // Tab Content
-                SizedBox(
-                  height: AppSizer.height,
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      // Junk Tab
-                      _buildGridContent(junkServices, data?.services?.junkService ?? []),
-                      // Skip Hire Tab
-                      _buildSkipHireTab(data?.services?.skipServices ?? []),
-                      // About Tab
-                      _buildAboutTab(data?.businessInfo?.companyDescription ?? '', data?.businessInfo?.businessEmail ?? '', data?.businessInfo?.companyAddress ?? '', data?.businessInfo?.phoneNumber ?? ''),
-                      // Reviews Tab
-                      _buildReviewsTab(data?.reviews ?? []),
-                    ],
                   ),
+                  // TextButton.icon(
+                  //   onPressed: () {
+                  //     Get.toNamed(AppRouter.businessDetails);
+                  //   },
+                  //   icon: Icon(Icons.edit, color: AppColor.mainColor, size: 16),
+                  //   label: Text(
+                  //     "Edit",
+                  //     style: GoogleFonts.poppins(color: AppColor.mainColor),
+                  //   ),
+                  // ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Tabs Section
+              TabBar(
+                controller: _tabController,
+                labelColor: AppColor.mainColor,
+                unselectedLabelColor: Colors.grey,
+                indicatorColor: AppColor.mainColor,
+                dividerColor: Colors.transparent,
+                tabs: const [
+                  Tab(text: "Junk"),
+                  Tab(text: "Skip Hire"),
+                  Tab(text: "About"),
+                  Tab(text: "Reviews"),
+                ],
+              ),
+
+              SizedBox(
+                height: AppSizer.height,
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    // Junk Tab
+                    _buildGridContent(
+                        junkServices, data?.services?.junkService ?? []),
+                    // Skip Hire Tab
+                    _buildSkipHireTab(data?.services?.skipServices ?? []),
+                    // About Tab
+                    _buildAboutTab(
+                        data?.businessInfo?.companyDescription ?? '',
+                        data?.businessInfo?.businessEmail ?? '',
+                        data?.businessInfo?.companyAddress ?? '',
+                        data?.businessInfo?.phoneNumber ?? ''),
+                    // Reviews Tab
+                    _buildReviewsTab(data?.reviews ?? []),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          // bottomNavigationBar: CustomBottomNavBar(),
-        );
-      }
-    );
+        ),
+        // bottomNavigationBar: CustomBottomNavBar(),
+      );
+    });
   }
 
-  Widget _buildGridContent(List<Map<String, String>> services, List<String> junkServices) {
+  Widget _buildGridContent(
+      List<Map<String, String>> services, List<String> junkServices) {
     // Filter the services that exist in junkServices
-    final filteredServices = services.where((service) => junkServices.contains(service['title'])).toList();
+    final filteredServices = services
+        .where((service) => junkServices.contains(service['title']))
+        .toList();
 
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: GridView.builder(
-        itemCount: filteredServices.length,  // Use filtered list
+        itemCount: filteredServices.length, // Use filtered list
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          mainAxisSpacing: 8,
+          mainAxisSpacing: 12,
           crossAxisSpacing: 4,
           childAspectRatio: 1,
         ),
         itemBuilder: (context, index) {
-          final service = filteredServices[index];  // Get from filtered list
+          final service = filteredServices[index]; // Get from filtered list
           return ServiceCard(
             title: service['title']!,
             iconPath: service['icon']!,
-            isSelected: false,
+            isSelected: true,
+            // isProfile: false,
             onTap: () {},
           );
         },
       ),
     );
   }
-
 }
 
 Widget _buildSkipHireTab(List<String> skipServices) {
@@ -263,23 +275,30 @@ Widget _buildSkipHireTab(List<String> skipServices) {
     },
   ];
 
-  return ListView.builder(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    itemCount:  skipServices.length,
-    itemBuilder: (context, index) {
-      final skip = skipServices[index];
-      final price = 80*((index+1)*2);
-      return SkipHireCard(
-        title: skipServices[index]!,
-        price: "\$ ${price}",
-        imagePath: "assets/icons/skip_hire.png",
-      );
-    },
-  );
+  return skipServices.isEmpty
+      ? Center(
+          child: MyTextPoppins(
+            text: 'No Services Available',
+            textAlign: TextAlign.center,
+          ),
+        )
+      : ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          itemCount: skipServices.length,
+          itemBuilder: (context, index) {
+            final skip = skipServices[index];
+            final price = 80 * ((index + 1) * 2);
+            return SkipHireCard(
+              title: skipServices[index]!,
+              price: "\$ ${price}",
+              imagePath: "assets/icons/skip_hire.png",
+            );
+          },
+        );
 }
 
-Widget _buildAboutTab(String detail, String email, String location, String contact) {
-
+Widget _buildAboutTab(
+    String detail, String email, String location, String contact) {
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16.0),
     child: Column(
@@ -598,7 +617,8 @@ Widget _buildReviewsTab(List<Reviews> reviewsList) {
                 children: List.generate(5, (index) {
                   final star = 5 - index;
                   final count = starRatings[star] ?? 0;
-                  final percentage = (count / reviewsList.length).clamp(0.0, 1.0);
+                  final percentage =
+                      (count / reviewsList.length).clamp(0.0, 1.0);
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2.0),
                     child: Row(
@@ -616,7 +636,7 @@ Widget _buildReviewsTab(List<Reviews> reviewsList) {
                             value: percentage,
                             backgroundColor: Colors.grey[300],
                             valueColor:
-                            AlwaysStoppedAnimation(AppColor.mainColor),
+                                AlwaysStoppedAnimation(AppColor.mainColor),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -711,7 +731,14 @@ double _calculateAverageRating(List<Reviews> reviewsList) {
 
 // Function to calculate the star rating distribution (1 to 5 stars)
 Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
-  Map<int, int> starRatings = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}; // 6 represents total reviews count
+  Map<int, int> starRatings = {
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0,
+    6: 0
+  }; // 6 represents total reviews count
 
   int totalReviews = 0; // To count all reviews, including those with no rating
 
@@ -817,7 +844,8 @@ Widget _buildReviewCard(Reviews review) {
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundImage: NetworkImage(review.profilePic ?? "assets/images/chat_profile.png"),
+              backgroundImage: NetworkImage(
+                  review.profilePic ?? "assets/images/chat_profile.png"),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -878,5 +906,4 @@ Widget _buildReviewCard(Reviews review) {
       ],
     ),
   );
-}//
-
+} //

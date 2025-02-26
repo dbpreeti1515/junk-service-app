@@ -6,6 +6,7 @@ import 'package:junk_removal_provider/features/bids/controller/bid_screen_contro
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_shimmer.dart';
@@ -32,7 +33,7 @@ class _BidsScreenState extends State<BidsScreen> {
         currentUserController.providerModel.value?.authInfo?.userId ?? "";
     return Scaffold(
       appBar: CustomAppBar(
-        title: "Bids",
+        title: "Quotes",
         showBackButton: false,
       ),
       body: Column(
@@ -108,7 +109,17 @@ class _BidsScreenState extends State<BidsScreen> {
       stream: controller.fetchJunkRemovalBids(providerId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return ListView.builder(
+            itemCount: 2,
+            itemBuilder: (context, index) => Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: CustomShimmer(
+                height: AppSizer.height * 0.275,
+                width: AppSizer.width * 0.95,
+                borderRadius: 12,
+              ),
+            ),
+          );
         }
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(child: Text("No Junk Removal Requests Found"));
@@ -117,7 +128,7 @@ class _BidsScreenState extends State<BidsScreen> {
         var filteredBids = snapshot.data!;
 
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           itemCount: filteredBids.length,
           itemBuilder: (context, index) {
             var bid = filteredBids[index];
@@ -132,13 +143,13 @@ class _BidsScreenState extends State<BidsScreen> {
               },
               child: BidCard(
                 iconPath: 'assets/icons/furniture_icon.svg',
-                title: bid.junkType ?? 'Unknown Junk',
-                customerName: bid.userName ?? 'Unknown User',
-                location: bid.location ?? 'Unknown Location',
-                description: bid.description ?? 'No Description',
+                title: bid.junkType?.capitalize ?? 'Unknown Junk',
+                customerName: bid.userName?.capitalize ?? 'Unknown User',
+                location: bid.location?.capitalize ?? 'Unknown Location',
+                description: bid.description?.capitalize ?? 'No Description',
                 date: bid.serviceDate ?? 'Unknown Date',
                 primaryButtonText: 'Cancel',
-                secondaryButtonText: 'Place Bid',
+                secondaryButtonText: 'Place Quote',
                 secondaryButtonIconPath: 'assets/icons/place_bid.svg',
                 onSecondaryButtonPressed: () {
                   Navigator.push(
@@ -194,9 +205,9 @@ class _BidsScreenState extends State<BidsScreen> {
         return BidCard(
           isSkip: true,
           iconPath: ('assets/icons/shed.svg'),
-          title: skipData?.skipSize ?? '',
-          customerName: skipData?.name ?? '',
-          location: skipData?.address ?? '',
+          title: skipData?.skipSize?.capitalize ?? '',
+          customerName: skipData?.name?.capitalize ?? '',
+          location: skipData?.address?.capitalize ?? '',
           date: skipData?.serviceDate ?? '',
           price: "${skipData?.price}" ?? '',
           primaryButtonText: 'Cancel',

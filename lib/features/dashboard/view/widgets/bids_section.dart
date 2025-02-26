@@ -76,11 +76,11 @@ class _BidsSectionState extends State<BidsSection> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           MyTextPoppins(
-                              text: bid.junkType ?? '',
+                              text: bid.junkType?.capitalize ?? '',
                               fontSize: 16,
                               fontWeight: FontWeight.w600),
                           MyTextPoppins(
-                              text: bid.location ?? '', color: Colors.grey),
+                              text: bid.location?.capitalize ?? '', color: Colors.grey),
                         ],
                       ),
                       ElevatedButton(

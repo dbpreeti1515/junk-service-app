@@ -72,7 +72,6 @@ class SignupController extends GetxController {
             .update({
           'isRegistered': true,
         });
-
       });
     } catch (e) {
       MySnackBar.showError(
@@ -90,14 +89,19 @@ class SignupController extends GetxController {
     isGoogleSigningIn.value = true; // Start loading
 
     try {
-      await _authRepo.signInWithGoogle();
+      final userCredential = await _authRepo.signInWithGoogle();
 
-      MySnackBar.showSuccess(
-        title: 'Success',
-        message: 'Signed in with Google!',
-      );
+      if (userCredential == null) {
+        // User canceled sign-in; do nothing
+        return;
+      }
 
-      Get.offAllNamed(AppRouter.businessDetails);
+      // MySnackBar.showSuccess(
+      //   title: 'Success',
+      //   message: 'Signed in with Google!',
+      // );
+
+      // Get.offAllNamed(AppRouter.businessDetails);
     } catch (e) {
       MySnackBar.showError(
         title: 'Error',

@@ -139,7 +139,7 @@ class DocumentUploadField extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -151,7 +151,7 @@ class DocumentUploadField extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4.0),
               ),
               child: SizedBox(
-                width: 120,
+                width: 115,
                 child: Text(
                   fileName.isNotEmpty ? fileName : 'Upload file',
                   style: const TextStyle(

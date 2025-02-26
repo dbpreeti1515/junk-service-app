@@ -108,7 +108,7 @@ abstract class AppRouter {
         name: transactionhistory, page: () => const TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
-    GetPage(name: feedback, page: () => const FeedbackScreen()),
+    GetPage(name: feedback, page: () =>  FeedbackScreen()),
     GetPage(
       name: privacyPolicy,
       page: () => PrivacyPolicy(

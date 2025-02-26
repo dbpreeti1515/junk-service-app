@@ -4,15 +4,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_images.dart';
+import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
-// import '../../../../utils/components/bottom_nav/custom_bottom_nav.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../bids/view/screen/applybids.dart';
 import '../widgets/bids_section.dart';
 import '../widgets/featured_job_card.dart';
 import '../widgets/info_cards.dart';
-import '../widgets/profile_completion_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -25,12 +25,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final DashboardController dashboardController =
       Get.put(DashboardController());
   final CurrentUserController currentUserController =
-  Get.put(CurrentUserController());
+      Get.put(CurrentUserController());
 
   @override
   void initState() {
     super.initState();
-    dashboardController.fetchProvider(FirebaseAuth.instance.currentUser!.uid);
+    dashboardController
+        .fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
   }
 
   @override
@@ -50,18 +51,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                provider?.businessInfo?.companyName ?? 'Company Name',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
+              MyTextPoppins(
+                text: "${provider?.businessInfo?.companyName?.capitalize}" ??
+                    'Company Name',
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
               ),
               Row(
                 children: [
                   Text(
-                    provider?.businessInfo?.companyAddress ?? '123 Main Street',
+                    provider?.businessInfo?.companyAddress?.capitalize ??
+                        '123 Main Street',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       color: Colors.grey,
@@ -126,9 +127,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onTap: () => Get.toNamed(AppRouter.myJobs),
                       child: InfoCards(
                         title: 'Jobs in Progress',
-                        count:
-                            dashboardController.jobsInProgressCount.toString() ??
-                                "",
+                        count: dashboardController.jobsInProgressCount
+                                .toString() ??
+                            "",
                         color: Colors.purple.shade50,
                         height: 120,
                       ),
@@ -146,12 +147,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               // Featured Job Card
               const SizedBox(height: 20),
-              GestureDetector(
-                onTap: () {
-                  // Get.toNamed(AppRouter.placeBid);
-                },
-                child: const FeaturedJobCard(),
-              ),
+              const FeaturedJobCard(),
 
               // Complete Profile Card
               // const ProfileCompletionCard(),

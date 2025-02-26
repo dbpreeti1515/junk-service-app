@@ -41,6 +41,9 @@ class AuthRepository {
   // Email and Password Sign-Up
   Future<UserCredential> registerWithEmailAndPassword(
       String email, String password) async {
+    if (!isValidEmail(email)) {
+      throw AppExceptions('The email address is not valid.');
+    }
     try {
       return await _auth.createUserWithEmailAndPassword(
           email: email, password: password);
@@ -104,8 +107,7 @@ class AuthRepository {
       User? user = userCredential.user;
       if (user != null) {
         sendEmailVerificationAndCheck().then((value) async {
-
-          Get.offAllNamed(AppRouter.businessDetails);
+          // Get.offAllNamed(AppRouter.businessDetails);
           // MySnackBar.showSuccess(
           //     title: 'Success', message: 'Email Verification Completed');
 
@@ -120,7 +122,6 @@ class AuthRepository {
               .update({
             'isRegistered': true,
           });
-
 
           if (userDoc.exists) {
             bool status = userDoc['status'] ?? false;
@@ -156,8 +157,9 @@ class AuthRepository {
   Future<UserCredential?> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) return null; // User canceled sign-in
-
+      if (googleUser == null) {
+        return null; // User canceled sign-in
+      }
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
@@ -170,7 +172,9 @@ class AuthRepository {
           await _auth.signInWithCredential(credential);
       User? user = userCredential.user;
 
-      if (user == null) return null; // Handle sign-in failure
+      if (user == null) {
+        return null;
+      }
 
       DocumentSnapshot userDoc = await FirebaseFirestore.instance
           .collection('providers')
@@ -178,6 +182,21 @@ class AuthRepository {
           .get();
 
       if (userDoc.exists) {
+        bool status = userDoc['status'] ?? false;
+        print('Status ----- $status');
+        if (status) {
+          // updateFcmToken(user.uid);
+          print('Form----Status ----- $status');
+          Get.offNamed(AppRouter.navigation);
+          // Login successful
+          MySnackBar.showSuccess(
+            title: 'Success',
+            message: 'Signed in successfully!',
+          );
+        } else {
+          Get.offAllNamed(AppRouter.businessDetails);
+          // return userCredential;
+        }
         return userCredential; // User exists, return credential
       } else {
         // Create a new user in Firestore
@@ -186,15 +205,16 @@ class AuthRepository {
             .doc(user.uid)
             .set({
           'isRegistered': true,
+          'status': false,
           'authInfo': {
             'email': user.email ?? '',
             'name': user.displayName ?? '',
             'userId': user.uid,
             'contact': '',
             'profileImage': user.photoURL ?? '',
+            'userType': 'provider',
             'createdAt': FieldValue.serverTimestamp(),
           },
-          'userType': 'provider',
         });
 
         return userCredential; // New user created and signed in

@@ -16,6 +16,7 @@ class SignInController extends GetxController {
   final passwordController = TextEditingController();
 
   var isSignIn = false.obs;
+  var isGoogleSigningIn = false.obs;
 
   // Sign-In Function
   Future<void> signIn(BuildContext context) async {
@@ -68,12 +69,14 @@ class SignInController extends GetxController {
          title: 'Success',
          message: 'Verification Email Sent!',
        );
-     }else{
-       MySnackBar.showSuccess(
-         title: 'Success',
-         message: 'Sign in Successfully!',
-       );
      }
+
+     // else{
+     //   MySnackBar.showSuccess(
+     //     title: 'Success',
+     //     message: 'Sign in Successfully!',
+     //   );
+     // }
       // Navigate to the home screen
       // Get.offAllNamed(AppRouter.navigation);
 
@@ -87,6 +90,34 @@ class SignInController extends GetxController {
       isSignIn.value = false;
     }
   }
+  Future<void> signInWithGoogle(BuildContext context) async {
+    isGoogleSigningIn.value = true; // Start loading
+
+    try {
+      final userCredential = await _authRepository.signInWithGoogle();
+
+      if (userCredential == null) {
+        // User canceled sign-in; do nothing
+        return;
+      }
+
+      // MySnackBar.showSuccess(
+      //   title: 'Success',
+      //   message: 'Signed in with Google!',
+      // );
+
+      // Get.offAllNamed(AppRouter.navigation);
+    } catch (e) {
+      MySnackBar.showError(
+        title: 'Error',
+        message: e.toString(),
+      );
+      TLoggerHelper.error('Google Sign-in  Error', e);
+    } finally {
+      isGoogleSigningIn.value = false;
+    }
+  }
+
 
   @override
   void dispose() {

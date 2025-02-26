@@ -10,7 +10,7 @@ class AppList {
     ),
     BottomBarItemModel(
       selectedIcon: AppImages.bidsSelectedIcon,
-      unselectedIcon: AppImages.bidsIcon, label: 'Bids',
+      unselectedIcon: AppImages.bidsIcon, label: 'Quotes',
       // label: 'Bids',
     ),
     BottomBarItemModel(

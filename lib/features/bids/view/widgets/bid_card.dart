@@ -233,15 +233,15 @@ class BidCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            _buildLabelText('Customer Name: ', customerName),
-            _buildLabelText('Location: ', location),
+            _buildLabelText('Customer Name : ', customerName),
+            _buildLabelText('Location : ', location),
             isSkip
                 ? SizedBox()
-                : _buildLabelText('Description: ', description ?? ''),
-            _buildLabelText('Service Date: ', date),
+                : _buildLabelText('Description : ', description ?? ''),
+            _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 OutlinedButton.icon(
                   onPressed: () {},
@@ -261,7 +261,7 @@ class BidCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 28),
+                // const SizedBox(width: 28),
                 OutlinedButton.icon(
                   onPressed: onSecondaryButtonPressed,
                   icon: SvgPicture.asset(secondaryButtonIconPath),
@@ -299,7 +299,7 @@ class BidCard extends StatelessWidget {
               text: label,
               style: const TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: Colors.black,
               ),
             ),
@@ -308,7 +308,7 @@ class BidCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.normal,
-                color: Colors.black87,
+                color: Colors.black54,
               ),
             ),
           ],
@@ -383,12 +383,12 @@ class JobCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            _buildLabelText('Customer Name: ', customerName),
-            _buildLabelText('Location: ', location),
+            _buildLabelText('Customer Name : ', customerName),
+            _buildLabelText('Location : ', location),
             isSkip
                 ? SizedBox()
-                : _buildLabelText('Description: ', description ?? ''),
-            _buildLabelText('Service Date: ', date),
+                : _buildLabelText('Description : ', description ?? ''),
+            _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -449,7 +449,7 @@ class JobCard extends StatelessWidget {
               text: label,
               style: const TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: Colors.black,
               ),
             ),
@@ -458,7 +458,7 @@ class JobCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.normal,
-                color: Colors.black87,
+                color: Colors.black54,
               ),
             ),
           ],

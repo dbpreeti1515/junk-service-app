@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/controller/sign_in_controller.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/sign_up_screen.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 import 'package:junk_removal_provider/utils/constants/app_images.dart';
@@ -86,6 +87,16 @@ class SignInScreen extends StatelessWidget {
                               )),
                         ],
                       ),
+                      SizedBox(height: AppSizer.vertical10),
+                      signInController.isGoogleSigningIn.value
+                          ? const CircularProgressIndicator(
+                              color: AppColor.mainColor,
+                            )
+                          : GoogleSignInButton(
+                              onPressed: () {
+                                signInController.signInWithGoogle(context);
+                              },
+                            ),
                     ],
                   )),
             ),

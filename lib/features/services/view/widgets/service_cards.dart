@@ -7,6 +7,7 @@ class ServiceCard extends StatelessWidget {
   final String iconPath;
   final bool isSelected;
   final VoidCallback onTap;
+  // final bool isProfile;
 
   const ServiceCard({
     super.key,
@@ -14,6 +15,7 @@ class ServiceCard extends StatelessWidget {
     required this.iconPath,
     required this.isSelected,
     required this.onTap,
+    // required this.isProfile,
   });
 
   @override
@@ -50,7 +52,7 @@ class ServiceCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (isSelected)
+            isSelected  ?  //&& isProfile
               Positioned(
                 top: 4,
                 right: 4,
@@ -59,7 +61,7 @@ class ServiceCard extends StatelessWidget {
                   height: 20,
                   // color: Colors.teal,
                 ),
-              ),
+              ) :  SizedBox()
           ],
         ),
       ),

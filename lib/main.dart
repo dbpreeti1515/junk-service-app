@@ -41,7 +41,7 @@ class MyApp extends StatelessWidget {
         );
       },
       child: GetMaterialApp(
-        useInheritedMediaQuery: true, // Important for Device Preview
+        useInheritedMediaQuery: true,
         title: 'Junk Removal',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
