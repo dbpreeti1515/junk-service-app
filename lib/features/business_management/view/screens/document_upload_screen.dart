@@ -18,7 +18,6 @@ class DocumentUploadScreen extends StatefulWidget {
 class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
   final BusinessDetailsController businessDetailsController =
       Get.put(BusinessDetailsController());
-  // final DocumentUploadController documentUploadController = Get.put(DocumentUploadController());  // Later on I have to use this controller
   final filePickerController = Get.put(FilePickerController());
   final Map<String, String> selectedFiles = {
     'Business ID': '',
@@ -93,16 +92,16 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
         ),
         Obx(() => businessDetailsController.isLoading.value
             ? Container(
-          width: AppSizer.width,
-          height: AppSizer.height,
-          color: Colors.black.withOpacity(0.5),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: AppColor.mainColor,
-              // strokeWidth: width * 0.0025,
-            ),
-          ),
-        )
+                width: AppSizer.width,
+                height: AppSizer.height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.mainColor,
+                    // strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
             : const SizedBox()),
       ],
     );
@@ -139,7 +138,7 @@ class DocumentUploadField extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -151,7 +150,7 @@ class DocumentUploadField extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4.0),
               ),
               child: SizedBox(
-                width: 120,
+                width: 115,
                 child: Text(
                   fileName.isNotEmpty ? fileName : 'Upload file',
                   style: const TextStyle(

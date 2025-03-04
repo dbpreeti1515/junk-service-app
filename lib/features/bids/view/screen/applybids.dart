@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
+import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
@@ -132,15 +133,20 @@ class _ApplyBidsState extends State<ApplyBids> {
               bidStatus = "Rejected";
             }
 
-            return ApplyBidCard(
-              bidStatus: bidStatus,
-              iconPath: 'assets/icons/furniture_icon.svg',
-              title: bidRequest.junkType ?? 'Unknown Junk',
-              bidAmount: providerBid['bidAmount'] ?? 'Unknown Amount',
-              customerName: bidRequest.userName ?? 'Unknown User',
-              location: bidRequest.location ?? 'Unknown Location',
-              description: bidRequest.description ?? 'No Description',
-              date: bidRequest.serviceDate ?? 'Unknown Date',
+            return GestureDetector(
+              onTap: () {
+                Get.to(() => PlaceBidScreen(bid: bidRequest));
+              },
+              child: ApplyBidCard(
+                bidStatus: bidStatus,
+                iconPath: 'assets/icons/furniture_icon.svg',
+                title:  bidRequest.junkType?.capitalize ?? 'Unknown Junk',
+                bidAmount: providerBid['bidAmount'] ?? 'Unknown Amount',
+                customerName: bidRequest.userName?.capitalize ?? 'Unknown User',
+                location: bidRequest.location?.capitalize ?? 'Unknown Location',
+                description: bidRequest.description?.capitalizeFirst ?? 'No Description',
+                date: bidRequest.serviceDate ?? 'Unknown Date',
+              ),
             );
           },
         );
@@ -163,8 +169,8 @@ class _ApplyBidsState extends State<ApplyBids> {
           isSkip: true,
           iconPath: ('assets/icons/shed.svg'),
           title: skipData.skipSize ?? 'Unknown Skip',
-          customerName: skipData.name ?? 'Unknown Skip',
-          location: skipData.address ?? 'Unknown Skip',
+          customerName: skipData.name?.capitalize ?? 'Unknown Skip',
+          location: skipData.address?.capitalizeFirst ?? 'Unknown Skip',
           date: skipData.serviceDate ?? 'Unknown Skip',
           price: skipData.price ?? 'Unknown Skip',
           primaryButtonText: 'Cancel',

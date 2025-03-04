@@ -100,10 +100,10 @@ class BusinessDetailsController extends GetxController {
   // Toggle the open/closed status for a specific day
   void toggleBusinessDay(String day, bool isOpen) {
     businessHours[day]!['open'] = isOpen;
-    if (!isOpen) {
-      businessHours[day]!['openingTime'] = '';
-      businessHours[day]!['closingTime'] = '';
-    }
+    // if (!isOpen) {
+    //   businessHours[day]!['openingTime'] = '';
+    //   businessHours[day]!['closingTime'] = '';
+    // }
     businessHours.refresh();
   }
 
@@ -143,7 +143,6 @@ class BusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
- 
         'companyLogo': logoUrl,
  
       };
@@ -279,7 +278,7 @@ Future<String?> _uploadLogoToStorage() async {
 
   try {
     String uid = FirebaseAuth.instance.currentUser!.uid;
-    String fileName = 'logos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    String fileName = '$uid/logos/${DateTime.now().millisecondsSinceEpoch}.jpg';
     Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
     await storageRef.putFile(logoFile.value!);
 

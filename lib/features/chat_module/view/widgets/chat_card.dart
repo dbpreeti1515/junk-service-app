@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../controllers/chat_controller.dart';
 import '../../helper/chat_cache_image.dart';
@@ -48,7 +49,7 @@ class ChatCard extends StatelessWidget {
             ),
             // User Name
             title: ChatText(
-              text: chatRoom.userName,
+              text: chatRoom.userName.capitalize ?? '',
               fontSize: width * 0.041,
               fontWeight: FontWeight.w600,
             ),

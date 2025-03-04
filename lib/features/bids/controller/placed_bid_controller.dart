@@ -32,4 +32,5 @@ class PlacedBidController extends GetxController {
     bidAmountController.dispose();
     super.onClose();
   }
+
 }

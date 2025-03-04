@@ -8,6 +8,8 @@ import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.da
 import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bottom_sheet.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
+import 'package:junk_removal_provider/utils/routing/router.dart';
+import '../../../../utils/constants/app_shimmer.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../bids/model/static_data/bid_sample_data.dart';
 import '../../../bids/view/widgets/bid_card.dart';
@@ -66,7 +68,17 @@ class _JobsScreenState extends State<JobsScreen> {
           FirebaseFirestore.instance.collection('junk_requests').snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return ListView.builder(
+            itemCount: 2,
+            itemBuilder: (context, index) => Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: CustomShimmer(
+                height: AppSizer.height * 0.275,
+                width: AppSizer.width * 0.95,
+                borderRadius: 12,
+              ),
+            ),
+          );
         }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return const Center(child: Text("No Junk Removal Requests Found"));
@@ -94,7 +106,13 @@ class _JobsScreenState extends State<JobsScreen> {
         }).toList();
 
         if (acceptedBids.isEmpty) {
-          return const Center(child: Text("No Accepted Jobs Found"));
+          return const Center(
+            child: MyTextPoppins(
+                text: "No Accepted Requests Found",
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey),
+          );
         }
 
         return ListView.builder(
@@ -105,11 +123,12 @@ class _JobsScreenState extends State<JobsScreen> {
 
             return JobCard(
               iconPath: 'assets/icons/furniture_icon.svg',
-              title: job.junkType ?? 'Unknown Junk',
-              customerName: job.userName ?? 'Unknown User',
-              location: job.location ?? 'Unknown Location',
-              description: job.description ?? 'No Description',
+              title: job.junkType?.capitalize ?? 'Unknown Junk',
+              customerName: job.userName?.capitalize ?? 'Unknown User',
+              location: job.location?.capitalize ?? 'Unknown Location',
+              description: job.description?.capitalizeFirst ?? 'No Description',
               date: job.serviceDate ?? 'Unknown Date',
+              price: "€${job.acceptedBid?.bidAmount}",
               primaryButtonText: 'Cancel',
               secondaryButtonText: 'Job Complete',
               secondaryButtonIconPath: 'assets/icons/place_bid.svg',
@@ -127,7 +146,12 @@ class _JobsScreenState extends State<JobsScreen> {
         currentUserController.providerModel.value?.skipRequests ?? [];
     return skipRequests.isEmpty
         ? const Center(
-            child: MyTextPoppins(text: 'No Skip Hire Requests Accepted'))
+            child: MyTextPoppins(
+                text: "No Accepted Skip Found",
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey),
+          )
         : ListView.builder(
             padding: const EdgeInsets.all(10),
             itemCount: skipRequests.length,
@@ -136,9 +160,9 @@ class _JobsScreenState extends State<JobsScreen> {
               return JobCard(
                 isSkip: true,
                 iconPath: ('assets/icons/shed.svg'),
-                title: skipData.skipSize ?? 'Unknown Skip',
-                customerName: skipData.name ?? 'Unknown Skip',
-                location: skipData.address ?? 'Unknown Skip',
+                title: skipData.skipSize?.capitalize ?? 'Unknown Skip',
+                customerName: skipData.name?.capitalize ?? 'Unknown Skip',
+                location: skipData.address?.capitalizeFirst ?? 'Unknown Skip',
                 date: skipData.serviceDate ?? 'Unknown Skip',
                 price: skipData.price ?? 'Unknown Skip',
                 primaryButtonText: 'Cancel',

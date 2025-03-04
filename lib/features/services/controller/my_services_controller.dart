@@ -60,7 +60,8 @@ class MyServicesController extends GetxController {
 
       await _providerRepository.saveServices(uid, services);
 
-      MySnackBar.showSuccess(title: 'Success', message: 'Services saved successfully!');
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Services saved successfully!');
 
       Get.toNamed(AppRouter.docUpload);
     } catch (e) {

@@ -4,12 +4,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
+import 'package:junk_removal_provider/features/navigation/controller/navigation_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/constants/app_shimmer.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../../utils/routing/router.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 
@@ -26,7 +30,14 @@ class PlaceBidScreen extends StatefulWidget {
 class _PlaceBidScreenState extends State<PlaceBidScreen> {
   final PlacedBidController controller = Get.put(PlacedBidController());
   TextEditingController notesController = TextEditingController();
+  final PageController _pageController = PageController();
   var isLoading = false.obs;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   Future<void> placeBid(BuildContext context) async {
     try {
@@ -45,7 +56,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       String notes = notesController.text.trim();
 
       if (bidAmount.isEmpty || notes.isEmpty) {
-        MySnackBar.showError(
+        MySnackBar.showWarning(
           title: "Error",
           message: "Bid amount and notes cannot be empty!",
         );
@@ -60,14 +71,18 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       DocumentSnapshot snapshot = await junkRequestRef.get();
 
       // Provider Info
-      String providerId =
-          dashboardController.providerModel.value!.authInfo?.userId ?? "";
-      String companyName = dashboardController.companyName.value;
+
+      var providerModel = dashboardController.providerModel.value;
+
+      String providerId = providerModel?.authInfo?.userId ?? "";
+      String companyName = providerModel?.businessInfo?.companyName ?? "";
+      String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
 
       Map<String, dynamic> newBid = {
         "bidAmount": bidAmount,
         "bidStatus": "Pending",
         "companyName": companyName,
+        "companyLogo": companyLogo,
         "providerId": providerId,
         "notes": notes,
         "junkRequestId":
@@ -143,6 +158,12 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         return;
       }
 
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Bid placed successfully.');
+
+      Get.delete<NavigationMenuController>();
+      Get.offNamed(AppRouter.navigation);
+
       // Show confirmation bottom sheet
       // showBidPlacedBottomSheet(context);
     } catch (e) {
@@ -190,21 +211,52 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
             children: [
               SizedBox(height: height * 0.02),
 
-              // Image Slider (if images exist)
               Container(
                 height: height * 0.25,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  color: Colors.grey[300],
                 ),
                 child: bid.images != null && bid.images!.isNotEmpty
                     ? PageView(
+                        controller: _pageController,
                         children: bid.images!.map((imageUrl) {
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              imageUrl,
-                              fit: BoxFit.cover,
+                            child: Stack(
+                              children: [
+                                // Custom Shimmer Placeholder
+                                Positioned.fill(
+                                  child: CustomShimmer(
+                                    height: height * 0.25,
+                                    width: double.infinity,
+                                    borderRadius: 12,
+                                  ),
+                                ),
+                                Image.network(
+                                  imageUrl,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: height * 0.25,
+                                  loadingBuilder:
+                                      (context, child, loadingProgress) {
+                                    if (loadingProgress == null) {
+                                      return child;
+                                    } else {
+                                      return CustomShimmer(
+                                        height: height * 0.25,
+                                        width: double.infinity,
+                                        borderRadius: 12,
+                                      );
+                                    }
+                                  },
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Center(
+                                      child:
+                                          Icon(Icons.error, color: Colors.red),
+                                    ); // Show error icon if image fails to load
+                                  },
+                                ),
+                              ],
                             ),
                           );
                         }).toList(),
@@ -212,18 +264,36 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                     : Center(child: Text("No Images Available")),
               ),
               SizedBox(height: height * 0.015),
+              // Dot Indicator
+              Align(
+                alignment: Alignment.center,
+                child: SmoothPageIndicator(
+                  controller: _pageController,
+                  count: widget.bid.images!.length,
+                  effect: ExpandingDotsEffect(
+                    dotHeight: 8,
+                    dotWidth: 8,
+                    activeDotColor: AppColor.mainColor,
+                    dotColor: Colors.grey,
+                  ),
+                ),
+              ),
+
+              SizedBox(height: height * 0.015),
 
               _buildSectionTitle("Kind of Junk :"),
               _buildContentText(
                   bid.selectedServices?.join(', ') ?? '', width * 0.9),
               SizedBox(height: 12),
               _buildSectionTitle("Type :"),
-              _buildContentText(bid.junkType ?? '', width * 0.9),
+              _buildContentText(bid.junkType?.capitalize ?? '', width * 0.9),
 
               SizedBox(height: 12),
               _buildSectionTitle(
                 "Expected amount of junk to be disposed",
               ),
+
+              SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -235,11 +305,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
               SizedBox(height: 12),
               _buildSectionTitle("Description :"),
-              _buildContentText(bid.description ?? '', width * 0.9),
+              _buildContentText(bid.description?.capitalizeFirst ?? '', width * 0.9),
 
               SizedBox(height: 12),
               _buildSectionTitle("Special Instructions :"),
-              _buildContentText(bid.instructions ?? '', width * 0.9),
+              _buildContentText(bid.instructions?.capitalizeFirst ?? '', width * 0.9),
               SizedBox(height: 12),
               _buildDateTimeField("Service Date :", bid.serviceDate ?? ""),
 
@@ -285,7 +355,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
               ),
               SizedBox(height: 12),
               _buildSectionTitle("Location :"),
-              _buildLocationField(bid.location ?? ''),
+              _buildLocationField(bid.location?.capitalize ?? ''),
 
               SizedBox(height: 12),
               _buildInputField(
@@ -319,6 +389,10 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
+                        hintStyle: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: Colors.grey,
+                        ),
                         prefixText: "€ ",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -336,7 +410,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                 children: [
                   OutlinedButton.icon(
                     onPressed: () => Get.back(),
-                    icon: SvgPicture.asset('assets/icons/cancel_icon.svg'),
+                    icon: SvgPicture.asset(AppImages.cancelIcon),
                     label: Text(
                       'Cancel',
                       style: GoogleFonts.poppins(
@@ -521,16 +595,15 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
   Widget buildInfoTile(String title, double value, {bool isBold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("$title :", style: TextStyle(fontSize: 16)),
-          SizedBox(width: 8),
+          MyTextPoppins(text: "$title :", fontSize: 14),
           Text(
             "\$${value.toStringAsFixed(2)}",
             style: TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
           ),
         ],

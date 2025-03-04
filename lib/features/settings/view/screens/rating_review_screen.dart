@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../auth/model/provider_model.dart';
@@ -15,7 +16,6 @@ class RatingReviewScreen extends StatefulWidget {
 }
 
 class _RatingReviewScreenState extends State<RatingReviewScreen> {
-
   late CurrentUserController curUserController;
   @override
   void initState() {
@@ -27,7 +27,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
   Widget build(BuildContext context) {
     var data = curUserController.providerModel.value;
     return Scaffold(
-        backgroundColor: Colors.white,
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(title: 'Rating & Reviews'),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -35,7 +35,6 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-
             // Average Rating and Total Reviews
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -87,7 +86,18 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
             const SizedBox(height: 24),
 
             // Reviews List
-            _buildReviewsTab(data?.reviews ?? []),
+            data?.reviews == null
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Center(
+                        child: MyTextPoppins(
+                          text: 'No Reviews Available',
+                        ),
+                      ),
+                    ],
+                  )
+                : _buildReviewsTab(data?.reviews ?? []),
           ],
         ),
       ),
@@ -131,7 +141,8 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundImage: NetworkImage(review.profilePic ?? "assets/images/chat_profile.png"),
+                backgroundImage: NetworkImage(
+                    review.profilePic ?? "assets/images/chat_profile.png"),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -146,7 +157,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                       ),
                     ),
                     Text(
-                      review.date ?? "Unknown Date",
+                      review.createdAt ?? "Unknown Date",
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: Colors.grey[700],
@@ -192,9 +203,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
         ],
       ),
     );
-  }//
-
-
+  } //
 
 // Function to calculate the average rating
   double _calculateAverageRating(List<Reviews> reviewsList) {
@@ -208,9 +217,17 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
 
 // Function to calculate the star rating distribution (1 to 5 stars)
   Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
-    Map<int, int> starRatings = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}; // 6 represents total reviews count
+    Map<int, int> starRatings = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0
+    }; // 6 represents total reviews count
 
-    int totalReviews = 0; // To count all reviews, including those with no rating
+    int totalReviews =
+        0; // To count all reviews, including those with no rating
 
     for (var review in reviewsList) {
       final rating = review.rating?.toInt();

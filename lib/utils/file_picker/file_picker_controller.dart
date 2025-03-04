@@ -15,12 +15,19 @@ class FilePickerController extends GetxController {
   List<XFile> get images => _images;
   XFile? get image => _image.value;
 
+  // Clear the previously selected image before opening picker
+  void clearFile() {
+    _image.value = null;
+    update();
+  }
+
   // Pick a single image from specified source (Gallery or Camera)
   Future<void> pickImage({required ImageSource source}) async {
     if (_isPickingImage) return; // Prevent multiple triggers
     _isPickingImage = true;
 
     try {
+      clearFile(); // Reset previous selection before picking
       final XFile? pickedImage = await _picker.pickImage(source: source);
       if (pickedImage != null) {
         _image.value = pickedImage;
@@ -51,9 +58,11 @@ class FilePickerController extends GetxController {
       return;
     }
 
+    clearFile(); // Reset previous selection before picking
     // Use file picker package or similar to pick documents
-    // Here, we assume you have a method to pick documents
-    final XFile? pickedDocument = await _picker.pickImage(source: ImageSource.gallery); // Replace this with actual document picker if available
+    // Replace with actual document picker method if available
+    final XFile? pickedDocument =
+        await _picker.pickImage(source: ImageSource.gallery);
     if (pickedDocument != null) {
       _image.value = pickedDocument;
     }

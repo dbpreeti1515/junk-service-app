@@ -172,7 +172,7 @@ class UpdateBusinessDetailsController extends GetxController {
     final picker = ImagePicker();
 
     try {
-      final XFile? pickedFile =
+      final XFile? pickedFile = 
       await picker.pickImage(source: ImageSource.gallery);
 
       if (pickedFile != null) {
@@ -194,7 +194,7 @@ class UpdateBusinessDetailsController extends GetxController {
 
       if (pickedFile != null) {
         file.value = File(pickedFile.path);
-        print("-------------------------  ${ businessIdFile.value} -------- ${file.value}");
+        // print("-------------------------  ${ businessIdFile.value} -------- ${file.value}");
         file.refresh();
         // file.value = File(pickedFile.path);
       }
