@@ -71,14 +71,18 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       DocumentSnapshot snapshot = await junkRequestRef.get();
 
       // Provider Info
-      String providerId =
-          dashboardController.providerModel.value!.authInfo?.userId ?? "";
-      String companyName = dashboardController.companyName.value;
+
+      var providerModel = dashboardController.providerModel.value;
+
+      String providerId = providerModel?.authInfo?.userId ?? "";
+      String companyName = providerModel?.businessInfo?.companyName ?? "";
+      String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
 
       Map<String, dynamic> newBid = {
         "bidAmount": bidAmount,
         "bidStatus": "Pending",
         "companyName": companyName,
+        "companyLogo": companyLogo,
         "providerId": providerId,
         "notes": notes,
         "junkRequestId":
@@ -282,12 +286,14 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                   bid.selectedServices?.join(', ') ?? '', width * 0.9),
               SizedBox(height: 12),
               _buildSectionTitle("Type :"),
-              _buildContentText(bid.junkType ?? '', width * 0.9),
+              _buildContentText(bid.junkType?.capitalize ?? '', width * 0.9),
 
               SizedBox(height: 12),
               _buildSectionTitle(
                 "Expected amount of junk to be disposed",
               ),
+
+              SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -299,11 +305,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
               SizedBox(height: 12),
               _buildSectionTitle("Description :"),
-              _buildContentText(bid.description ?? '', width * 0.9),
+              _buildContentText(bid.description?.capitalizeFirst ?? '', width * 0.9),
 
               SizedBox(height: 12),
               _buildSectionTitle("Special Instructions :"),
-              _buildContentText(bid.instructions ?? '', width * 0.9),
+              _buildContentText(bid.instructions?.capitalizeFirst ?? '', width * 0.9),
               SizedBox(height: 12),
               _buildDateTimeField("Service Date :", bid.serviceDate ?? ""),
 
@@ -349,7 +355,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
               ),
               SizedBox(height: 12),
               _buildSectionTitle("Location :"),
-              _buildLocationField(bid.location ?? ''),
+              _buildLocationField(bid.location?.capitalize ?? ''),
 
               SizedBox(height: 12),
               _buildInputField(

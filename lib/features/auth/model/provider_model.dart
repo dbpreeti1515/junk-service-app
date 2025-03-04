@@ -1316,7 +1316,7 @@ class SkipRequests {
 
 class Reviews {
   Reviews({
-    String? date,
+    String? createdAt,
     String? junkType,
     String? junkRequestId,
     String? review,
@@ -1324,7 +1324,7 @@ class Reviews {
     String? name,
     num? rating,
     String? userId,}){
-    _date = date;
+    _createdAt = createdAt;
     _junkType = junkType;
     _junkRequestId = junkRequestId;
     _review = review;
@@ -1335,7 +1335,7 @@ class Reviews {
   }
 
   Reviews.fromJson(dynamic json) {
-    _date = json['date'];
+    _createdAt = json['createdAt'];
     _junkType = json['junkType'];
     _junkRequestId = json['junkRequestId'];
     _review = json['review'];
@@ -1344,7 +1344,7 @@ class Reviews {
     _rating = json['rating'];
     _userId = json['userId'];
   }
-  String? _date;
+  String? _createdAt;
   String? _junkType;
   String? _junkRequestId;
   String? _review;
@@ -1352,7 +1352,7 @@ class Reviews {
   String? _name;
   num? _rating;
   String? _userId;
-  Reviews copyWith({  String? date,
+  Reviews copyWith({  String? createdAt,
     String? junkType,
     String? junkRequestId,
     String? review,
@@ -1360,7 +1360,7 @@ class Reviews {
     String? name,
     num? rating,
     String? userId,
-  }) => Reviews(  date: date ?? _date,
+  }) => Reviews(  createdAt: createdAt ?? _createdAt,
     junkType: junkType ?? _junkType,
     junkRequestId: junkRequestId ?? _junkRequestId,
     review: review ?? _review,
@@ -1369,7 +1369,7 @@ class Reviews {
     rating: rating ?? _rating,
     userId: userId ?? _userId,
   );
-  String? get date => _date;
+  String? get createdAt => _createdAt;
   String? get junkType => _junkType;
   String? get junkRequestId => _junkRequestId;
   String? get review => _review;
@@ -1380,7 +1380,7 @@ class Reviews {
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
-    map['date'] = _date;
+    map['createdAt'] = _createdAt;
     map['junkType'] = _junkType;
     map['junkRequestId'] = _junkRequestId;
     map['review'] = _review;

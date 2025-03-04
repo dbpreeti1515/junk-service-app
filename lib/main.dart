@@ -53,8 +53,8 @@ class MyApp extends StatelessWidget {
         ),
         initialRoute: AppRouter.splash,
         getPages: AppRouter.routes,
-        locale: DevicePreview.locale(context), // Add locale support
-        builder: DevicePreview.appBuilder, // Add Device Preview builder
+        // locale: DevicePreview.locale(context), // Add locale support
+        // builder: DevicePreview.appBuilder, // Add Device Preview builder
       ),
     );
   }

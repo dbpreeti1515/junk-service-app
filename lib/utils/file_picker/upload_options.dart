@@ -69,8 +69,10 @@ void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
                     Navigator.pop(context);
                     if (await PermissionManager.checkStoragePermission()) {
                       await filePickerController.pickImage(source: ImageSource.gallery);
-                      if (filePickerController.image != null) {
+                      if (filePickerController.image != null && filePickerController.image!.path.isNotEmpty) {
                         onFilePicked(filePickerController.image!.name);
+                      }else {
+                        debugPrint("User canceled file selection from gallery.");
                       }
                     }
                   },
@@ -82,8 +84,10 @@ void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
                     Navigator.pop(context);
                     if (await PermissionManager.checkCameraPermission()) {
                       await filePickerController.pickImage(source: ImageSource.camera);
-                      if (filePickerController.image != null) {
+                      if (filePickerController.image != null  && filePickerController.image!.path.isNotEmpty) {
                         onFilePicked(filePickerController.image!.name);
+                      }else {
+                        debugPrint("User canceled file selection from camera.");
                       }
                     }
                   },
@@ -95,8 +99,10 @@ void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
                     Navigator.pop(context);
                     if (await PermissionManager.checkStoragePermission()) {
                       await filePickerController.pickDocument(context);
-                      if (filePickerController.image != null) {
+                      if (filePickerController.image != null  && filePickerController.image!.path.isNotEmpty) {
                         onFilePicked(filePickerController.image!.name);
+                      }else {
+                        debugPrint("User canceled document selection.");
                       }
                     }
                   },

@@ -21,7 +21,8 @@ class UpdateServicesScreen extends StatefulWidget {
 
 class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
   final MyServicesController _controller = Get.put(MyServicesController());
-  int _selectedIndex = 0;
+  final CurrentUserController curUserController = Get.find();
+  // int _selectedIndex = 0;
 
   final List<Map<String, String>> services = [
     {'title': 'Junk Removal', 'icon': 'assets/icons/vehicle.svg'},
@@ -41,22 +42,26 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
   //   {'title': '6 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
   //   {'title': '8 Cubic Yard Skip', 'icon': 'assets/icons/skip_hire.png'},
   // ];
-
-  late CurrentUserController curUserController;
   @override
   void initState() {
     super.initState();
-    curUserController = Get.find();
-    var data = curUserController.providerModel.value;
-    var junkServices = data?.services?.junkService ?? [];
-    var skipServices = data?.services?.skipServices ?? [];
 
-    for (String service in junkServices) {
-      _controller.selectedJunkServices.add(service);
-    }
-    for (String service in skipServices) {
-      _controller.selectedSkipHireServices.add(service);
-    }
+    /// updating old code
+    Future.microtask(() {
+      var data = curUserController.providerModel.value;
+      var junkServices = data?.services?.junkService ?? [];
+      var skipServices = data?.services?.skipServices ?? [];
+
+      _controller.selectedJunkServices.assignAll(junkServices);
+      _controller.selectedSkipHireServices.assignAll(skipServices);
+
+      // for (String service in junkServices) {
+      //   _controller.selectedJunkServices.add(service);
+      // }
+      // for (String service in skipServices) {
+      //   _controller.selectedSkipHireServices.add(service);
+      // }
+    });
   }
 
   @override
@@ -89,35 +94,35 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
     );
   }
 
-  Widget _buildOptionButton(String label, int index) {
-    return GestureDetector(
-      onTap: () => setState(() => _selectedIndex = index),
-      child: Container(
-        height: 48,
-        width: MediaQuery.of(context).size.width * 0.4,
-        decoration: BoxDecoration(
-          color: _selectedIndex == index ? AppColor.mainColor : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              spreadRadius: 2,
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: _selectedIndex == index ? Colors.white : Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildOptionButton(String label, int index) {
+  //   return GestureDetector(
+  //     onTap: () => setState(() => _selectedIndex = index),
+  //     child: Container(
+  //       height: 48,
+  //       width: MediaQuery.of(context).size.width * 0.4,
+  //       decoration: BoxDecoration(
+  //         color: _selectedIndex == index ? AppColor.mainColor : Colors.white,
+  //         borderRadius: BorderRadius.circular(12),
+  //         boxShadow: [
+  //           BoxShadow(
+  //             color: Colors.black.withOpacity(0.1),
+  //             spreadRadius: 2,
+  //             blurRadius: 6,
+  //             offset: const Offset(0, 3),
+  //           ),
+  //         ],
+  //       ),
+  //       alignment: Alignment.center,
+  //       child: Text(
+  //         label,
+  //         style: TextStyle(
+  //           color: _selectedIndex == index ? Colors.white : Colors.black,
+  //           fontWeight: FontWeight.bold,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildJunkTab() {
     return Padding(
@@ -136,39 +141,68 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
               itemCount: services.length,
               itemBuilder: (context, index) {
                 final service = services[index];
-                return Obx(() => ServiceCard(
-                      title: service['title']!,
-                      iconPath: service['icon']!,
-                      isSelected: _controller.selectedJunkServices
-                          .contains(service['title']!),
-                      onTap: () =>
-                          _controller.toggleJunkService(service['title']!),
-                  // isProfile: true,
-                    ));
+                return Obx(() {
+                  return ServiceCard(
+                    title: service['title']!,
+                    iconPath: service['icon']!,
+                    isSelected: _controller.selectedJunkServices
+                        .contains(service['title']!),
+                    onTap: () =>
+                        _controller.toggleJunkService(service['title']!),
+                    // isProfile: true,
+                  );
+                });
               },
             ),
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity, //
-            child: ElevatedButton(
-              onPressed: () async => _controller.isLoading.value
-                  ? const CircularProgressIndicator(
-                      color: AppColor.white,
-                    )
-                  : await _controller.saveSelectedServicesUpdate(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColor.mainColor,
-                padding: const EdgeInsets.symmetric(vertical: 14.0),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+          // SizedBox(
+          //   width: double.infinity, //
+          //   child: ElevatedButton(
+          //     onPressed: () async => _controller.isLoading.value
+          //         ? const CircularProgressIndicator(
+          //             color: AppColor.white,
+          //           )
+          //         : await _controller.saveSelectedServicesUpdate(context),
+          //     style: ElevatedButton.styleFrom(
+          //       backgroundColor: AppColor.mainColor,
+          //       padding: const EdgeInsets.symmetric(vertical: 14.0),
+          //       shape: RoundedRectangleBorder(
+          //         borderRadius: BorderRadius.circular(8),
+          //       ),
+          //     ),
+          //     child: MyTextPoppins(
+          //       text: 'Add Services',
+          //       color: Colors.white,
+          //       fontSize: 16,
+          //       fontWeight: FontWeight.bold,
+          //     ),
+          //   ),
+          // ),
+
+          Obx(
+            () => SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _controller.isLoading.value
+                    ? null
+                    : () async =>
+                        await _controller.saveSelectedServicesUpdate(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColor.mainColor,
+                  padding: const EdgeInsets.symmetric(vertical: 14.0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-              ),
-              child: MyTextPoppins(
-                text: 'Add Services',
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+                child: _controller.isLoading.value
+                    ? const CircularProgressIndicator(color: AppColor.white)
+                    : MyTextPoppins(
+                        text: 'Add Services',
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
               ),
             ),
           ),

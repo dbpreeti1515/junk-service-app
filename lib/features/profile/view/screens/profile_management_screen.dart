@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_list.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/routing/router.dart';
@@ -92,7 +93,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
                       image: data?.businessInfo?.companyLogo ?? '',
                       width: width * 0.25,
                       height: width * 0.25,
-                      isNetworkImage: data?.businessInfo?.companyLogo != "",
+                      isNetworkImage: false,
                       emptyWidget: ChatCacheImage(
                         image: data?.businessInfo?.companyLogo ?? '',
                         width: width * 0.14,
@@ -122,7 +123,8 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          data?.businessInfo?.companyName?.capitalize ?? "SkipRight Hire",
+                          data?.businessInfo?.companyName?.capitalize ??
+                              "SkipRight Hire",
                           style: GoogleFonts.poppins(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -234,7 +236,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
           crossAxisCount: 3,
           mainAxisSpacing: 12,
           crossAxisSpacing: 4,
-          childAspectRatio: 1,
+          childAspectRatio: 3 / 4,
         ),
         itemBuilder: (context, index) {
           final service = filteredServices[index]; // Get from filtered list
@@ -242,7 +244,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
             title: service['title']!,
             iconPath: service['icon']!,
             isSelected: true,
-            // isProfile: false,
+            isProfile: false,
             onTap: () {},
           );
         },
@@ -844,8 +846,8 @@ Widget _buildReviewCard(Reviews review) {
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundImage: NetworkImage(
-                  review.profilePic ?? "assets/images/chat_profile.png"),
+              backgroundImage:
+                  NetworkImage(review.profilePic ?? AppList.dummyProfile),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -860,7 +862,7 @@ Widget _buildReviewCard(Reviews review) {
                     ),
                   ),
                   Text(
-                    review.date ?? "Unknown Date",
+                    review.createdAt ?? "Unknown Date",
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: Colors.grey[700],

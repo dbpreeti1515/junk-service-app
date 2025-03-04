@@ -9,6 +9,7 @@ import 'package:junk_removal_provider/utils/constants/app_images.dart';
 import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../controllers/current_user_controller.dart';
+import '../../../../utils/constants/app_colors.dart';
 import '../../../bids/view/screen/applybids.dart';
 import '../widgets/bids_section.dart';
 import '../widgets/featured_job_card.dart';
@@ -41,7 +42,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Obx(() {
       var provider = dashboardController.providerModel.value;
-      var businessHours = provider?.businessInfo?.businessHours ?? '';
+      // var businessHours = provider?.businessInfo?.businessHours ?? '';
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -114,8 +115,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: InfoCards(
                         title: 'Pending Bids\n',
                         count:
-                            dashboardController.pendingBidsCount.toString() ??
-                                "",
+                            dashboardController.pendingBidsCount.toString() ??  "",
                         color: Colors.orange.shade50,
                         height: 120,
                       ),
@@ -127,9 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onTap: () => Get.toNamed(AppRouter.myJobs),
                       child: InfoCards(
                         title: 'Jobs in Progress',
-                        count: dashboardController.jobsInProgressCount
-                                .toString() ??
-                            "",
+                        count: dashboardController.jobsInProgressCount.toString() ?? "",
                         color: Colors.purple.shade50,
                         height: 120,
                       ),
@@ -147,13 +145,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               // Featured Job Card
               const SizedBox(height: 20),
-              const FeaturedJobCard(),
-
+               FeaturedJobCard(),
               // Complete Profile Card
               // const ProfileCompletionCard(),
-
               const SizedBox(height: 20),
-              const BidsSection(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Bids',
+                      style: GoogleFonts.poppins(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
+                  TextButton(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.bids);
+                    },
+                    child: Text("View All",
+                        style: TextStyle(
+                          color: AppColor.black,
+                          decoration: TextDecoration.underline,
+                        )),
+                  ),
+                ],
+              ),
+               BidsSection(),
             ],
           ),
         ),

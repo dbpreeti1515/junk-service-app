@@ -157,7 +157,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                       ),
                     ),
                     Text(
-                      review.date ?? "Unknown Date",
+                      review.createdAt ?? "Unknown Date",
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: Colors.grey[700],

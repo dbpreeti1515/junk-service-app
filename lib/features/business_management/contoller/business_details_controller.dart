@@ -278,7 +278,7 @@ Future<String?> _uploadLogoToStorage() async {
 
   try {
     String uid = FirebaseAuth.instance.currentUser!.uid;
-    String fileName = 'logos/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    String fileName = '$uid/logos/${DateTime.now().millisecondsSinceEpoch}.jpg';
     Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
     await storageRef.putFile(logoFile.value!);
 

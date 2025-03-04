@@ -114,7 +114,7 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
   }
 }
 
- 
+
 
 
 //////
@@ -1011,3 +1011,6 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
     );
   }
 }
+////
+
+

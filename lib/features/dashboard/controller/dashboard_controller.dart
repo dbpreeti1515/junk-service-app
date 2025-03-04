@@ -35,6 +35,7 @@ class DashboardController extends GetxController {
         await fetchJobsInProgress(uid);
 
         print("Provider Name: ${companyName.value}");
+        // print("Provider companyLogo: ${companyLogo.value}");
         print("Applied Bids Count: ${appliedBidsCount.value}");
         print("Pending Bids Count: ${pendingBidsCount.value}");
         print("Jobs In Progress Count: ${jobsInProgressCount.value}");
