@@ -30,6 +30,12 @@ class AppUtils {
     );
   }
 
+  // Function to format createdAt and sending in database
+  static String formattedCreatedAt() {
+    return DateFormat('dd/MM/yyyy HH:mm:ss').format(DateTime.now());
+  }
+
+
   // Function to format Date from Timestamp
   static String formatDateFromTimestamp(int timestamp, {String pattern = 'dd MMM yyyy'}) {
     final DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);

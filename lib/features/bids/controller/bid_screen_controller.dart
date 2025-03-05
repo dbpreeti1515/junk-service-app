@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
 
 import '../../../controllers/current_user_controller.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
@@ -48,8 +49,44 @@ class BidScreenController extends GetxController {
     });
   }
 
+  // Stream<List<SkipRequests>> fetchSkipHireBids(String providerId) {
+  //   return FirebaseFirestore.instance
+  //       .collection('skipRequests')
+  //       .snapshots()
+  //       .map((snapshot) {
+  //     var skip = snapshot.docs.map((doc) {
+  //       return SkipRequests.fromJson(doc.data() as Map<String, dynamic>, doc.id);
+  //     }).toList();
+  //
+  //     // ✅ Filtering logic
+  //     return skip.where((skip) {
+  //       bool alreadyBid = skip.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+  //       bool bidAccepted = skip.acceptedBid != null &&
+  //           skip.acceptedBid!['providerId'] != null &&
+  //           skip.acceptedBid!['providerId'] != providerId;
+  //       bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+  //
+  //       /// Again Fetching Provider data
+  //       // currentUserController.fetchProviderData();
+  //       // print('!!!! Provider Fetched Again');
+  //       return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+  //     }).toList();
+  //   });
+  // }
 
-  Future<void> updateJobStatus(String jobId, String userId) async {
+  Stream<List<SkipModelClass>> fetchSkipRequests() {
+  return FirebaseFirestore.instance
+      .collection('skipRequests')
+      .snapshots()
+      .map((snapshot) {
+    return snapshot.docs.map((doc) {
+      return SkipModelClass.fromJson(doc.data(), doc.id);
+    }).toList();
+  });
+  }
+
+
+  Future<void> updateSkipStatus(String jobId, String userId) async {
     final providerId = FirebaseAuth.instance.currentUser?.uid;
 
     if (providerId == null || userId.isEmpty) {
@@ -105,3 +142,66 @@ class BidScreenController extends GetxController {
     }
   }
 }
+
+
+// Widget _buildJunkRemovalList(String providerId) {
+//   return StreamBuilder<List<BidModelClass>>(
+//     stream: controller.fetchJunkRemovalBids(providerId),
+//     builder: (context, snapshot) {
+//       if (snapshot.connectionState == ConnectionState.waiting) {
+//         return ListView.builder(
+//           itemCount: 2,
+//           itemBuilder: (context, index) => Padding(
+//             padding: const EdgeInsets.all(16.0),
+//             child: CustomShimmer(
+//               height: AppSizer.height * 0.275,
+//               width: AppSizer.width * 0.95,
+//               borderRadius: 12,
+//             ),
+//           ),
+//         );
+//       }
+//       if (!snapshot.hasData || snapshot.data!.isEmpty) {
+//         return const Center(child: Text("No Junk Removal Requests Found"));
+//       }
+//
+//       var filteredBids = snapshot.data!;
+//
+//       return ListView.builder(
+//         padding: const EdgeInsets.all(14),
+//         itemCount: filteredBids.length,
+//         itemBuilder: (context, index) {
+//           var bid = filteredBids[index];
+//           return GestureDetector(
+//             onTap: () {
+//               Navigator.push(
+//                 context,
+//                 MaterialPageRoute(
+//                   builder: (context) => PlaceBidScreen(bid: bid),
+//                 ),
+//               );
+//             },
+//             child: BidCard(
+//               iconPath: 'assets/icons/furniture_icon.svg',
+//               title: bid.junkType?.capitalize ?? 'Unknown Junk',
+//               customerName: bid.userName?.capitalize ?? 'Unknown User',
+//               location: bid.location?.capitalize ?? 'Unknown Location',
+//               description: bid.description?.capitalize ?? 'No Description',
+//               date: bid.serviceDate ?? 'Unknown Date',
+//               primaryButtonText: 'Cancel',
+//               secondaryButtonText: 'Place Quote',
+//               secondaryButtonIconPath: 'assets/icons/place_bid.svg',
+//               onSecondaryButtonPressed: () {
+//                 Navigator.push(
+//                   context,
+//                   MaterialPageRoute(
+//                     builder: (context) => PlaceBidScreen(bid: bid),
+//                   ),
+//                 );
+//               },
+//             ),
+//           );
+//         },
+//       );
+//     },
+//   );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 
 import '../../../../controllers/current_user_controller.dart';
@@ -27,7 +28,7 @@ class _BidsSectionState extends State<BidsSection> {
     return StreamBuilder<List<BidModelClass>>(
         stream: controller.fetchJunkRemovalBids(providerId),
         builder: (context, snapshot) {
-          var filteredBids = snapshot.data!;
+          var filteredBids = snapshot.data ?? [];
 
           if (filteredBids.length > 1) {
             var bid = filteredBids[1];
@@ -72,10 +73,14 @@ class _BidsSectionState extends State<BidsSection> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            MyTextPoppins(
-                                text: bid.junkType?.capitalize ?? '',
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600),
+                            SizedBox(
+                              width: AppSizer.width * 0.5,
+                              child: MyTextPoppins(
+                                  text: bid.junkType?.capitalize ?? '',
+                                  fontSize: 16,
+                                  maxLines: 1,
+                                  fontWeight: FontWeight.w600),
+                            ),
                             MyTextPoppins(
                                 text: bid.location?.capitalize ?? '',
                                 color: Colors.grey),

@@ -1,18 +1,15 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/features/bids/controller/bid_screen_controller.dart';
+import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
-import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
-import 'package:junk_removal_provider/utils/constants/app_utils.dart';
+import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
-import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_shimmer.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../auth/model/provider_model.dart';
-import '../../model/static_data/bid_sample_data.dart';
 import '../widgets/bid_card.dart';
 import '../widgets/toggle_widget.dart';
 
@@ -169,56 +166,56 @@ class _BidsScreenState extends State<BidsScreen> {
 
   // Skip Hire List
   Widget _buildSkipHireList() {
-    // currentUserController.fetchProviderData();
-    final skipRequests =
-        currentUserController.providerModel.value?.skipRequests ?? [];
-    return controller.isLoading.value
-        ? ListView.builder(
-      itemCount: 2,
-      itemBuilder: (context, index) => Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: CustomShimmer(
-          height: AppSizer.height * 0.275,
-          width: AppSizer.width * 0.95,
-          borderRadius: 12,
-        ),
-      ),
-    )
-        : skipRequests.isEmpty
-        ? Center(
-      child: MyTextPoppins(
-          text: "No Skip Request available",
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: Colors.grey),
-    )
-        : ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount:
-          currentUserController.providerModel.value?.skipRequests?.length,
-      itemBuilder: (context, index) {
-        var skipData =
-            currentUserController.providerModel.value?.skipRequests![index];
-        print('Skip Data: $skipData');
-        print(
-            '~~~~~${currentUserController.providerModel.value?.skipRequests?.length}');
-        return BidCard(
-          isSkip: true,
-          iconPath: ('assets/icons/shed.svg'),
-          title: skipData?.skipSize?.capitalize ?? '',
-          customerName: skipData?.name?.capitalize ?? '',
-          location: skipData?.address?.capitalize ?? '',
-          date: skipData?.serviceDate ?? '',
-          price: "${skipData?.price}" ?? '',
-          primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Accept Skip',
-          secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
-          onSecondaryButtonPressed: () {
-            controller.updateJobStatus(
-                skipData?.skipRequestId ?? '', skipData?.userId ?? '');
-          },
+    return StreamBuilder<List<SkipModelClass>>(
+    stream: controller.fetchSkipRequests(),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return ListView.builder(
+          itemCount: 2,
+          itemBuilder: (context, index) => Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: CustomShimmer(
+              height: AppSizer.height * 0.275,
+              width: AppSizer.width * 0.95,
+              borderRadius: 12,
+            ),
+          ),
         );
-      },
-    );
+      }
+      if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        return const Center(child: Text("No Junk Removal Requests Found"));
+      }
+
+      var filteredBids = snapshot.data ?? [];
+
+      return ListView.builder(
+                padding: const EdgeInsets.all(12),
+                itemCount: filteredBids.length,
+                itemBuilder: (context, index) {
+                  var skipData = filteredBids[index];
+                  print('Skip Data: $skipData');
+                  return GestureDetector(
+                    onTap: () {
+                      Get.toNamed(AppRouter.placedSkipBid, arguments : skipData);
+                    },
+                    child: BidCard(
+                      isSkip: true,
+                      iconPath: ('assets/icons/shed.svg'),
+                      title: skipData.skipSize?.capitalize ?? '',
+                      customerName: skipData.name?.capitalize ?? '',
+                      location: skipData.address?.capitalize ?? '',
+                      date: skipData.serviceDate ?? '',
+                      // price: "${skipData.price}" ?? '',
+                      primaryButtonText: 'Cancel',
+                      secondaryButtonText: 'Place Quote',
+                      secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
+                      onSecondaryButtonPressed: () {
+                        Get.toNamed(AppRouter.placedSkipBid, arguments : skipData);
+                      },
+                    ),
+                  );
+                },
+              );
+    });
   }
 }

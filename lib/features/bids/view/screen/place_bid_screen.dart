@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
 import 'package:junk_removal_provider/features/navigation/controller/navigation_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
+import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
@@ -16,6 +17,7 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/routing/router.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
+import '../../../navigation/view/navigation_menu.dart';
 
 class PlaceBidScreen extends StatefulWidget {
   final BidModelClass bid;
@@ -74,6 +76,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
       var providerModel = dashboardController.providerModel.value;
 
+      String formattedTimestamp = AppUtils.formattedCreatedAt();
+
       String providerId = providerModel?.authInfo?.userId ?? "";
       String companyName = providerModel?.businessInfo?.companyName ?? "";
       String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
@@ -87,7 +91,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         "notes": notes,
         "junkRequestId":
             junkRequestId, // Add junk request ID for provider tracking
-        "timestamp": DateTime.now(), // Add timestamp for sorting
+        "timestamp": formattedTimestamp,
       };
 
       if (snapshot.exists) {
@@ -162,7 +166,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           title: 'Success', message: 'Bid placed successfully.');
 
       Get.delete<NavigationMenuController>();
-      Get.offNamed(AppRouter.navigation);
+      Get.to(() => NavigationMenu(selectedIndex: 1));
 
       // Show confirmation bottom sheet
       // showBidPlacedBottomSheet(context);
@@ -305,11 +309,13 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
               SizedBox(height: 12),
               _buildSectionTitle("Description :"),
-              _buildContentText(bid.description?.capitalizeFirst ?? '', width * 0.9),
+              _buildContentText(
+                  bid.description?.capitalizeFirst ?? '', width * 0.9),
 
               SizedBox(height: 12),
               _buildSectionTitle("Special Instructions :"),
-              _buildContentText(bid.instructions?.capitalizeFirst ?? '', width * 0.9),
+              _buildContentText(
+                  bid.instructions?.capitalizeFirst ?? '', width * 0.9),
               SizedBox(height: 12),
               _buildDateTimeField("Service Date :", bid.serviceDate ?? ""),
 
