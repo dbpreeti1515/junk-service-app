@@ -21,28 +21,28 @@ class CurrentUserController extends GetxController {
         .get();
 
     // Fetch skipRequests subcollection
-    List<SkipRequests> skipRequests = await fetchSkipRequests(providerId);
+    // List<SkipRequests> skipRequests = await fetchSkipRequests(providerId);
 
     // Convert document to ProviderModel
-    providerModel.value = ProviderModel.fromJson({
-      ...?providerDoc.data() as Map<String, dynamic>?,
-      'skipRequests': skipRequests.map((e) => e.toJson()).toList(),
-    });
+    // providerModel.value = ProviderModel.fromJson({
+    //   ...?providerDoc.data() as Map<String, dynamic>?,
+    //   'skipRequests': skipRequests.map((e) => e.toJson()).toList(),
+    // });
   }
 
-  Future<List<SkipRequests>> fetchSkipRequests(String providerId) async {
-    QuerySnapshot subCollectionSnap = await FirebaseFirestore.instance
-        .collection('providers')
-        .doc(providerId)
-        .collection('skipRequests')
-        .get();
-
-    print('Sub-collection fetched');
-
-    return subCollectionSnap.docs
-        .map((doc) => SkipRequests.fromJson(doc.data() as Map<String, dynamic>))
-        .toList();
-  }
+  // Future<List<SkipRequests>> fetchSkipRequests(String providerId) async {
+  //   QuerySnapshot subCollectionSnap = await FirebaseFirestore.instance
+  //       .collection('providers')
+  //       .doc(providerId)
+  //       .collection('skipRequests')
+  //       .get();
+  //
+  //   print('Sub-collection fetched');
+  //
+  //   return subCollectionSnap.docs
+  //       .map((doc) => SkipRequests.fromJson(doc.data() as Map<String, dynamic>))
+  //       .toList();
+  // }
 
   @override
   void onInit() {

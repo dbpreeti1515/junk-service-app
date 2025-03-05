@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_images.dart';
-import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -31,8 +30,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    dashboardController
-        .fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
+    dashboardController.fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
   }
 
   @override

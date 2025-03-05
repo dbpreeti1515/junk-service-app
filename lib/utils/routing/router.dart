@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_otp_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_verification_screen.dart';
+import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
+import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
 import 'package:junk_removal_provider/features/business_management/view/screens/business_details_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/sign_in_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/sign_up_screen.dart';
@@ -53,6 +55,7 @@ abstract class AppRouter {
   static const profile = '/profile';
   static const message = '/messages';
   static const placeBid = '/place-bid';
+  static const placedSkipBid = '/place-skip-bid';
   static const settings = '/settings';
   static const bidsheet = '/bidsheet';
   static const privacyPolicy = '/privacy-policy';
@@ -95,10 +98,9 @@ abstract class AppRouter {
     GetPage(name: update_business_details, page: () => const UpdateBusinessDetails()),
     GetPage(name: message, page: () => const ChatScreen()),
     GetPage(name: profile, page: () => const ProfileManagementScreen()),
-    GetPage(
-      name: placeBid,
-      page: () => PlaceBidScreen(bid: Get.arguments as BidModelClass),
-    ),    GetPage(name: settings, page: () => const SettingsScreen()),
+    GetPage(name: placeBid, page: () => PlaceBidScreen(bid: Get.arguments as BidModelClass), ),
+    GetPage(name: placedSkipBid, page: () => PlacedSkipBid(skip: Get.arguments as SkipModelClass), ),
+    GetPage(name: settings, page: () => const SettingsScreen()),
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
     GetPage(name: bankDetails, page: () => const BankDetailsScreen()),

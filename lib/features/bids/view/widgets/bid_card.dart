@@ -219,10 +219,10 @@ class BidCard extends StatelessWidget {
                       )
                     : SvgPicture.asset(iconPath, height: 24, width: 24),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
+                SizedBox(
+                  width: AppSizer.width * 0.5,
+                  child: MyTextPoppins(
+                      text: title, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Spacer(),
                 MyTextPoppins(
@@ -293,22 +293,24 @@ class BidCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: RichText(
+        maxLines: 2,
         text: TextSpan(
           children: [
             TextSpan(
               text: label,
               style: const TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
             ),
             TextSpan(
               text: value,
-              style: const TextStyle(
+              style:  TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.normal,
                 color: Colors.black54,
+
               ),
             ),
           ],
