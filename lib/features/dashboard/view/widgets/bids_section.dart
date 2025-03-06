@@ -26,103 +26,82 @@ class _BidsSectionState extends State<BidsSection> {
     final providerId =
         currentUserController.providerModel.value?.authInfo?.userId ?? '';
     return StreamBuilder<List<BidModelClass>>(
-        stream: controller.fetchJunkRemovalBids(providerId),
-        builder: (context, snapshot) {
-          var filteredBids = snapshot.data ?? [];
+      stream: controller.fetchJunkRemovalBids(providerId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator()); // Show loading state
+        }
 
-          if (filteredBids.length > 1) {
-            var bid = filteredBids[1];
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     Text('Bids',
-                //         style: GoogleFonts.poppins(
-                //             fontSize: 16, fontWeight: FontWeight.bold)),
-                //     TextButton(
-                //       onPressed: () {
-                //         Get.toNamed(AppRouter.bids);
-                //       },
-                //       child: Text("View All",
-                //           style: TextStyle(
-                //             color: AppColor.black,
-                //             decoration: TextDecoration.underline,
-                //           )),
-                //     ),
-                //   ],
-                // ),
-                GestureDetector(
-                  onTap: () {
-                    Get.toNamed(AppRouter.placeBid, arguments: bid);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(color: Colors.grey.shade300, blurRadius: 3)
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: AppSizer.width * 0.5,
-                              child: MyTextPoppins(
-                                  text: bid.junkType?.capitalize ?? '',
-                                  fontSize: 16,
-                                  maxLines: 1,
-                                  fontWeight: FontWeight.w600),
-                            ),
-                            MyTextPoppins(
-                                text: bid.location?.capitalize ?? '',
-                                color: Colors.grey),
-                          ],
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            Get.toNamed(AppRouter.placeBid, arguments: bid);
-                          },
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColor.mainColor),
-                          child: Text('Bid Now',
-                              style: GoogleFonts.poppins(color: Colors.white)),
-                        ),
-                      ],
-                    ),
-                  ),
+        var filteredBids = snapshot.data ?? [];
+
+        if (filteredBids.isEmpty || filteredBids.length == 1) {
+          return Center(child: Text("No bids available")); // Show message if no bids
+        }
+
+        // Remove the 0th index
+        filteredBids.removeAt(0);
+
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(), // If inside a Column
+          itemCount: filteredBids.length,
+          itemBuilder: (context, index) {
+            var bid = filteredBids[index];
+
+            return GestureDetector(
+              onTap: () {
+                Get.toNamed(AppRouter.placeBid, arguments: bid);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 3)],
                 ),
-              ],
-            );
-          } else {
-            return Container(
-              margin: const EdgeInsets.symmetric(vertical: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(color: Colors.grey.shade300, blurRadius: 3)
-                ],
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: AppSizer.width * 0.5,
+                          child: MyTextPoppins(
+                            text: bid.junkType?.capitalize ?? '',
+                            fontSize: 16,
+                            maxLines: 1,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        MyTextPoppins(
+                          text: bid.location?.capitalize ?? '',
+                          color: Colors.grey,
+                        ),
+                        MyTextPoppins(
+                          text: 'Bid Deadline : ${bid.serviceDate?.capitalize ?? ''}',
+                          color: Colors.grey,
+                        ),
+                      ],
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.placeBid, arguments: bid);
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: AppColor.mainColor),
+                      child: Text(
+                        'Bid Now',
+                        style: GoogleFonts.poppins(color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  MyTextPoppins(
-                      text: 'No Bids Available',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600),
-                ],
-              ),
             );
-          }
-        });
+          },
+        );
+      },
+    );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
@@ -27,7 +28,10 @@ class _BidsScreenState extends State<BidsScreen> {
   @override
   Widget build(BuildContext context) {
     String providerId =
-        currentUserController.providerModel.value?.authInfo?.userId ?? "";
+        currentUserController.providerModel.value?.authInfo?.userId ?? "";//
+
+    // print("------------""Logged-in Provider ID: ${providerId2}""");
+
     return Scaffold(
       appBar: CustomAppBar(
         title: "Quotes",
@@ -49,7 +53,7 @@ class _BidsScreenState extends State<BidsScreen> {
             return Expanded(
               child: controller.showSkipDetails.value
                   ? _buildJunkRemovalList(providerId)
-                  : _buildSkipHireList(),
+                  : _buildSkipHireList(providerId),
             );
           })
         ],
@@ -134,7 +138,7 @@ class _BidsScreenState extends State<BidsScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => PlaceBidScreen(bid: bid),
+                    builder: (context) => PlaceBidScreen(bid: bid,bidedAmount: null,addedNotes: null),
                   ),
                 );
               },
@@ -152,7 +156,7 @@ class _BidsScreenState extends State<BidsScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => PlaceBidScreen(bid: bid),
+                      builder: (context) => PlaceBidScreen(bid: bid,addedNotes: null,bidedAmount: null),
                     ),
                   );
                 },
@@ -165,9 +169,9 @@ class _BidsScreenState extends State<BidsScreen> {
   }
 
   // Skip Hire List
-  Widget _buildSkipHireList() {
+  Widget _buildSkipHireList(String providerId) {
     return StreamBuilder<List<SkipModelClass>>(
-    stream: controller.fetchSkipRequests(),
+    stream: controller.fetchSkipRequests(providerId),
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
         return ListView.builder(

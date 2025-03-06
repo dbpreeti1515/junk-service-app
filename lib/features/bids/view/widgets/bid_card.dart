@@ -11,6 +11,162 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../utils/constants/app_sizes.dart';
+//
+// class ApplyBidCard extends StatelessWidget {
+//   final String bidAmount;
+//   final String iconPath;
+//   final String title;
+//   final String customerName;
+//   final String location;
+//   final String description;
+//   final String date;
+//   final String bidStatus; // ✅ New field for bid status
+//   String? primaryButtonText;
+//   // final String secondaryButtonText;
+//   // final String secondaryButtonIconPath;
+//   // final VoidCallback onSecondaryButtonPressed; // Callback function
+//
+//   ApplyBidCard({
+//     super.key,
+//     required this.bidAmount,
+//     required this.iconPath,
+//     required this.title,
+//     required this.customerName,
+//     required this.location,
+//     required this.description,
+//     required this.date,
+//     required this.bidStatus, // ✅ Add to constructor
+//     this.primaryButtonText,
+//     // required this.secondaryButtonText,
+//     // required this.secondaryButtonIconPath,
+//     // required this.onSecondaryButtonPressed,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Card(
+//       color: AppColor.white,
+//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+//       margin: const EdgeInsets.symmetric(vertical: 8),
+//       child: Padding(
+//         padding: const EdgeInsets.all(12),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             Row(
+//               children: [
+//                 SvgPicture.asset(iconPath, height: 24, width: 24),
+//                 const SizedBox(width: 8),
+//                 Text(
+//                   title,
+//                   style: const TextStyle(
+//                       fontSize: 16, fontWeight: FontWeight.bold),
+//                 ),
+//                 const Spacer(),
+//                 _buildStatusChip(bidStatus), // ✅ Show bid status
+//               ],
+//             ),
+//             const SizedBox(height: 8),
+//             _buildLabelText('Customer Name : ', customerName),
+//             _buildLabelText('Location : ', location),
+//             _buildLabelText('Description : ', description),
+//             _buildLabelText('Service Date : ', date),
+//             _buildLabelText('Bid Amount : ', bidAmount),
+//             const SizedBox(height: 12),
+//             Row(
+//               mainAxisAlignment: MainAxisAlignment.center,
+//               children: [
+//                 const SizedBox(width: 28),
+//                 // OutlinedButton.icon(
+//                 //   onPressed: onSecondaryButtonPressed,
+//                 //   icon: SvgPicture.asset(secondaryButtonIconPath),
+//                 //   label: Text(
+//                 //     secondaryButtonText,
+//                 //     style: GoogleFonts.poppins(
+//                 //       fontSize: 14,
+//                 //       color: AppColor.white,
+//                 //       fontWeight: FontWeight.w600,
+//                 //     ),
+//                 //   ),
+//                 //   style: OutlinedButton.styleFrom(
+//                 //     backgroundColor: AppColor.mainColor,
+//                 //     side: BorderSide(color: AppColor.mainColor),
+//                 //     shape: RoundedRectangleBorder(
+//                 //       borderRadius: BorderRadius.circular(8),
+//                 //     ),
+//                 //   ),
+//                 // ),
+//               ],
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   /// ✅ **Function to display bid status with color**
+//   Widget _buildStatusChip(String status) {
+//     Color statusColor;
+//     switch (status.toLowerCase()) {
+//       case "Accepted":
+//         statusColor = Colors.green;
+//         break;
+//       case "Pending":
+//         statusColor = Colors.orange;
+//         break;
+//       case "Rejected":
+//         statusColor = Colors.red;
+//         break;
+//       default:
+//         statusColor = Colors.grey;
+//     }
+//
+//     return Container(
+//       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+//       decoration: BoxDecoration(
+//         color: statusColor.withOpacity(0.2),
+//         borderRadius: BorderRadius.circular(8),
+//       ),
+//       child: Text(
+//         status.toUpperCase(),
+//         style: GoogleFonts.poppins(
+//           fontSize: 12,
+//           fontWeight: FontWeight.bold,
+//           color: statusColor,
+//         ),
+//       ),
+//     );
+//   }
+//
+//   /// **Reusable function for displaying labels**
+//   Widget _buildLabelText(String label, String value) {
+//     return Padding(
+//       padding: const EdgeInsets.symmetric(vertical: 4.0),
+//       child: RichText(
+//         text: TextSpan(
+//           children: [
+//             TextSpan(
+//               text: label,
+//               style: const TextStyle(
+//                 fontSize: 16,
+//                 fontWeight: FontWeight.w600,
+//                 color: Colors.black,
+//               ),
+//             ),
+//             TextSpan(
+//               text: value,
+//               style: const TextStyle(
+//                 fontSize: 16,
+//                 fontWeight: FontWeight.normal,
+//                 color: Colors.black54,
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class ApplyBidCard extends StatelessWidget {
   final String bidAmount;
@@ -20,11 +176,8 @@ class ApplyBidCard extends StatelessWidget {
   final String location;
   final String description;
   final String date;
-  final String bidStatus; // ✅ New field for bid status
+  final String bidStatus;
   String? primaryButtonText;
-  // final String secondaryButtonText;
-  // final String secondaryButtonIconPath;
-  // final VoidCallback onSecondaryButtonPressed; // Callback function
 
   ApplyBidCard({
     super.key,
@@ -35,17 +188,14 @@ class ApplyBidCard extends StatelessWidget {
     required this.location,
     required this.description,
     required this.date,
-    required this.bidStatus, // ✅ Add to constructor
+    required this.bidStatus,
     this.primaryButtonText,
-    // required this.secondaryButtonText,
-    // required this.secondaryButtonIconPath,
-    // required this.onSecondaryButtonPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColor.white,
+      color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
@@ -57,47 +207,24 @@ class ApplyBidCard extends StatelessWidget {
               children: [
                 SvgPicture.asset(iconPath, height: 24, width: 24),
                 const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
+                // ✅ **Title with ellipsis if too long**
+                Expanded(
+                  child: Text(
+                    title.length > 30 ? "${title.substring(0, 30)}..." : title,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const Spacer(),
                 _buildStatusChip(bidStatus), // ✅ Show bid status
               ],
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name : ', customerName),
             _buildLabelText('Location : ', location),
-            _buildLabelText('Description : ', description),
+            _buildDescription('Description : ', description),
             _buildLabelText('Service Date : ', date),
             _buildLabelText('Bid Amount : ', bidAmount),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(width: 28),
-                // OutlinedButton.icon(
-                //   onPressed: onSecondaryButtonPressed,
-                //   icon: SvgPicture.asset(secondaryButtonIconPath),
-                //   label: Text(
-                //     secondaryButtonText,
-                //     style: GoogleFonts.poppins(
-                //       fontSize: 14,
-                //       color: AppColor.white,
-                //       fontWeight: FontWeight.w600,
-                //     ),
-                //   ),
-                //   style: OutlinedButton.styleFrom(
-                //     backgroundColor: AppColor.mainColor,
-                //     side: BorderSide(color: AppColor.mainColor),
-                //     shape: RoundedRectangleBorder(
-                //       borderRadius: BorderRadius.circular(8),
-                //     ),
-                //   ),
-                // ),
-              ],
-            ),
           ],
         ),
       ),
@@ -108,13 +235,13 @@ class ApplyBidCard extends StatelessWidget {
   Widget _buildStatusChip(String status) {
     Color statusColor;
     switch (status.toLowerCase()) {
-      case "Accepted":
+      case "accepted":
         statusColor = Colors.green;
         break;
-      case "Pending":
+      case "pending":
         statusColor = Colors.orange;
         break;
-      case "Rejected":
+      case "rejected":
         statusColor = Colors.red;
         break;
       default:
@@ -166,7 +293,44 @@ class ApplyBidCard extends StatelessWidget {
       ),
     );
   }
+
+  /// ✅ **Ensures description is no more than 3 lines**
+  Widget _buildDescription(String label, String value) {
+    String trimmedDescription = value;
+
+    // Limit description to approximately 3 lines
+    if (value.length > 100) {
+      trimmedDescription = "${value.substring(0, 100)}...";
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: label,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+            TextSpan(
+              text: trimmedDescription,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.normal,
+                color: Colors.black54,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
+
 
 class BidCard extends StatelessWidget {
   final String iconPath;
