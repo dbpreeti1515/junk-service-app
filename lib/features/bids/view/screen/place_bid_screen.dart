@@ -21,8 +21,12 @@ import '../../../navigation/view/navigation_menu.dart';
 
 class PlaceBidScreen extends StatefulWidget {
   final BidModelClass bid;
+  final String? addedNotes;
+  final String? bidedAmount;
 
-  PlaceBidScreen({super.key, required this.bid});
+  // ✅ Use named parameters
+  PlaceBidScreen({super.key, required this.bid, this.addedNotes, this.bidedAmount});
+//
   final homeScreenController = DashboardController.instance;
 
   @override
@@ -39,6 +43,12 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    notesController.text = widget.addedNotes ?? "";
+    controller.bidAmountController.text = widget.bidedAmount ?? "";
   }
 
   Future<void> placeBid(BuildContext context) async {
@@ -101,7 +111,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         if (data.containsKey('placedBids')) {
           placedBids = List.from(data['placedBids']);
         }
-
+       // print("I am printinf provider id : $providerId ________________________________");
         int existingBidIndex = placedBids.indexWhere(
           (bid) => bid['providerId'] == providerId,
         );
@@ -145,7 +155,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
         // Update provider's document with applied bids
         await providerRef
-            .set({"appliedBids": appliedBids}, SetOptions(merge: true));
+            .set({"appliedBids":
+appliedBids}, SetOptions(merge: true));
 
         MySnackBar.showSuccess(
           title: "Success",
@@ -365,7 +376,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
               SizedBox(height: 12),
               _buildInputField(
-                  "Add Notes", "Add notes here...", notesController),
+                  widget.addedNotes != null ?"Added Notes" : "Add Notes" , "Add notes here...", notesController, widget.addedNotes != null),
 
               SizedBox(height: height * 0.015),
 
@@ -392,6 +403,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                     width: width * 0.4,
                     child: TextField(
                       controller: controller.bidAmountController,
+                      readOnly: widget.addedNotes != null ,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
@@ -411,7 +423,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
               SizedBox(height: height * 0.03),
 
               // Action Buttons
-              Row(
+              widget.addedNotes == null ?  Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   OutlinedButton.icon(
@@ -457,7 +469,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                     ),
                   ),
                 ],
-              ),
+              ) : SizedBox(),
               SizedBox(height: height * 0.03),
             ],
           ),
@@ -567,7 +579,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   }
 
   Widget _buildInputField(
-      String label, String hintText, TextEditingController controller) {
+      String label, String hintText, TextEditingController controller, bool readOnly) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -581,6 +593,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           SizedBox(height: 8),
           TextField(
             controller: controller,
+            readOnly: readOnly,
             maxLines: 3,
             decoration: InputDecoration(
               hintText: hintText,

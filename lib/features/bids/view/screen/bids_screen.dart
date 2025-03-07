@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
@@ -29,9 +28,11 @@ class _BidsScreenState extends State<BidsScreen> {
   @override
   Widget build(BuildContext context) {
     String providerId =
-        currentUserController.providerModel.value?.authInfo?.userId ?? ""; //
+ 
+        currentUserController.providerModel.value?.authInfo?.userId ?? "";//
 
-// print("------------""Logged-in Provider ID: ${providerId2}""");
+    // print("------------""Logged-in Provider ID: ${providerId2}""");
+ 
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -54,7 +55,7 @@ class _BidsScreenState extends State<BidsScreen> {
             return Expanded(
               child: controller.showSkipDetails.value
                   ? _buildJunkRemovalList(providerId)
-                  : _buildSkipHireList(),
+                  : _buildSkipHireList(providerId),
             );
           })
         ],
@@ -139,7 +140,7 @@ class _BidsScreenState extends State<BidsScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => PlaceBidScreen(bid: bid),
+                    builder: (context) => PlaceBidScreen(bid: bid,bidedAmount: null,addedNotes: null),
                   ),
                 );
               },
@@ -157,7 +158,7 @@ class _BidsScreenState extends State<BidsScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => PlaceBidScreen(bid: bid),
+                      builder: (context) => PlaceBidScreen(bid: bid,addedNotes: null,bidedAmount: null),
                     ),
                   );
                 },
@@ -170,26 +171,28 @@ class _BidsScreenState extends State<BidsScreen> {
   }
 
   // Skip Hire List
-  Widget _buildSkipHireList() {
+  Widget _buildSkipHireList(String providerId) {
     return StreamBuilder<List<SkipModelClass>>(
-        stream: controller.fetchSkipRequests(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return ListView.builder(
-              itemCount: 2,
-              itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: CustomShimmer(
-                  height: AppSizer.height * 0.275,
-                  width: AppSizer.width * 0.95,
-                  borderRadius: 12,
-                ),
-              ),
-            );
-          }
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text("No Junk Removal Requests Found"));
-          }
+ 
+    stream: controller.fetchSkipRequests(providerId),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return ListView.builder(
+          itemCount: 2,
+          itemBuilder: (context, index) => Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: CustomShimmer(
+              height: AppSizer.height * 0.275,
+              width: AppSizer.width * 0.95,
+              borderRadius: 12,
+            ),
+          ),
+        );
+      }
+      if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        return const Center(child: Text("No Junk Removal Requests Found"));
+      }
+ 
 
           var filteredBids = snapshot.data ?? [];
 

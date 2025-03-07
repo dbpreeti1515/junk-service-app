@@ -35,19 +35,23 @@ class BidScreenController extends GetxController {
 
       // ✅ Filtering logic
       return bids.where((bid) {
-        print('START Bid ID: ${bid.junkRequestId}');
+ 
+        // print('START Bid ID: ${bid.junkRequestId}');
         bool alreadyBid = bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
-        print('Already Bid: $alreadyBid');
+        // print('Already Bid: $alreadyBid');
+ 
         // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
         bool bidAccepted = bid.acceptedBid != null &&
             bid.acceptedBid!['providerId'] != null &&
             bid.acceptedBid!['providerId'] != providerId;
-        print('Bid Accepted: $bidAccepted');
+ 
+        // print('Bid Accepted: $bidAccepted');
         bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
 
-        print("------bidStatusAccepted ${bidStatusAccepted}");
+        // print("------bidStatusAccepted ${bidStatusAccepted}");
 
-        print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+        // print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+ 
 
         /// Again Fetching Provider data
         // currentUserController.fetchProviderData();
@@ -57,39 +61,40 @@ class BidScreenController extends GetxController {
     });
   }
 
-  // Stream<List<SkipRequests>> fetchSkipHireBids(String providerId) {
-  //   return FirebaseFirestore.instance
-  //       .collection('skipRequests')
-  //       .snapshots()
-  //       .map((snapshot) {
-  //     var skip = snapshot.docs.map((doc) {
-  //       return SkipRequests.fromJson(doc.data() as Map<String, dynamic>, doc.id);
-  //     }).toList();
-  //
-  //     // ✅ Filtering logic
-  //     return skip.where((skip) {
-  //       bool alreadyBid = skip.placedBids.any((b) => b['providerId'] == providerId) ?? false;
-  //       bool bidAccepted = skip.acceptedBid != null &&
-  //           skip.acceptedBid!['providerId'] != null &&
-  //           skip.acceptedBid!['providerId'] != providerId;
-  //       bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
-  //
-  //       /// Again Fetching Provider data
-  //       // currentUserController.fetchProviderData();
-  //       // print('!!!! Provider Fetched Again');
-  //       return !alreadyBid && !bidAccepted && !bidStatusAccepted;
-  //     }).toList();
-  //   });
-  // }
 
-  Stream<List<SkipModelClass>> fetchSkipRequests() {
+
+
+
+  Stream<List<SkipModelClass>> fetchSkipRequests(String providerId) {
   return FirebaseFirestore.instance
       .collection('skipRequests')
       .snapshots()
       .map((snapshot) {
-    return snapshot.docs.map((doc) {
+    var skipBids =  snapshot.docs.map((doc) {
       return SkipModelClass.fromJson(doc.data(), doc.id);
     }).toList();
+
+    return skipBids.where((bid) {
+      print('START Bid ID: ${bid.junkRequestId}');
+      bool alreadyBid = bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+      print('Already Bid: $alreadyBid');
+      // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
+      bool bidAccepted = bid.acceptedBid != null &&
+          bid.acceptedBid!['providerId'] != null &&
+          bid.acceptedBid!['providerId'] != providerId;
+      print('Bid Accepted: $bidAccepted');
+      bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+
+      print("------bidStatusAccepted ${bidStatusAccepted}");
+
+      print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+
+      /// Again Fetching Provider data
+      // currentUserController.fetchProviderData();
+      // print('!!!! Provider Fetched Again');
+      return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+    }).toList();
+
   });
   }
 
@@ -121,7 +126,7 @@ class BidScreenController extends GetxController {
         print('Error: User document does not exist');
         return;
       }
-
+//
       List<dynamic> skipRequests = userDoc.data()?['skip_requests'] ?? [];
 
       print('Fetched skip_requests: $skipRequests');
