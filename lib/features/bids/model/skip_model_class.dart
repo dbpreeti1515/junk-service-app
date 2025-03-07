@@ -166,4 +166,43 @@ class SkipModelClass {
     map['acceptedBid'] = _acceptedBid;
     return map;
   }
+
+  void printSkipModel(SkipModelClass skip) {
+    print("======== Skip Model Details ========");
+    print("Bid Amount: ${skip.bidamount}");
+    print("Bid Status: ${skip.bidstatus}");
+    print("Junk Request ID: ${skip.junkRequestId}");
+    print("Skip Size: ${skip.skipSize}");
+    print("Address: ${skip.address}");
+    print("Service Date: ${skip.serviceDate}");
+    print("Eircode: ${skip.eircode}");
+    print("User ID: ${skip.userId}");
+    print("Skip Request ID: ${skip.skipRequestId}");
+    print("Phone Number: ${skip.phoneNumber}");
+    print("Junk Type: ${skip.junkType}");
+    print("Instruction: ${skip.instruction}");
+    print("Name: ${skip.name}");
+    print("Email: ${skip.email}");
+    print("Status: ${skip.status}");
+    print("Timestamp: ${skip.timestamp}");
+
+    print("\nPlaced Bids:");
+    for (var bid in skip.placedBids) {
+      print("  - $bid");
+    }
+
+    print("\nAccepted Bid:");
+    if (skip.acceptedBid != null && skip.acceptedBid!.isNotEmpty) {
+      skip.acceptedBid!.forEach((key, value) {
+        print("  - $key: $value");
+      });
+    } else {
+      print("  No accepted bid.");
+    }
+
+    print("====================================");
+  }
+
+
+
 }

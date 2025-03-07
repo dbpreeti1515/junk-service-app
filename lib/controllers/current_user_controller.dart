@@ -24,10 +24,10 @@ class CurrentUserController extends GetxController {
     // List<SkipRequests> skipRequests = await fetchSkipRequests(providerId);
 
     // Convert document to ProviderModel
-    // providerModel.value = ProviderModel.fromJson({
-    //   ...?providerDoc.data() as Map<String, dynamic>?,
-    //   'skipRequests': skipRequests.map((e) => e.toJson()).toList(),
-    // });
+    providerModel.value = ProviderModel.fromJson({
+      ...?providerDoc.data() as Map<String, dynamic>?,
+      // 'skipRequests': skipRequests.map((e) => e.toJson()).toList(),
+    });
   }
 
   // Future<List<SkipRequests>> fetchSkipRequests(String providerId) async {

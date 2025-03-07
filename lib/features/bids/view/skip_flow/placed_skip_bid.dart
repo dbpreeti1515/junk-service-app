@@ -19,13 +19,15 @@ import '../../../navigation/view/navigation_menu.dart';
 
 class PlacedSkipBid extends StatefulWidget {
   final SkipModelClass skip;
+  final String? addedNotes;
+  final String? bidedAmount;
 
-  PlacedSkipBid({super.key, required this.skip});
+  PlacedSkipBid({super.key, required this.skip, this.addedNotes, this.bidedAmount});
   final homeScreenController = DashboardController.instance;
 
   @override
   State<PlacedSkipBid> createState() => _PlacedSkipBidState();
-}
+}//
 
 class _PlacedSkipBidState extends State<PlacedSkipBid> {
   final PlacedBidController controller = Get.put(PlacedBidController());
@@ -38,7 +40,11 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
     _pageController.dispose();
     super.dispose();
   }
-
+  @override
+  void initState() {
+    notesController.text = widget.addedNotes ?? "";
+    controller.bidAmountController.text = widget.bidedAmount ?? "";
+  }
   Future<void> placeBid(BuildContext context) async {
     try {
       final dashboardController = Get.find<DashboardController>();
@@ -232,7 +238,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
 
               SizedBox(height: 12),
               _buildInputField(
-                  "Add Notes", "Add notes here...", notesController),
+                  widget.addedNotes != null ?"Added Notes" : "Add Notes" , "Add notes here...", notesController, widget.addedNotes != null),
 
               SizedBox(height: height * 0.015),
 
@@ -260,6 +266,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
                     child: TextField(
                       controller: controller.bidAmountController,
                       keyboardType: TextInputType.number,
+                      readOnly: widget.addedNotes != null ,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
                         hintStyle: GoogleFonts.poppins(
@@ -278,7 +285,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
               SizedBox(height: height * 0.03),
 
               // Action Buttons
-              Row(
+              widget.addedNotes == null ?  Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   OutlinedButton.icon(
@@ -324,7 +331,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
                     ),
                   ),
                 ],
-              ),
+              ) : SizedBox(),
               SizedBox(height: height * 0.03),
             ],
           ),
@@ -437,7 +444,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
   }
 
   Widget _buildInputField(
-      String label, String hintText, TextEditingController controller) {
+      String label, String hintText, TextEditingController controller, bool readOnly) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -451,6 +458,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
           SizedBox(height: 8),
           TextField(
             controller: controller,
+            readOnly: readOnly,
             maxLines: 3,
             decoration: InputDecoration(
               hintText: hintText,

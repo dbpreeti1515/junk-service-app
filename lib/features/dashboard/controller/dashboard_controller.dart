@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 import '../../auth/model/provider_model.dart';
@@ -49,66 +50,129 @@ class DashboardController extends GetxController {
     }
   }
 
-  // ✅ Fetch pending/rejected bids count
+  /// ✅ Fetches the count of pending bids for a given provider.
   Future<void> fetchPendingBids(String providerId) async {
     try {
-      var snapshot = await FirebaseFirestore.instance.collection('junk_requests').get();
+      // Firestore instance
+      final firestore = FirebaseFirestore.instance;
+      final List<String> collections = ['junk_requests', 'skipRequests'];
 
-      if (snapshot.docs.isNotEmpty) {
-        int count = 0;
+      int count = 0;
 
-        for (var doc in snapshot.docs) {
-          var data = doc.data() as Map<String, dynamic>;
+      for (String collection in collections) {
+        var snapshot = await firestore.collection(collection).get();
 
-          bool hasPlacedBid = data['placedBids'] != null &&
-              (data['placedBids'] as List).any((bid) => bid['providerId'] == providerId);
+        if (snapshot.docs.isNotEmpty) {
+          for (var doc in snapshot.docs) {
+            var data = doc.data() as Map<String, dynamic>?;
 
-          bool isPending = data['status'] == "pending";
-          bool isRejected = data['status'] == "accepted" &&
-              data['acceptedBid'] != null &&
-              data['acceptedBid']['providerId'] != providerId;
+            if (data != null) {
+              bool hasPlacedBid = data['placedBids'] != null &&
+                  (data['placedBids'] as List)
+                      .any((bid) => bid['providerId'] == providerId);
 
-          if (hasPlacedBid && (isPending || isRejected)) {
-            count++;
+              bool isPending = data['status'] == "pending";
+              bool isRejected = data['status'] == "accepted" &&
+                  data['acceptedBid'] != null &&
+                  data['acceptedBid']['providerId'] != providerId;
+
+              if (hasPlacedBid && (isPending || isRejected)) {
+                count++;
+              }
+            }
           }
         }
-
-        pendingBidsCount.value = count;
-      } else {
-        pendingBidsCount.value = 0;
       }
+
+      pendingBidsCount.value = count;
     } catch (e) {
-      print("Error fetching pending bids: $e");
+      // debugPrint("❌ Error fetching pending bids: $e");
     }
   }
 
-  // ✅ Fetch jobs in progress count
+
+  /// ✅ Fetches the count of jobs in progress for a given provider...
   Future<void> fetchJobsInProgress(String providerId) async {
     try {
-      var snapshot = await FirebaseFirestore.instance.collection('junk_requests').get();
+      // References to Firestore collections
+      final firestore = FirebaseFirestore.instance;
+      final List<String> collections = ['junk_requests', 'skipRequests'];
 
-      if (snapshot.docs.isNotEmpty) {
-        int count = 0;
+      int count = 0;
 
-        for (var doc in snapshot.docs) {
-          var data = doc.data() as Map<String, dynamic>;
+      for (String collection in collections) {
+        var snapshot = await firestore.collection(collection).get();
 
-          // ✅ Check if the provider's bid was accepted
-          bool isJobInProgress = data['status'] == "accepted" &&
-              data['acceptedBid'] != null &&
-              data['acceptedBid']['providerId'] == providerId;
+        if (snapshot.docs.isNotEmpty) {
+          for (var doc in snapshot.docs) {
+            var data = doc.data() as Map<String, dynamic>?;
 
-          if (isJobInProgress) {
-            count++;
+            if (data != null &&
+                data['status'] == "accepted" &&
+                data['acceptedBid'] != null &&
+                data['acceptedBid']['providerId'] == providerId) {
+              count++;
+            }
           }
         }
-
-        jobsInProgressCount.value = count;
-      } else {
-        jobsInProgressCount.value = 0;
       }
+
+      jobsInProgressCount.value = count;
     } catch (e) {
-      print("Error fetching jobs in progress: $e");
+      // debugPrint("❌ Error fetching jobs in progress: $e");
     }
   }
+
+
+// ✅ Fetch jobs in progress count
+  // Future<void> fetchJobsInProgress(String providerId) async {
+  //   try {
+  //     var snapshot = await FirebaseFirestore.instance.collection('junk_requests').get();
+  //     var snapshot2 = await FirebaseFirestore.instance.collection('skipRequests').get();
+  //     int count = 0;
+  //     if (snapshot.docs.isNotEmpty) {
+  //
+  //       for (var doc in snapshot.docs) {
+  //         var data = doc.data() as Map<String, dynamic>;
+  //
+  //         // ✅ Check if the provider's bid was accepted
+  //         bool isJobInProgress = data['status'] == "accepted" &&
+  //             data['acceptedBid'] != null &&
+  //             data['acceptedBid']['providerId'] == providerId;
+  //
+  //         if (isJobInProgress) {
+  //           count++;
+  //         }
+  //       }
+  //
+  //       jobsInProgressCount.value = count;
+  //     } else {
+  //       jobsInProgressCount.value = 0;
+  //     }
+  //
+  //     if (snapshot2.docs.isNotEmpty) {
+  //       for (var doc in snapshot2.docs) {
+  //         var data = doc.data() as Map<String, dynamic>;
+  //
+  //         // ✅ Check if the provider's bid was accepted
+  //         bool isJobInProgress = data['status'] == "accepted" &&
+  //             data['acceptedBid'] != null &&
+  //             data['acceptedBid']['providerId'] == providerId;
+  //
+  //         if (isJobInProgress) {
+  //           count++;
+  //         }
+  //       }
+  //
+  //
+  //     } else {
+  //       jobsInProgressCount.value = 0;
+  //     }
+  //
+  //     jobsInProgressCount.value = count;
+  //
+  //   } catch (e) {
+  //     print("Error fetching jobs in progress: $e");
+  //   }
+  // }
 }

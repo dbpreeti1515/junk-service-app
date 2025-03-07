@@ -137,7 +137,7 @@ class _ApplyBidsState extends State<ApplyBids> {
 
             return GestureDetector(
               onTap: () {
-                Get.to(() => PlaceBidScreen(bid: bidRequest));
+                Get.to(() => PlaceBidScreen(bid: bidRequest,addedNotes: providerBid['notes'],bidedAmount : providerBid['bidAmount'] ));
               },
               child: ApplyBidCard(
                 bidStatus: bidStatus,
@@ -258,6 +258,7 @@ class _ApplyBidsState extends State<ApplyBids> {
             },
           );
         });
+
   }
 
 //   final skipRequests =
