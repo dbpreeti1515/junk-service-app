@@ -35,19 +35,23 @@ class BidScreenController extends GetxController {
 
       // ✅ Filtering logic
       return bids.where((bid) {
+ 
         // print('START Bid ID: ${bid.junkRequestId}');
         bool alreadyBid = bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         // print('Already Bid: $alreadyBid');
+ 
         // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
         bool bidAccepted = bid.acceptedBid != null &&
             bid.acceptedBid!['providerId'] != null &&
             bid.acceptedBid!['providerId'] != providerId;
+ 
         // print('Bid Accepted: $bidAccepted');
         bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
 
         // print("------bidStatusAccepted ${bidStatusAccepted}");
 
         // print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+ 
 
         /// Again Fetching Provider data
         // currentUserController.fetchProviderData();

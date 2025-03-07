@@ -20,7 +20,21 @@ class SignInController extends GetxController {
 
   // Sign-In Function
   Future<void> signIn(BuildContext context) async {
+    if (isSignIn.value) return;
+
     if (!signInFormKey.currentState!.validate()) return;
+
+    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+      MySnackBar.showError(
+        title: 'Error',
+        message: emailController.text.isEmpty
+            ? passwordController.text.isEmpty
+            ? 'Please enter email and password'
+            : 'Please enter your email'
+            : 'Please enter your password',
+      );
+      return;
+    }
 
     isSignIn.value = true;
 
@@ -81,10 +95,13 @@ class SignInController extends GetxController {
       // Get.offAllNamed(AppRouter.navigation);
 
     } catch (e) {
-      MySnackBar.showError(
-        title: 'Error',
-        message: e.toString(),
-      );
+      if (e.toString().contains('invalid-email')) {
+        MySnackBar.showError(title: 'Error', message: 'Invalid Email');
+      } else if (e.toString().contains('wrong-password')) {
+        MySnackBar.showError(title: 'Error', message: 'Incorrect Password');
+      } else {
+        MySnackBar.showError(title: 'Error', message: 'Enter Valid Credentials');
+      }
       TLoggerHelper.error('Sign-In Error', e);
     } finally {
       isSignIn.value = false;
@@ -108,10 +125,6 @@ class SignInController extends GetxController {
 
       // Get.offAllNamed(AppRouter.navigation);
     } catch (e) {
-      MySnackBar.showError(
-        title: 'Error',
-        message: e.toString(),
-      );
       TLoggerHelper.error('Google Sign-in  Error', e);
     } finally {
       isGoogleSigningIn.value = false;

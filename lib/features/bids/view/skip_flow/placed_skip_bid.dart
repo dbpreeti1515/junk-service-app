@@ -32,8 +32,8 @@ class PlacedSkipBid extends StatefulWidget {
 class _PlacedSkipBidState extends State<PlacedSkipBid> {
   final PlacedBidController controller = Get.put(PlacedBidController());
   TextEditingController notesController = TextEditingController();
-  final PageController _pageController = PageController();
   var isLoading = false.obs;
+
 
   @override
   void dispose() {
@@ -45,6 +45,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
     notesController.text = widget.addedNotes ?? "";
     controller.bidAmountController.text = widget.bidedAmount ?? "";
   }
+ 
   Future<void> placeBid(BuildContext context) async {
     try {
       final dashboardController = Get.find<DashboardController>();
@@ -170,7 +171,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
           title: 'Success', message: 'Bid placed successfully.');
 
       Get.delete<NavigationMenuController>();
-      Get.to(()=> NavigationMenu(selectedIndex: 1));
+      Get.to(() => NavigationMenu(selectedIndex: 1));
     } catch (e) {
       MySnackBar.showError(
         title: "Error",

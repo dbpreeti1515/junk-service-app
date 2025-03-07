@@ -33,7 +33,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
             return _buildJobCard(isLoading: true);
           }
 
-          var filteredBids = snapshot.data!;
+          var filteredBids = snapshot.data ?? [];
 
           if (filteredBids.length > 1) {
             var bid = filteredBids[0];
