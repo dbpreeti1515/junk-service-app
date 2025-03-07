@@ -2,15 +2,18 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
+import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
 import 'package:junk_removal_provider/features/bids/view/widgets/toggle_widget.dart';
 import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bottom_sheet.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
+import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../utils/constants/app_shimmer.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../bids/model/skip_model_class.dart';
+import '../../../bids/view/screen/place_bid_screen.dart';
 import '../../../bids/view/widgets/bid_card.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 
@@ -120,6 +123,17 @@ class _JobsScreenState extends State<JobsScreen> {
           itemBuilder: (context, index) {
             var job = acceptedBids[index];
 
+            // // ✅ Extracting provider's specific bid
+            // var providerBid = job.placedBids.firstWhere(
+            //       (bid) => bid['providerId'] == providerId,
+            //   orElse: () => {}, // If no bid is found, return an empty map
+            // );
+            //
+            // if (providerBid.isEmpty) {
+            //   return SizedBox(); // No bid found for this provider
+            // }
+
+
             return JobCard(
               iconPath: 'assets/icons/furniture_icon.svg',
               title: job.junkType?.capitalize ?? 'Unknown Junk',
@@ -217,36 +231,43 @@ class _JobsScreenState extends State<JobsScreen> {
       itemCount: acceptedBids.length,
       itemBuilder: (context, index) {
         final skipData = acceptedBids[index];
+
+        var notes = acceptedBids[index].acceptedBid?["notes"];
         var bidAmount = acceptedBids[index].acceptedBid?["bidAmount"];
-        return JobCard(
-          isSkip: true,
-          iconPath: ('assets/icons/shed.svg'),
-          title: skipData.skipSize?.capitalize ?? 'Unknown Skip',
-          customerName: skipData.name?.capitalize ?? 'Unknown Skip',
-          location: skipData.address?.capitalizeFirst ?? 'Unknown Skip',
-          date: skipData.serviceDate ?? 'Unknown Skip',
-          // price: skipData.bidamount ?? 'Unknown Skip',
-          price: "€$bidAmount",
-          primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Job Completed',
-          secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
-          onComplete: () {
-            showModalBottomSheet(
-                context: context,
-                builder: (context) {
-                  return CustomBottomSheet(
-                    title:
-                    "You are about to accept ${skipData.name}'s skip hire request for ${skipData.bidamount}.\n Do you want to proceed?",
-                    showButton: true,
-                    otherButtonText: "Cancel",
-                    buttonText: "Accept",
-                    onButtonPressed: () {},
-                    showCrossButton: true,
-                    height: AppSizer.height * 0.3,
-                    autoClose: false,
-                  );
-                });
+        return GestureDetector(
+          onTap: () {
+            Get.to(() => PlacedSkipBid(skip: skipData,addedNotes: notes,bidedAmount : bidAmount ));
           },
+          child: JobCard(
+            isSkip: true,
+            iconPath: ('assets/icons/shed.svg'),
+            title: skipData.skipSize?.capitalize ?? 'Unknown Skip',
+            customerName: skipData.name?.capitalize ?? 'Unknown Skip',
+            location: skipData.address?.capitalizeFirst ?? 'Unknown Skip',
+            date: skipData.serviceDate ?? 'Unknown Skip',
+            // price: skipData.bidamount ?? 'Unknown Skip',
+            price:  "€$bidAmount",
+            primaryButtonText: 'Cancel',
+            secondaryButtonText: 'Job Completed',
+            secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
+            onComplete: () {
+              showModalBottomSheet(
+                  context: context,
+                  builder: (context) {
+                    return CustomBottomSheet(
+                      title:
+                      "You are about to accept ${skipData.name}'s skip hire request for ${skipData.bidamount}.\n Do you want to proceed?",
+                      showButton: true,
+                      otherButtonText: "Cancel",
+                      buttonText: "Accept",
+                      onButtonPressed: () {},
+                      showCrossButton: true,
+                      height: AppSizer.height * 0.3,
+                      autoClose: false,
+                    );
+                  });
+            },
+          ),
         );
       },
     );
