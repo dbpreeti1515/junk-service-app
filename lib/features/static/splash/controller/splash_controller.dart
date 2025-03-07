@@ -24,6 +24,7 @@ class SplashController extends GetxController {
 
         if (userDoc.exists) {
           // log('Provider doc exists: ${userDoc.data()}');
+          print("----- USER ID ---- ${userDoc.id}");
           // Check if the profileComplete field exists in Firestore
           bool status = userDoc['status'] ?? false;
           print('Is profile complete: $status');
@@ -52,7 +53,7 @@ class SplashController extends GetxController {
         Get.offNamed(AppRouter.onBoarding);
       } else {
         bool isloggedIn = await AuthRepository().isUserLoggedIn();
-        print("isloggedIn $isloggedIn");
+        print("~~~~~~~~isloggedIn $isloggedIn");
         if (isloggedIn) {
           bool status = await statusCheck();
           if (status) {
