@@ -30,6 +30,31 @@ class SignupController extends GetxController {
   Future<void> signUp(BuildContext context) async {
     if (!signUpFormKey.currentState!.validate()) return;
 
+    if (nameController.text.isEmpty &&
+        passwordController.text.isEmpty &&
+        confirmPasswordController.text.isEmpty &&
+        emailController.text.isEmpty &&
+        phoneController.text.isEmpty) {
+      MySnackBar.showError(
+          title: 'Error', message: 'Please enter all the required fields');
+    } else if (nameController.text.isEmpty) {
+      MySnackBar.showError(title: 'Error', message: 'UUPlease enter your name');
+    } else if (emailController.text.isEmpty) {
+      MySnackBar.showError(title: 'Error', message: 'Please enter your email');
+    } else if (phoneController.text.isEmpty) {
+      MySnackBar.showError(
+          title: 'Error', message: 'Please enter your phone number');
+    } else if (passwordController.text.isEmpty) {
+      MySnackBar.showError(
+          title: 'Error', message: 'Please enter your password');
+    } else if (confirmPasswordController.text.isEmpty) {
+      MySnackBar.showError(
+          title: 'Error', message: 'Please confirm your password');
+    } else if (phoneController.text.isEmpty) {
+      MySnackBar.showError(
+          title: 'Error', message: 'Please enter your phone number');
+    }
+
     isSigningUp.value = true;
 
     try {
@@ -74,10 +99,6 @@ class SignupController extends GetxController {
         });
       });
     } catch (e) {
-      MySnackBar.showError(
-        title: 'Error',
-        message: e.toString(),
-      );
       TLoggerHelper.error('Sign-Up Error', e);
     } finally {
       isSigningUp.value = false;

@@ -1,12 +1,19 @@
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../data/datasources/local/user_prefrence.dart';
+import '../../../../data/notification/services/notification_services.dart';
 import '../../../../utils/routing/router.dart';
 import '../../../auth/repositories/auth_repository.dart';
 
 class SplashController extends GetxController {
+
+
+  String deviceToken = '';
+
   Future<bool> statusCheck() async {
     try {
       var user = FirebaseAuth.instance.currentUser;
@@ -69,9 +76,28 @@ class SplashController extends GetxController {
     });
   }
 
+  Future<void> initializeNotifications(BuildContext context) async {
+    try {
+      deviceToken = await NotificationService().getToken() ?? '';
+      print(
+          "____________________________________DEVICE TOKEN____________________________________");
+      print(deviceToken);
+      if (kDebugMode) {
+        print("Device Token: $deviceToken");
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("Error getting device token: $e");
+      }
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
     startingPoint();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      initializeNotifications(Get.context!);
+    });
   }
 }

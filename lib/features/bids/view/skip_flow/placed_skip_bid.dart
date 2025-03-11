@@ -36,11 +36,6 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
 
 
   @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-  @override
   void initState() {
     notesController.text = widget.addedNotes ?? "";
     controller.bidAmountController.text = widget.bidedAmount ?? "";
