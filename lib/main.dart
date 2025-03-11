@@ -1,26 +1,40 @@
-import 'package:flutter/foundation.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:device_preview/device_preview.dart';
 import 'package:loader_overlay/loader_overlay.dart';
+import 'data/notification/services/notification_services.dart';
 import 'utils/constants/app_colors.dart';
 import 'utils/constants/app_sizes.dart';
-import 'utils/routing/router.dart'; // Import 2Device Preview
+import 'utils/routing/router.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  final notificationService = NotificationService();
+  notificationService.initialize();
+  notificationService.showNotification(message.data);
+  print("Background Message: ${message.data}");
+  final context = navigatorKey.currentContext;
+  if (context != null) {
+    // context.pushNamed(AppRoute.notification.name);
+    //context.push(AppRoutes.NOTIFICATION_SCREEN);
+  }
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  runApp(
-    DevicePreview(
-      enabled: false,
-      // enabled: true,
-      // enabled: !kReleaseMode,
-      builder: (context) => const MyApp(),
-    ),
-  );
+  final notificationService = NotificationService();
+  notificationService.initialize();
+  notificationService.getToken();
+
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -44,6 +58,7 @@ class MyApp extends StatelessWidget {
         useInheritedMediaQuery: true,
         title: 'Junk Removal',
         debugShowCheckedModeBanner: false,
+        navigatorKey: navigatorKey,
         theme: ThemeData(
           scaffoldBackgroundColor: AppColor.white,
           colorScheme: ColorScheme.light(
@@ -53,8 +68,6 @@ class MyApp extends StatelessWidget {
         ),
         initialRoute: AppRouter.splash,
         getPages: AppRouter.routes,
-        // locale: DevicePreview.locale(context), // Add locale support
-        // builder: DevicePreview.appBuilder, // Add Device Preview builder
       ),
     );
   }
