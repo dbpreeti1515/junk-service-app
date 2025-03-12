@@ -79,7 +79,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
           ],
         ),
         body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -193,7 +193,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
               ),
 
               SizedBox(
-                height: AppSizer.height,
+                height: AppSizer.height * 0.58,
                 child: TabBarView(
                   controller: _tabController,
                   children: [
@@ -236,7 +236,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
           crossAxisCount: 3,
           mainAxisSpacing: 12,
           crossAxisSpacing: 4,
-          childAspectRatio: 3 / 4,
+          childAspectRatio: 3 / 3,
         ),
         itemBuilder: (context, index) {
           final service = filteredServices[index]; // Get from filtered list
@@ -844,10 +844,21 @@ Widget _buildReviewCard(Reviews review) {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundImage:
-                  NetworkImage(review.profilePic ?? AppList.dummyProfile),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(100),
+              child: ChatCacheImage(
+                image: review.profilePic ?? '',
+                width: AppSizer.width * 0.1,
+                height: AppSizer.width * 0.1,
+                isNetworkImage: false,
+                emptyWidget: ChatCacheImage(
+                  image: AppList.dummyProfile,
+                  width: AppSizer.width * 0.1,
+                  height: AppSizer.width * 0.1,
+                  isNetworkImage: true,
+                ),
+                fit: BoxFit.cover,
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(

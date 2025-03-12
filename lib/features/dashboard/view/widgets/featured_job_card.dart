@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_list.dart';
 import 'package:junk_removal_provider/utils/constants/app_shimmer.dart';
@@ -35,11 +36,12 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
 
           var filteredBids = snapshot.data ?? [];
 
-          if (filteredBids.length > 1) {
+          if (filteredBids.isNotEmpty) {
             var bid = filteredBids[0];
             return GestureDetector(
               onTap: () {
-                Get.toNamed(AppRouter.placeBid, arguments: bid);
+                Get.to(() => PlaceBidScreen(
+                    bid: bid, addedNotes: null, bidedAmount: null));
               },
               child: _buildJobCard(isLoading: false, bid: bid),
             );
@@ -167,11 +169,14 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
               if (!isLoading)
                 OutlinedButton.icon(
                   onPressed: () {
-                    Get.toNamed(AppRouter.placeBid, arguments: bid);
+                    Get.to(() => PlaceBidScreen(
+                        bid: bid as BidModelClass,
+                        addedNotes: null,
+                        bidedAmount: null));
                   },
                   icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
                   label: Text(
-                    'Place Bid',
+                    'Place Quote',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       color: AppColor.mainColor,

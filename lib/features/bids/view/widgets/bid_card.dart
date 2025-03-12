@@ -194,9 +194,19 @@ class ApplyBidCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColor.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 6,
+            // spreadRadius: 2,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -211,7 +221,8 @@ class ApplyBidCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title.length > 30 ? "${title.substring(0, 30)}..." : title,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -331,7 +342,6 @@ class ApplyBidCard extends StatelessWidget {
   }
 }
 
-
 class BidCard extends StatelessWidget {
   final String iconPath;
   final String title;
@@ -364,9 +374,19 @@ class BidCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: AppColor.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColor.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 6,
+            // spreadRadius: 2,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -399,9 +419,10 @@ class BidCard extends StatelessWidget {
             const SizedBox(height: 8),
             _buildLabelText('Customer Name : ', customerName),
             _buildLabelText('Location : ', location),
-            isSkip
-                ? SizedBox()
-                : _buildLabelText('Description : ', description ?? ''),
+            // isSkip
+            //     ? SizedBox()
+            //     :
+            _buildLabelText('Description : ', description ?? ''),
             _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
             Row(
@@ -470,11 +491,10 @@ class BidCard extends StatelessWidget {
             ),
             TextSpan(
               text: value,
-              style:  TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.normal,
                 color: Colors.black54,
-
               ),
             ),
           ],
@@ -516,9 +536,19 @@ class JobCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: AppColor.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColor.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 6,
+            // spreadRadius: 2,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),

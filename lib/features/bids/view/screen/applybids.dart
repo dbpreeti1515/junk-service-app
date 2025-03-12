@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
@@ -137,7 +138,10 @@ class _ApplyBidsState extends State<ApplyBids> {
 
             return GestureDetector(
               onTap: () {
-                Get.to(() => PlaceBidScreen(bid: bidRequest,addedNotes: providerBid['notes'],bidedAmount : providerBid['bidAmount'] ));
+                Get.to(() => PlaceBidScreen(
+                    bid: bidRequest,
+                    addedNotes: providerBid['notes'],
+                    bidedAmount: providerBid['bidAmount']));
               },
               child: ApplyBidCard(
                 bidStatus: bidStatus,
@@ -210,7 +214,11 @@ class _ApplyBidsState extends State<ApplyBids> {
           }).toList();
 
           if (providerBids.isEmpty) {
-            return const Center(child: Text("No bids placed yet."));
+            return Center(
+                child: MyTextPoppins(
+              text: "No bids placed yet.",
+              fontSize: AppSizer.fontSize14,
+            ));
           }
 
           return ListView.builder(
@@ -258,7 +266,6 @@ class _ApplyBidsState extends State<ApplyBids> {
             },
           );
         });
-
   }
 
 //   final skipRequests =
