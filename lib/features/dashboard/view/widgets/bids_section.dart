@@ -28,14 +28,29 @@ class _BidsSectionState extends State<BidsSection> {
     return StreamBuilder<List<BidModelClass>>(
       stream: controller.fetchJunkRemovalBids(providerId),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator()); // Show loading state
-        }
-
         var filteredBids = snapshot.data ?? [];
 
         if (filteredBids.isEmpty || filteredBids.length == 1) {
-          return Center(child: Text("No bids available")); // Show message if no bids
+          return Container(
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(color: Colors.grey.shade300, blurRadius: 3)
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                MyTextPoppins(
+                    text: 'No More Quotes Available',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600),
+              ],
+            ),
+          );
         }
 
         // Remove the 0th index
@@ -58,7 +73,9 @@ class _BidsSectionState extends State<BidsSection> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(8),
-                  boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 3)],
+                  boxShadow: [
+                    BoxShadow(color: Colors.grey.shade300, blurRadius: 3)
+                  ],
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -80,7 +97,8 @@ class _BidsSectionState extends State<BidsSection> {
                           color: Colors.grey,
                         ),
                         MyTextPoppins(
-                          text: 'Bid Deadline : ${bid.serviceDate?.capitalize ?? ''}',
+                          text:
+                              'Bid Deadline : ${bid.serviceDate?.capitalize ?? ''}',
                           color: Colors.grey,
                         ),
                       ],
@@ -89,7 +107,8 @@ class _BidsSectionState extends State<BidsSection> {
                       onPressed: () {
                         Get.toNamed(AppRouter.placeBid, arguments: bid);
                       },
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColor.mainColor),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColor.mainColor),
                       child: Text(
                         'Bid Now',
                         style: GoogleFonts.poppins(color: Colors.white),

@@ -11,6 +11,7 @@ import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_shimmer.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../auth/model/provider_model.dart';
+import '../skip_flow/placed_skip_bid.dart';
 import '../widgets/bid_card.dart';
 import '../widgets/toggle_widget.dart';
 
@@ -28,11 +29,9 @@ class _BidsScreenState extends State<BidsScreen> {
   @override
   Widget build(BuildContext context) {
     String providerId =
- 
-        currentUserController.providerModel.value?.authInfo?.userId ?? "";//
+        currentUserController.providerModel.value?.authInfo?.userId ?? ""; //
 
     // print("------------""Logged-in Provider ID: ${providerId2}""");
- 
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -140,7 +139,8 @@ class _BidsScreenState extends State<BidsScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => PlaceBidScreen(bid: bid,bidedAmount: null,addedNotes: null),
+                    builder: (context) => PlaceBidScreen(
+                        bid: bid, bidedAmount: null, addedNotes: null),
                   ),
                 );
               },
@@ -158,7 +158,8 @@ class _BidsScreenState extends State<BidsScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => PlaceBidScreen(bid: bid,addedNotes: null,bidedAmount: null),
+                      builder: (context) => PlaceBidScreen(
+                          bid: bid, addedNotes: null, bidedAmount: null),
                     ),
                   );
                 },
@@ -173,26 +174,24 @@ class _BidsScreenState extends State<BidsScreen> {
   // Skip Hire List
   Widget _buildSkipHireList(String providerId) {
     return StreamBuilder<List<SkipModelClass>>(
- 
-    stream: controller.fetchSkipRequests(providerId),
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return ListView.builder(
-          itemCount: 2,
-          itemBuilder: (context, index) => Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: CustomShimmer(
-              height: AppSizer.height * 0.275,
-              width: AppSizer.width * 0.95,
-              borderRadius: 12,
-            ),
-          ),
-        );
-      }
-      if (!snapshot.hasData || snapshot.data!.isEmpty) {
-        return const Center(child: Text("No Junk Removal Requests Found"));
-      }
- 
+        stream: controller.fetchSkipRequests(providerId),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return ListView.builder(
+              itemCount: 2,
+              itemBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: CustomShimmer(
+                  height: AppSizer.height * 0.275,
+                  width: AppSizer.width * 0.95,
+                  borderRadius: 12,
+                ),
+              ),
+            );
+          }
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text("No Junk Removal Requests Found"));
+          }
 
           var filteredBids = snapshot.data ?? [];
 
@@ -204,7 +203,8 @@ class _BidsScreenState extends State<BidsScreen> {
               print('Skip Data: $skipData');
               return GestureDetector(
                 onTap: () {
-                  Get.toNamed(AppRouter.placedSkipBid, arguments: skipData);
+                  Get.to(() => PlacedSkipBid(
+                      skip: skipData, addedNotes: null, bidedAmount: null));
                 },
                 child: BidCard(
                   isSkip: true,
@@ -213,12 +213,14 @@ class _BidsScreenState extends State<BidsScreen> {
                   customerName: skipData.name?.capitalize ?? '',
                   location: skipData.address?.capitalize ?? '',
                   date: skipData.serviceDate ?? '',
+                  description: skipData.instruction?.capitalizeFirst ,
                   // price: "${skipData.price}" ?? '',
                   primaryButtonText: 'Cancel',
                   secondaryButtonText: 'Place Quote',
                   secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
                   onSecondaryButtonPressed: () {
-                    Get.toNamed(AppRouter.placedSkipBid, arguments: skipData);
+                    Get.to(() => PlacedSkipBid(
+                        skip: skipData, addedNotes: null, bidedAmount: null));
                   },
                 ),
               );

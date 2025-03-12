@@ -96,8 +96,8 @@ class SplashController extends GetxController {
   void onInit() {
     super.onInit();
     startingPoint();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      initializeNotifications(Get.context!);
-    });
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     initializeNotifications(Get.context!);
+  //   });
   }
 }

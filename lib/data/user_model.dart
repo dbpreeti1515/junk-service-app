@@ -1,7 +1,7 @@
 class UserModel {
   UserModel({
     bool? isRegistered,
-    List<SkipRequests>? skipRequests,
+    List<String>? skipRequests,
     List<String>? junkRequestRaised,
     AuthInfo? authInfo,
   }) {
@@ -13,25 +13,22 @@ class UserModel {
 
   UserModel.fromJson(dynamic json) {
     _isRegistered = json['isRegistered'];
-    if (json['skip_requests'] != null) {
-      _skipRequests = [];
-      json['skip_requests'].forEach((v) {
-        _skipRequests?.add(SkipRequests.fromJson(v));
-      });
-    }
+    _skipRequests = json['skip_requests'] != null
+        ? json['skip_requests'].cast<String>()
+        : [];
     _junkRequestRaised = json['junk_request_raised'] != null
         ? json['junk_request_raised'].cast<String>()
         : [];
     _authInfo =
-    json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
+        json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
   }
   bool? _isRegistered;
-  List<SkipRequests>? _skipRequests;
+  List<String>? _skipRequests;
   List<String>? _junkRequestRaised;
   AuthInfo? _authInfo;
   UserModel copyWith({
     bool? isRegistered,
-    List<SkipRequests>? skipRequests,
+    List<String>? skipRequests,
     List<String>? junkRequestRaised,
     AuthInfo? authInfo,
   }) =>
@@ -42,16 +39,14 @@ class UserModel {
         authInfo: authInfo ?? _authInfo,
       );
   bool? get isRegistered => _isRegistered;
-  List<SkipRequests>? get skipRequests => _skipRequests;
+  List<String>? get skipRequests => _skipRequests;
   List<String>? get junkRequestRaised => _junkRequestRaised;
   AuthInfo? get authInfo => _authInfo;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
     map['isRegistered'] = _isRegistered;
-    if (_skipRequests != null) {
-      map['skip_requests'] = _skipRequests?.map((v) => v.toJson()).toList();
-    }
+    map['skip_requests'] = _skipRequests;
     map['junk_request_raised'] = _junkRequestRaised;
     if (_authInfo != null) {
       map['authInfo'] = _authInfo?.toJson();
@@ -168,80 +163,6 @@ class CreatedAt {
     final map = <String, dynamic>{};
     map['seconds'] = _seconds;
     map['nanoseconds'] = _nanoseconds;
-    return map;
-  }
-}
-
-class SkipRequests {
-  SkipRequests({
-    String? skipSize,
-    String? skipRequestId,
-    String? serviceDate,
-    String? price,
-    String? companyName,
-    String? location,
-    String? status,
-  }) {
-    _skipSize = skipSize;
-    _skipRequestId = skipRequestId;
-    _serviceDate = serviceDate;
-    _price = price;
-    _companyName = companyName;
-    _location = location;
-    _status = status;
-  }
-
-  SkipRequests.fromJson(dynamic json) {
-    _skipSize = json['skipSize'];
-    _skipRequestId = json['skipRequestId'];
-    _serviceDate = json['serviceDate'];
-    _price = json['price'];
-    _companyName = json['companyName'];
-    _location = json['location'];
-    _status = json['status'];
-  }
-  String? _skipSize;
-  String? _skipRequestId;
-  String? _serviceDate;
-  String? _price;
-  String? _companyName;
-  String? _location;
-  String? _status;
-  SkipRequests copyWith({
-    String? skipSize,
-    String? skipRequestId,
-    String? serviceDate,
-    String? price,
-    String? companyName,
-    String? location,
-    String? status,
-  }) =>
-      SkipRequests(
-        skipSize: skipSize ?? _skipSize,
-        skipRequestId: skipRequestId ?? _skipRequestId,
-        serviceDate: serviceDate ?? _serviceDate,
-        price: price ?? _price,
-        companyName: companyName ?? _companyName,
-        location: location ?? _location,
-        status: status ?? _status,
-      );
-  String? get skipSize => _skipSize;
-  String? get skipRequestId => _skipRequestId;
-  String? get serviceDate => _serviceDate;
-  String? get price => _price;
-  String? get companyName => _companyName;
-  String? get location => _location;
-  String? get status => _status;
-
-  Map<String, dynamic> toJson() {
-    final map = <String, dynamic>{};
-    map['skipSize'] = _skipSize;
-    map['skipRequestId'] = _skipRequestId;
-    map['serviceDate'] = _serviceDate;
-    map['price'] = _price;
-    map['companyName'] = _companyName;
-    map['location'] = _location;
-    map['status'] = _status;
     return map;
   }
 }

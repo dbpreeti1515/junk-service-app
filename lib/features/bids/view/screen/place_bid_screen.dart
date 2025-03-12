@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
 import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
 import 'package:junk_removal_provider/features/navigation/controller/navigation_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
@@ -25,7 +26,8 @@ class PlaceBidScreen extends StatefulWidget {
   final String? bidedAmount;
 
   // ✅ Use named parameters
-  PlaceBidScreen({super.key, required this.bid, this.addedNotes, this.bidedAmount});
+  PlaceBidScreen(
+      {super.key, required this.bid, this.addedNotes, this.bidedAmount});
 //
   final homeScreenController = DashboardController.instance;
 
@@ -37,6 +39,9 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   final PlacedBidController controller = Get.put(PlacedBidController());
   TextEditingController notesController = TextEditingController();
   final PageController _pageController = PageController();
+  final NotificationController notificationController =
+      Get.put(NotificationController());
+
   var isLoading = false.obs;
 
   @override
@@ -52,6 +57,12 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   }
 
   Future<void> placeBid(BuildContext context) async {
+    await notificationController.sendPushNotification(
+        token:
+            'fd43WcoLT_yEWhNGB2UUMZ:APA91bGUbPfOsrVKmn6cB9g0Yx_H7JMi8hzWP7JYiaBQpLBlNHLcqTVrbHoUTnsJKqCZMcEPsOaNqahlyuOmJQHhFRoDP1Kti8-rYqbhTTzHj8Zb2jwjApQ',
+        title: 'Bid Placed',
+        body: 'Congrats You have placed a bid');
+
     try {
       final dashboardController = Get.find<DashboardController>();
 
@@ -111,7 +122,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         if (data.containsKey('placedBids')) {
           placedBids = List.from(data['placedBids']);
         }
-       // print("I am printinf provider id : $providerId ________________________________");
+        // print("I am printinf provider id : $providerId ________________________________");
         int existingBidIndex = placedBids.indexWhere(
           (bid) => bid['providerId'] == providerId,
         );
@@ -155,8 +166,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
         // Update provider's document with applied bids
         await providerRef
-            .set({"appliedBids":
-appliedBids}, SetOptions(merge: true));
+            .set({"appliedBids": appliedBids}, SetOptions(merge: true));
 
         MySnackBar.showSuccess(
           title: "Success",
@@ -376,7 +386,10 @@ appliedBids}, SetOptions(merge: true));
 
               SizedBox(height: 12),
               _buildInputField(
-                  widget.addedNotes != null ?"Added Notes" : "Add Notes" , "Add notes here...", notesController, widget.addedNotes != null),
+                  widget.addedNotes != null ? "Added Notes" : "Add Notes",
+                  "Add notes here...",
+                  notesController,
+                  widget.addedNotes != null),
 
               SizedBox(height: height * 0.015),
 
@@ -403,7 +416,7 @@ appliedBids}, SetOptions(merge: true));
                     width: width * 0.4,
                     child: TextField(
                       controller: controller.bidAmountController,
-                      readOnly: widget.addedNotes != null ,
+                      readOnly: widget.addedNotes != null,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
@@ -423,53 +436,55 @@ appliedBids}, SetOptions(merge: true));
               SizedBox(height: height * 0.03),
 
               // Action Buttons
-              widget.addedNotes == null ?  Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => Get.back(),
-                    icon: SvgPicture.asset(AppImages.cancelIcon),
-                    label: Text(
-                      'Cancel',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.mainColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 30),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      isLoading.value = true;
-                      await placeBid(context); // Place the bid
-                      isLoading.value = false;
-                    },
-                    icon: SvgPicture.asset('assets/icons/place_bid.svg'),
-                    label: Text(
-                      'Place Bid',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColor.mainColor,
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ],
-              ) : SizedBox(),
+              widget.addedNotes == null
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => Get.back(),
+                          icon: SvgPicture.asset(AppImages.cancelIcon),
+                          label: Text(
+                            'Cancel',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: AppColor.mainColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: AppColor.mainColor),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 30),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            isLoading.value = true;
+                            await placeBid(context); // Place the bid
+                            isLoading.value = false;
+                          },
+                          icon: SvgPicture.asset('assets/icons/place_bid.svg'),
+                          label: Text(
+                            'Place Bid',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: AppColor.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColor.mainColor,
+                            side: BorderSide(color: AppColor.mainColor),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : SizedBox(),
               SizedBox(height: height * 0.03),
             ],
           ),
@@ -578,8 +593,8 @@ appliedBids}, SetOptions(merge: true));
     );
   }
 
-  Widget _buildInputField(
-      String label, String hintText, TextEditingController controller, bool readOnly) {
+  Widget _buildInputField(String label, String hintText,
+      TextEditingController controller, bool readOnly) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(

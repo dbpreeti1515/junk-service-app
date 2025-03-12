@@ -87,6 +87,7 @@ class ChatController extends GetxController {
 
           // Fetch the sender user's details
           final sender = await chatUserRepo.getSenderById(participant.userId);
+
           if (sender != null) {
             // Calculate unread message count
             int unreadedCount = await chatRepository
