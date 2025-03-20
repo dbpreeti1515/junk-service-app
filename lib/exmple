@@ -1014,3 +1014,46 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
 ////
 
 
+/// Updating the function to match the eir-code prefix
+  Stream<List<SkipModelClass>> fetchSkipRequests(String providerId) {
+    var provider = currentUserController.providerModel.value;
+    String? providerEircode = provider?.businessInfo?.eirCode;
+
+    if (providerEircode == null || providerEircode.length < 3) {
+      return Stream.value([]); // Return empty stream if eircode is invalid
+    }
+
+    String eircodePrefix =
+        providerEircode.substring(0, 3); // Get first 3 characters
+
+    return FirebaseFirestore.instance
+        .collection('skipRequests')
+        .where('eircode', isGreaterThanOrEqualTo: eircodePrefix)
+        .where('eircode',
+            isLessThan: eircodePrefix + '\uf8ff') // Unicode trick for range
+        .snapshots()
+        .map((snapshot) {
+      var skipBids = snapshot.docs.map((doc) {
+        return SkipModelClass.fromJson(doc.data(), doc.id);
+      }).toList();
+
+      return skipBids.where((bid) {
+        print('START Bid ID: ${bid.junkRequestId}');
+        bool alreadyBid =
+            bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+        print('Already Bid: $alreadyBid');
+
+        bool bidAccepted = bid.acceptedBid != null &&
+            bid.acceptedBid!['providerId'] != null &&
+            bid.acceptedBid!['providerId'] != providerId;
+        print('Bid Accepted: $bidAccepted');
+
+        bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+        print("------bidStatusAccepted $bidStatusAccepted");
+
+        print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+
+        return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+      }).toList();
+    });
+  }

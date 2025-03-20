@@ -23,6 +23,10 @@ class FeaturedJobCard extends StatefulWidget {
 class _FeaturedJobCardState extends State<FeaturedJobCard> {
   final BidScreenController controller = Get.put(BidScreenController());
   final CurrentUserController currentUserController = Get.find();
+
+  String dummyProfile =
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjqwCFW58n2LWqPt-A7VBRtAYcMPai1S91ZuxV-hJlANYNILVbk1ABfXP6hk5FRwbWYI0&usqp=CAU';
+
   @override
   Widget build(BuildContext context) {
     String providerId =
@@ -36,14 +40,24 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
 
           var filteredBids = snapshot.data ?? [];
 
+          // print("Snapshot Data: ${snapshot.data}");
+          print("Filtered Bids Length: ${filteredBids.length}");
+          print("------ filter bid length ${filteredBids.length.toString()}");
+
           if (filteredBids.isNotEmpty) {
             var bid = filteredBids[0];
+
+            String imageUrl = (bid.images != null && bid.images!.isNotEmpty)
+                ? bid.images![0]
+                : dummyProfile;
+
             return GestureDetector(
               onTap: () {
                 Get.to(() => PlaceBidScreen(
                     bid: bid, addedNotes: null, bidedAmount: null));
               },
-              child: _buildJobCard(isLoading: false, bid: bid),
+              child:
+                  _buildJobCard(isLoading: false, bid: bid, imageUrl: imageUrl),
             );
           } else {
             return _buildEmptyJobCard();
@@ -51,7 +65,11 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
         });
   }
 
-  Widget _buildJobCard({required bool isLoading, BidModelClass? bid}) {
+  Widget _buildJobCard({
+    required bool isLoading,
+    BidModelClass? bid,
+    String? imageUrl,
+  }) {
     final height = MediaQuery.of(context).size.height;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
@@ -101,10 +119,9 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                   ),
                 ),
                 Image.network(
-                  bid?.images![0] ?? '',
+                  imageUrl ?? dummyProfile,
                   fit: BoxFit.cover,
                   width: double.infinity,
-                  // height: 180,
                   height: height * 0.225,
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) {

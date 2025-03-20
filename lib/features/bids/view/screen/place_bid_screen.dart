@@ -57,11 +57,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   }
 
   Future<void> placeBid(BuildContext context) async {
-    await notificationController.sendPushNotification(
-        token:
-            'fd43WcoLT_yEWhNGB2UUMZ:APA91bGUbPfOsrVKmn6cB9g0Yx_H7JMi8hzWP7JYiaBQpLBlNHLcqTVrbHoUTnsJKqCZMcEPsOaNqahlyuOmJQHhFRoDP1Kti8-rYqbhTTzHj8Zb2jwjApQ',
-        title: 'Bid Placed',
-        body: 'Congrats You have placed a bid');
+    // await notificationController.sendPushNotification(
+    //     token:
+    //         'fd43WcoLT_yEWhNGB2UUMZ:APA91bGUbPfOsrVKmn6cB9g0Yx_H7JMi8hzWP7JYiaBQpLBlNHLcqTVrbHoUTnsJKqCZMcEPsOaNqahlyuOmJQHhFRoDP1Kti8-rYqbhTTzHj8Zb2jwjApQ',
+    //     title: 'Bid Placed',
+    //     body: 'Congrats You have placed a bid');
 
     try {
       final dashboardController = Get.find<DashboardController>();

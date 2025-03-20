@@ -3,11 +3,13 @@ class UserModel {
     bool? isRegistered,
     List<String>? skipRequests,
     List<String>? junkRequestRaised,
+    List<String>? fcmTokens,
     AuthInfo? authInfo,
   }) {
     _isRegistered = isRegistered;
     _skipRequests = skipRequests;
     _junkRequestRaised = junkRequestRaised;
+    _fcmTokens = fcmTokens;
     _authInfo = authInfo;
   }
 
@@ -16,31 +18,34 @@ class UserModel {
     _skipRequests = json['skip_requests'] != null
         ? json['skip_requests'].cast<String>()
         : [];
-    _junkRequestRaised = json['junk_request_raised'] != null
-        ? json['junk_request_raised'].cast<String>()
+    _fcmTokens = json['fcmTokens'] != null
+        ? json['fcmTokens'].cast<String>()
         : [];
     _authInfo =
-        json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
+    json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
   }
   bool? _isRegistered;
   List<String>? _skipRequests;
   List<String>? _junkRequestRaised;
+  List<String>? _fcmTokens;
   AuthInfo? _authInfo;
   UserModel copyWith({
     bool? isRegistered,
     List<String>? skipRequests,
     List<String>? junkRequestRaised,
+    List<String>? fcmTokens,
     AuthInfo? authInfo,
   }) =>
       UserModel(
         isRegistered: isRegistered ?? _isRegistered,
         skipRequests: skipRequests ?? _skipRequests,
         junkRequestRaised: junkRequestRaised ?? _junkRequestRaised,
+        fcmTokens: fcmTokens ?? _fcmTokens,
         authInfo: authInfo ?? _authInfo,
       );
   bool? get isRegistered => _isRegistered;
   List<String>? get skipRequests => _skipRequests;
-  List<String>? get junkRequestRaised => _junkRequestRaised;
+  List<String>? get fcmTokens => _fcmTokens;
   AuthInfo? get authInfo => _authInfo;
 
   Map<String, dynamic> toJson() {
@@ -48,6 +53,7 @@ class UserModel {
     map['isRegistered'] = _isRegistered;
     map['skip_requests'] = _skipRequests;
     map['junk_request_raised'] = _junkRequestRaised;
+    map['fcmTokens'] = _fcmTokens;
     if (_authInfo != null) {
       map['authInfo'] = _authInfo?.toJson();
     }

@@ -21,9 +21,9 @@ class BusinessDetailsController extends GetxController {
   final emailController = TextEditingController();
 
   var logoFile = Rxn<File>();
-  var companyLogoUrl = ''.obs;
+  RxList<Rx<XFile?>> imageList = <Rx<XFile?>>[].obs;
   var isButtonEnabled = false.obs; // for button logic
- 
+
   @override
   void onInit() {
     super.onInit();
@@ -56,7 +56,6 @@ class BusinessDetailsController extends GetxController {
         emailController.text.isNotEmpty;
   }
 
- 
   var businessHours = <String, Map<String, dynamic>>{
     'monday': {
       'open': true,
@@ -144,22 +143,21 @@ class BusinessDetailsController extends GetxController {
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
         'companyLogo': logoUrl,
- 
       };
 
       await _providerRepository.saveBusinessInfo(
           uid: uid, businessInfo: businessInfo);
 
       // Show success snack-bar
-      MySnackBar.showSuccess(title: 'Success', message: 'Business details saved successfully!');
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Business details saved successfully!');
 
       // Redirect to the "My Services" screen
       Get.toNamed(AppRouter.myServices);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving business details: $e');
- 
-       print("Error saving business details: $e");
- 
+
+      print("Error saving business details: $e");
     } finally {
       isLoading.value = false;
     }
@@ -171,9 +169,7 @@ class BusinessDetailsController extends GetxController {
 
     try {
       final XFile? pickedFile =
- 
           await picker.pickImage(source: ImageSource.gallery);
- 
 
       if (pickedFile != null) {
         logoFile.value = File(pickedFile.path);
@@ -196,7 +192,8 @@ class BusinessDetailsController extends GetxController {
 
       String? businessIdUrl = await uploadFile('businessId');
       String? insuranceIdUrl = await uploadFile('insuranceId');
-      String? wasteCollectionPermitUrl = await uploadFile('wasteCollectionPermit');
+      String? wasteCollectionPermitUrl =
+          await uploadFile('wasteCollectionPermit');
 
       print('-------------businessIdUrl: $businessIdUrl');
       print('-------------insuranceIdUrl: $insuranceIdUrl');
@@ -227,14 +224,15 @@ class BusinessDetailsController extends GetxController {
   }
 
   Future<String?> uploadFile(String docType) async {
+    User? user = FirebaseAuth.instance.currentUser;
     File? file = logoFile.value;
+    print("111111111 File - $file");
     if (file == null) return null;
     try {
-      String userId = FirebaseAuth.instance.currentUser!.uid;
-      String fileName =
-          '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference storageRef =
-          FirebaseStorage.instance.ref().child('business_docs/$fileName');
+      String fileName = 'providers/${user?.uid}/businessDoc/document';
+      print('22222 File Name - $fileName');
+      Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+      print('33333 Storage Ref - $storageRef');
       UploadTask uploadTask = storageRef.putFile(file);
       TaskSnapshot snapshot = await uploadTask;
       return await snapshot.ref.getDownloadURL();
@@ -272,23 +270,28 @@ class BusinessDetailsController extends GetxController {
 //   }
 // }
 // Upload logo to Firebase Storage
- 
-Future<String?> _uploadLogoToStorage() async {
-  if (logoFile.value == null) return null;
 
-  try {
-    String uid = FirebaseAuth.instance.currentUser!.uid;
-    String fileName = '$uid/logos/${DateTime.now().millisecondsSinceEpoch}.jpg';
-    Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
-    await storageRef.putFile(logoFile.value!);
+  Future<String?> _uploadLogoToStorage() async {
+    User? user = FirebaseAuth.instance.currentUser!;
+    if (logoFile.value == null) return null;
 
-    // Get download URL
-    String downloadUrl = await storageRef.getDownloadURL();
-    return downloadUrl;
-  } catch (e) {
-    MySnackBar.showError(title: 'Error uploading logo: $e');
-    return null;
+    print("logoFile.value----------: ${logoFile.value}");
+    try {
+      String fileName = 'providers/${user.uid}/profileImage/image';
+      print("file name ------ $fileName");
+      Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+
+      print("------- storageRef ---- $storageRef");
+      await storageRef.putFile(logoFile.value!);
+
+      // Get download URL
+      String downloadUrl = await storageRef.getDownloadURL();
+
+      print('downloadUrl------------: $downloadUrl');
+      return downloadUrl;
+    } catch (e) {
+      MySnackBar.showError(title: 'Error uploading logo: $e');
+      return null;
+    }
   }
 }
-} 
- 

@@ -167,4 +167,23 @@ class NotificationService {
       }
     });
   }
+
+  /// FCM Topic Subscription
+  void subscribeToEircodeTopic(String eircode) {
+    if (eircode.length >= 3) {
+      String topic = "eircode_${eircode.substring(0, 3)}";
+      FirebaseMessaging.instance.subscribeToTopic(topic);
+      print("Subscribed to topic: $topic");
+    } else {
+      print("Invalid Eircode: Cannot subscribe.");
+    }
+  }
+
+  void updateEircodeSubscription(String oldEircode, String newEircode) {
+    if (oldEircode.length >= 3) {
+      FirebaseMessaging.instance.unsubscribeFromTopic("eircode_${oldEircode.substring(0, 3)}");
+      print("Unsubscribed from old topic: eircode_${oldEircode.substring(0, 3)}");
+    }
+    subscribeToEircodeTopic(newEircode);
+  }
 }

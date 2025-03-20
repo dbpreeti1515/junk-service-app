@@ -100,6 +100,10 @@ class SignupController extends GetxController {
       });
     } catch (e) {
       TLoggerHelper.error('Sign-Up Error', e);
+      MySnackBar.showError(
+        title: 'Error',
+        message: e.toString(),
+      );
     } finally {
       isSigningUp.value = false;
     }

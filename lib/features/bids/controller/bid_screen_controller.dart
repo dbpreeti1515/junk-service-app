@@ -25,9 +25,21 @@ class BidScreenController extends GetxController {
   }
 
   Stream<List<BidModelClass>> fetchJunkRemovalBids(String providerId) {
+    var provider = currentUserController.providerModel.value;
+    String? providerEircode = provider?.businessInfo?.eirCode;
+
+    if (providerEircode == null || providerEircode.length < 3) {
+      return Stream.value([]); // Return empty stream if eircode is invalid
+    }
+
+    String eircodePrefix =
+        providerEircode.substring(0, 3); // Get first 3 characters
+
     return FirebaseFirestore.instance
         .collection('junk_requests')
-        .snapshots()
+        .where('eircode', isGreaterThanOrEqualTo: eircodePrefix)
+        .where('eircode', isLessThan: eircodePrefix + '\uf8ff')
+        .snapshots() // Unicode trick for range
         .map((snapshot) {
       var bids = snapshot.docs.map((doc) {
         return BidModelClass.fromJson(
@@ -41,6 +53,8 @@ class BidScreenController extends GetxController {
             bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         // print('Already Bid: $alreadyBid');
 
+    //run this    // print( 'Provider Eircode: $providerEircode ----- Eircode Prefix: $eircodePrefix ----- Bid Eircode: ${bid.eircode}---- Bid Status: ${bid.status}');
+
         // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
         bool bidAccepted = bid.acceptedBid != null &&
             bid.acceptedBid!['providerId'] != null &&
@@ -51,7 +65,7 @@ class BidScreenController extends GetxController {
 
         // print("------bidStatusAccepted ${bidStatusAccepted}");
 
-        // print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+        // print(" Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
 
         /// Again Fetching Provider data
         // currentUserController.fetchProviderData();
