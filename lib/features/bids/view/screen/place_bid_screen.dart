@@ -226,7 +226,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       Scaffold(
         backgroundColor: Colors.white,
         appBar: CustomAppBar(
-          title: 'Place Your Bid',
+          title: 'Place Your Quote',
           showBackButton: true,
         ),
         body: SingleChildScrollView(
@@ -419,7 +419,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                       readOnly: widget.addedNotes != null,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        hintText: "Enter your Bid",
+                        hintText: "Enter your Quote",
                         hintStyle: GoogleFonts.poppins(
                           fontSize: 13,
                           color: Colors.grey,
@@ -467,7 +467,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                           },
                           icon: SvgPicture.asset('assets/icons/place_bid.svg'),
                           label: Text(
-                            'Place Bid',
+                            'Place Quote',
                             style: GoogleFonts.poppins(
                               fontSize: 14,
                               color: AppColor.white,

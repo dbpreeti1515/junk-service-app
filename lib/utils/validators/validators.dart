@@ -20,9 +20,10 @@ class Validator {
       return 'Password must contain at least one lowercase letter';
     } else if (!RegExp(r'(?=.*[0-9])').hasMatch(value)) {
       return 'Password must contain at least one number';
-    } else if (!RegExp(r'(?=.*[@#$%^&+=])').hasMatch(value)) {
-      return 'Password must contain at least one special character';
     }
+    // else if (!RegExp(r'(?=.*[@#$%^&+=])').hasMatch(value)) {
+    //   return 'Password must contain at least one special character';
+    // }
     return null;
   }
 

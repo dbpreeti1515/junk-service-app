@@ -32,8 +32,7 @@ class BidScreenController extends GetxController {
       return Stream.value([]); // Return empty stream if eircode is invalid
     }
 
-    String eircodePrefix =
-        providerEircode.substring(0, 3); // Get first 3 characters
+    String eircodePrefix = providerEircode.substring(0, 3); // Get first 3 characters
 
     return FirebaseFirestore.instance
         .collection('junk_requests')
@@ -42,8 +41,7 @@ class BidScreenController extends GetxController {
         .snapshots() // Unicode trick for range
         .map((snapshot) {
       var bids = snapshot.docs.map((doc) {
-        return BidModelClass.fromJson(
-            doc.data() as Map<String, dynamic>, doc.id);
+        return BidModelClass.fromJson( doc.data() as Map<String, dynamic>, doc.id);
       }).toList();
 
       // ✅ Filtering logic
@@ -53,7 +51,7 @@ class BidScreenController extends GetxController {
             bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         // print('Already Bid: $alreadyBid');
 
-    //run this    // print( 'Provider Eircode: $providerEircode ----- Eircode Prefix: $eircodePrefix ----- Bid Eircode: ${bid.eircode}---- Bid Status: ${bid.status}');
+   print( 'Provider Eircode: $providerEircode ----- Eircode Prefix: $eircodePrefix ----- Bid Eircode: ${bid.eircode}---- Bid Status: ${bid.status} ----- Bid Id ${bid.junkRequestId}');
 
         // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
         bool bidAccepted = bid.acceptedBid != null &&

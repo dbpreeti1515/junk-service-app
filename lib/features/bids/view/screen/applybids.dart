@@ -29,7 +29,7 @@ class _ApplyBidsState extends State<ApplyBids> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: "Apply Bids",
+        title: "Applied Quotes",
         showBackButton: false,
       ),
       body: Column(
