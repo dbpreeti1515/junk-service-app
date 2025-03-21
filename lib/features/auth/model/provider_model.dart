@@ -9,7 +9,7 @@ class ProviderModel {
     BusinessInfo? businessInfo,
     bool? status,
     BusinessDoc? businessDoc,
-    // List<SkipRequests>? skipRequests,
+    List<String>? fcmTokens,
   }) {
     _isRegistered = isRegistered;
     _services = services;
@@ -17,7 +17,7 @@ class ProviderModel {
     _businessInfo = businessInfo;
     _status = status;
     _businessDoc = businessDoc;
-    // _skipRequests = skipRequests ?? [];
+    _fcmTokens = fcmTokens;
     _reviews = reviews;
   }
 
@@ -34,11 +34,9 @@ class ProviderModel {
     _businessDoc = json['businessDoc'] != null
         ? BusinessDoc.fromJson(json['businessDoc'])
         : null;
-    // if (json['skipRequests'] != null) {
-    //   _skipRequests = (json['skipRequests'] as List).map((e) => SkipRequests.fromJson(e)).toList();
-    // } else {
-    //   _skipRequests = [];
-    // }
+    _fcmTokens = json['fcmTokens'] != null
+        ? json['fcmTokens'].cast<String>()
+        : [];
     if (json['reviews'] != null) {
       _reviews = [];
       json['reviews'].forEach((v) {
@@ -52,7 +50,7 @@ class ProviderModel {
   BusinessInfo? _businessInfo;
   bool? _status;
   BusinessDoc? _businessDoc;
-  // List<SkipRequests>? _skipRequests;
+  List<String>? _fcmTokens;
   List<Reviews>? _reviews;
   ProviderModel copyWith({
     bool? isRegistered,
@@ -61,7 +59,7 @@ class ProviderModel {
     BusinessInfo? businessInfo,
     bool? status,
     BusinessDoc? businessDoc,
-    // List<SkipRequests>? skipRequests,
+    List<String>? fcmTokens,
     List<Reviews>? reviews,
   }) =>
       ProviderModel(
@@ -72,7 +70,7 @@ class ProviderModel {
         businessInfo: businessInfo ?? _businessInfo,
         status: status ?? _status,
         businessDoc: businessDoc ?? _businessDoc,
-        // skipRequests: skipRequests ?? _skipRequests,
+        fcmTokens: fcmTokens ?? _fcmTokens,
       );
   bool? get isRegistered => _isRegistered;
   Services? get services => _services;
@@ -80,7 +78,7 @@ class ProviderModel {
   BusinessInfo? get businessInfo => _businessInfo;
   bool? get status => _status;
   BusinessDoc? get businessDoc => _businessDoc;
-  // List<SkipRequests>? get skipRequests => _skipRequests;
+  List<String>? get fcmTokens => _fcmTokens;
   List<Reviews>? get reviews => _reviews;
 
   Map<String, dynamic> toJson() {
@@ -99,9 +97,8 @@ class ProviderModel {
     if (_businessDoc != null) {
       map['businessDoc'] = _businessDoc?.toJson();
     }
-    // if (_skipRequests != null && _skipRequests!.isNotEmpty) {
-    //   map['skipRequests'] = _skipRequests?.map((e) => e.toJson()).toList();
-    // }
+
+    map['fcmTokens'] = _fcmTokens;
     if (_reviews != null) {
       map['reviews'] = _reviews?.map((v) => v.toJson()).toList();
     }
@@ -746,6 +743,7 @@ class BidModelClass {
   String? _location;
   String? _status;
   String? _userName;
+  String? _eircode;
   List<Map<String, dynamic>> _placedBids = []; // Placed Bids
   Map<String, dynamic>? _acceptedBid; // ✅ Added acceptedBid
 
@@ -771,6 +769,7 @@ class BidModelClass {
     String? location,
     String? status,
     String? userName,
+    String? eircode,
     List<Map<String, dynamic>>? placedBids,
     Map<String, dynamic>? acceptedBid, // ✅ Added this field
   }) {
@@ -793,7 +792,7 @@ class BidModelClass {
     _serviceStartTime = serviceStartTime;
     _location = location;
     _status = status;
-    _userName = userName;
+    _eircode = eircode;
     _placedBids = placedBids ?? [];
     _acceptedBid = acceptedBid ?? {};
   }
@@ -822,6 +821,7 @@ class BidModelClass {
     _location = json['location'];
     _status = json['status'];
     _userName = json['userName'];
+    _eircode = json['eircode'];
     _placedBids = json['placedBids'] != null
         ? List<Map<String, dynamic>>.from(json['placedBids'])
         : [];
@@ -856,6 +856,7 @@ class BidModelClass {
     String? location,
     String? status,
     String? userName,
+    String? eircode,
     List<Map<String, dynamic>>? placedBids,
     Map<String, dynamic>? acceptedBid, // ✅ Added this field
   }) =>
@@ -879,6 +880,7 @@ class BidModelClass {
         location: location ?? _location,
         status: status ?? _status,
         userName: userName ?? _userName,
+        eircode: eircode ?? _eircode,
         placedBids: placedBids ?? _placedBids,
         acceptedBid: acceptedBid ?? _acceptedBid, // ✅ Ensure correct assignment
       );
@@ -903,6 +905,7 @@ class BidModelClass {
   String? get location => _location;
   String? get status => _status;
   String? get userName => _userName;
+  String? get eircode => _eircode;
 
   // toJson Method
   Map<String, dynamic> toJson() {
@@ -926,6 +929,7 @@ class BidModelClass {
     map['location'] = _location;
     map['status'] = _status;
     map['userName'] = _userName;
+    map['eircode'] = _eircode;
     map['placedBids'] = _placedBids;
     map['acceptedBid'] = _acceptedBid; // ✅ Ensure correct serialization
     return map;

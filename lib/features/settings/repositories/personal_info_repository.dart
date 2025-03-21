@@ -52,7 +52,7 @@ class PersonalInfoRepository {
       String uid = user.uid;
 
       try{
-        Reference ref = _storage.ref().child("$uid/profile_pictures.jpg");
+        Reference ref = _storage.ref().child("providers/${user.uid}/profileImage/image");
         UploadTask uploadTask = ref.putFile(imageFile);
         TaskSnapshot snapshot = await uploadTask;
 

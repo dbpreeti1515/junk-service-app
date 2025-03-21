@@ -9,6 +9,7 @@ import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../bids/controller/bid_screen_controller.dart';
+import '../../../bids/view/screen/place_bid_screen.dart';
 
 class BidsSection extends StatefulWidget {
   const BidsSection({super.key});
@@ -59,13 +60,14 @@ class _BidsSectionState extends State<BidsSection> {
         return ListView.builder(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(), // If inside a Column
-          itemCount: filteredBids.length,
+          itemCount: 3,
           itemBuilder: (context, index) {
             var bid = filteredBids[index];
 
             return GestureDetector(
               onTap: () {
-                Get.toNamed(AppRouter.placeBid, arguments: bid);
+                Get.to(() => PlaceBidScreen(
+                    bid: bid, addedNotes: null, bidedAmount: null));
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(vertical: 8),

@@ -77,12 +77,7 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
                 AuthButton(
                   text: 'Save',
                   onPressed: () async {
-                    // Add your save functionality here
-                    businessDetailsController.isLoading.value
-                        ? const CircularProgressIndicator(
-                            color: AppColor.white,
-                          )
-                        : await businessDetailsController.saveDocTemp();
+                    await businessDetailsController.saveDocTemp();
                   },
                 ),
                 const Spacer(),

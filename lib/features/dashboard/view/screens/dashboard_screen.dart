@@ -111,7 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Get.to(ApplyBids());
                       },
                       child: InfoCards(
-                        title: 'Pending Bids\n',
+                        title: 'Pending Quotes\n',
                         count:
                             dashboardController.pendingBidsCount.toString() ??  "",
                         color: Colors.orange.shade50,
@@ -150,7 +150,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Bids',
+                  Text('Quotes',
                       style: GoogleFonts.poppins(
                           fontSize: 16, fontWeight: FontWeight.bold)),
                   TextButton(

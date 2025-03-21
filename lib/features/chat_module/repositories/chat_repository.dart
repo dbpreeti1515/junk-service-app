@@ -176,7 +176,7 @@ class ChatRepository {
       if (messageType == MessageType.audio && audioFilePath != null) {
         File audioFile = File(audioFilePath);
         String fileName = audioFile.path.split('/').last;
-        String filePath = 'chat_audio/$chatRoomId/$fileName';
+        String filePath = 'providers/$currentUserId/chats/$chatRoomId/chat_audio/$fileName';
 
         String downloadUrl = await _uploadFileAndReturnUrl(filePath, audioFile);
 
@@ -189,7 +189,7 @@ class ChatRepository {
       // Upload the file
       else if (messageType == MessageType.image && imageFilePath != null) {
         String fileName = imageFilePath.path.split('/').last;
-        String filePath = 'chat_images/$chatRoomId/$fileName';
+        String filePath = 'providers/$currentUserId/chats/$chatRoomId/chat_images/$fileName';
         ;
 
         String downloadUrl = await _uploadFileAndReturnUrl(
@@ -246,7 +246,7 @@ class ChatRepository {
 
       // Upload the document file to Firebase Storage
       String fileName = documentFilePath.path.split('/').last;
-      String filePath = 'chat_documents/$chatRoomId/$fileName';
+      String filePath = 'providers/$currentUserId/chats/$chatRoomId/chat_documents/$fileName';
 
       String downloadUrl =
           await _uploadFileAndReturnUrl(filePath, documentFilePath);
