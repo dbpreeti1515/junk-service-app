@@ -33,43 +33,94 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 10),
-                _buildTextField('Company Name :',
-                    _controller.companyNameController, 'Company Name', false),
-                _buildUploadLogoSection(),
-                _buildTextField('About the company :',
-                    _controller.descriptionController, 'Description', false,
-                    maxLines: 3),
-                _buildTextField(
-                    'Address:', _controller.addressController, 'Address', false,
-                    maxLines: 2),
-                _buildTextField('Eircode :', _controller.eircodeController,
-                    'Eircode', false),
-                _buildTextField('Business Phone Number :',
-                    _controller.phoneNumberController, 'Phone Number', true),
-                _buildTextField('Business Email :', _controller.emailController,
-                    'Email', false),
-                const SizedBox(height: 10),
-                BusinessHoursSection(),
-                const SizedBox(height: 15),
-                Obx(() {
-                  return AuthButton(
-                    text: 'Save Details',
-                    onPressed: _controller.isButtonEnabled.value
-                        ? () {
-                            _controller.saveBusinessDetails();
-                          }
-                        : null,
-                    buttonColor: _controller.isButtonEnabled.value
-                        ? AppColor.mainColor
-                        : AppColor.greyColor,
-                  );
-                }),
-                const SizedBox(height: 20),
-              ],
+            child: Form(
+              key: _controller.formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  _buildTextField('Company Name :', _controller.companyNameError,
+                      _controller.companyNameController, 'Company Name', false, (value) {
+                        // Validate full name field
+                        if (_controller.companyNameController.value.text.trim().isEmpty) {
+                          return 'Full name is required';
+                        } else if (_controller.companyNameController.value.text.trim().length < 3) {
+                          return 'Full name must be at least 3 characters long';
+                        }
+                        return null;
+                      }, "Enter Valid Name",  _controller.updateFullName,),
+                  _buildUploadLogoSection(),
+                  _buildTextField('About the company :',_controller.companyAboutError,
+                      _controller.descriptionController, 'Description', false, (value) {
+                        // Validate full name field
+                        if (_controller.descriptionController.value.text.trim().isEmpty) {
+                          return 'Full name is required';
+                        } else if (_controller.descriptionController.value.text.trim().length < 3) {
+                          return 'Full name must be at least 3 characters long';
+                        }
+                        return null;
+                      }, "Enter Valid Data", _controller.updateAbout,
+                      maxLines: 3,  ),
+                  _buildTextField(
+                      'Address:',_controller.companyAddressError, _controller.addressController, 'Address', false,(value) {
+                    // Validate full name field
+                    if (_controller.addressController.value.text.trim().isEmpty) {
+                      return 'Full name is required';
+                    } else if (_controller.addressController.value.text.trim().length < 3) {
+                      return 'Full name must be at least 3 characters long';
+                    }
+                    return null;
+                  },"Enter Valid Data", _controller.updateAddress,
+                      maxLines: 2,),
+                  _buildTextField('Eircode :',_controller.eircodeError, _controller.eircodeController,
+                      'Eircode', false, (value) {
+                        // Validate full name field
+                        if (_controller.eircodeController.value.text.trim().isEmpty) {
+                          return 'Full name is required';//
+                        } else if (_controller.eircodeController.value.text.trim().length < 3) {
+                          return 'Full name must be at least 3 characters long';
+                        }
+                        return null;
+                      },"Enter Valid Data", _controller.updateEir,),
+                  _buildTextField('Business Phone Number :',_controller.phoneError,
+                      _controller.phoneNumberController, 'Phone Number', true ,(value) {
+                  // Validate full name field
+                  if (_controller.phoneNumberController.value.text.trim().isEmpty) {
+                  return 'Full name is required';
+                  } else if (_controller.phoneNumberController.value.text.trim().length < 3) {
+                  return 'Full name must be at least 3 characters long';
+                  }
+                  return null;
+                  },"Enter Valid Data", _controller.updatePhone,),
+                  _buildTextField('Business Email :',_controller.emailError, _controller.emailController,
+                      'Email', false, (value) {
+                      // Validate full name field
+                      if (_controller.emailController.value.text.trim().isEmpty) {
+                        return 'Full name is required';
+                      } else if (_controller.emailController.value.text.trim().length < 3) {
+                        return 'Full name must be at least 3 characters long';
+                      }
+                      return null;
+                    },"Enter Valid Data", _controller.updateEmail,),
+                  const SizedBox(height: 10),
+                  BusinessHoursSection(),
+                  const SizedBox(height: 15),
+                  Obx(() {
+                    return AuthButton(
+                      text: 'Save Details',
+                      onPressed: _controller.isButtonEnabled.value
+                          ? () {
+                              _controller.saveBusinessDetails();
+                            }
+                          : null,
+                      buttonColor: _controller.isButtonEnabled.value
+                          ? AppColor.mainColor
+                          : AppColor.greyColor,
+                    );
+                  }),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           ),
         ),
@@ -90,9 +141,18 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      String hintText, bool? isNumeric,
-      {int maxLines = 1}) {
+  Widget _buildTextField(
+      String label,
+      RxString error,
+      TextEditingController controller,
+      String hintText,
+      bool? isNumeric,
+
+      String? Function(String?)? validator,
+      String? warningText,
+      ValueChanged<String> onChanged,
+      {int maxLines = 1, }
+      ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
@@ -100,7 +160,17 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
         children: [
           Text(label, style: GoogleFonts.poppins(fontSize: 14)),
           const SizedBox(height: 6),
-          TextField(
+          TextFormField(
+            validator: validator ?? (value) {
+              if (value!.isEmpty) {
+                return 'Please enter some text';
+              }
+              if(warningText != null && value.length < 6){
+                return warningText;
+              }
+              return null;
+            },
+            onChanged: onChanged ?? (value){},
             controller: controller,
             maxLines: maxLines,
             keyboardType:
@@ -120,11 +190,25 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                   const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
             ),
           ),
+          _buildErrorWidget(error)
         ],
       ),
+
     );
   }
-
+Widget _buildErrorWidget(RxString error){
+    var controller = Get.put(BusinessDetailsController());
+  return Obx(() {
+    return error.value.isNotEmpty
+        ? Align(
+      alignment: Alignment.topLeft,
+      child: Text(error.value,
+          textAlign: TextAlign.start,
+          style: const TextStyle(color: Colors.red)),
+    )
+        : const SizedBox.shrink();
+  });
+}
   // Widget _buildUploadButton(double width) {
   //   return Center(
   //     child: SizedBox(
