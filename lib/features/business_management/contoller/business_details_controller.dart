@@ -19,6 +19,14 @@ class BusinessDetailsController extends GetxController {
   final eircodeController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final emailController = TextEditingController();
+  var companyNameError = ''.obs;
+  var companyAboutError = ''.obs;
+  var companyAddressError = ''.obs;
+  var eircodeError = ''.obs;
+  var phoneError = ''.obs;
+  var emailError = ''.obs;
+  // Form validation key
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   var logoFile = Rxn<File>();
   RxList<Rx<XFile?>> imageList = <Rx<XFile?>>[].obs;
@@ -47,13 +55,18 @@ class BusinessDetailsController extends GetxController {
   // Check if all required fields are filled
 
   void checkFormValidation() {
+    // Email validation regex pattern
+    // final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com');
+    final emailRegex =  RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+
     isButtonEnabled.value = companyNameController.text.isNotEmpty &&
         logoFile.value != null &&
         descriptionController.text.isNotEmpty &&
         addressController.text.isNotEmpty &&
         eircodeController.text.isNotEmpty &&
         phoneNumberController.text.isNotEmpty &&
-        emailController.text.isNotEmpty;
+        emailController.text.isNotEmpty &&
+        emailRegex.hasMatch(emailController.text); // Email validation;
   }
 
   var businessHours = <String, Map<String, dynamic>>{
@@ -293,5 +306,116 @@ class BusinessDetailsController extends GetxController {
       MySnackBar.showError(title: 'Error uploading logo: $e');
       return null;
     }
+  }
+
+  // Methods to update fields
+  void updateFullName(String name) {
+    companyNameController.text = name;
+
+    print("-----fullname--- ${companyNameController.text}");
+    validateName(companyNameController.text);
+  }
+  bool validateName(String companyName) {
+    if (companyName.trim().isEmpty) {
+      companyNameError.value = 'Enter some data';
+      return false;
+    } else if (companyName.trim().length < 5) {
+      companyNameError.value = 'Data must be at least 5 characters long';
+      return false;
+    }
+    companyNameError.value = '';
+    return true;
+  }
+
+  void updateAbout(String name) {
+    descriptionController.text = name;
+
+    print("-----fullname--- ${descriptionController.text}");
+    validateAbout(descriptionController.text);
+  }
+  bool validateAbout(String companyName) {
+    if (companyName.trim().isEmpty) {
+      companyAboutError.value = 'Enter some data';
+      return false;
+    } else if (companyName.trim().length < 5) {
+      companyAboutError.value = 'Data must be at least 5 characters long';
+      return false;
+    }
+    companyAboutError.value = '';
+    return true;
+  }
+
+  void updateAddress(String name) {
+    addressController.text = name;
+
+    print("-----fullname--- ${addressController.text}");
+    validateAddress(addressController.text);
+  }
+  bool validateAddress(String companyName) {
+    if (companyName.trim().isEmpty) {
+      companyAddressError.value = 'Enter some data';
+      return false;
+    } else if (companyName.trim().length < 5) {
+      companyAddressError.value = 'Data must be at least 5 characters long';
+      return false;
+    }
+    companyAddressError.value = '';
+    return true;
+  }
+
+  void updateEir(String name) {
+    eircodeController.text = name;
+
+    print("-----fullname--- ${eircodeController.text}");
+    validateEir(eircodeController.text);
+  }
+  bool validateEir(String companyName) {
+    if (companyName.trim().isEmpty) {
+      eircodeError.value = 'Enter some data';
+      return false;
+    } else if (companyName.trim().length < 5) {
+      eircodeError.value = 'Data must be at least 5 characters long';
+      return false;
+    }
+    eircodeError.value = '';
+    return true;
+  }
+
+  void updatePhone(String name) {
+    phoneNumberController.text = name;
+
+    print("-----fullname--- ${phoneNumberController.text}");
+    validatePhone(phoneNumberController.text);
+  }
+  bool validatePhone(String companyName) {
+    if (companyName.trim().isEmpty) {
+      phoneError.value = 'Enter some data';
+      return false;
+    } else if (companyName.trim().length <8 ) {
+      phoneError.value = 'Data must be at 7+  characters long';
+      return false;
+    }
+    phoneError.value = '';
+    return true;
+  }
+
+  void updateEmail(String name) {
+    emailController.text = name;
+
+    print("-----fullname--- ${emailController.text}");
+    validateEmail(emailController.text);
+  }
+  bool validateEmail(String companyName) {
+    final emailRegex =  RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    ; // Email validation;
+    if (companyName.trim().isEmpty) {
+      emailError.value = 'Enter some data';
+      return false;
+    } else if (!emailRegex.hasMatch(emailController.text)) {
+      emailError.value = 'Invalid Email';
+      return false;
+    }
+    emailError.value = '';
+    return true;
   }
 }
