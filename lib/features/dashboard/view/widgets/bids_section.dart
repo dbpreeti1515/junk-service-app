@@ -57,10 +57,17 @@ class _BidsSectionState extends State<BidsSection> {
         // Remove the 0th index
         filteredBids.removeAt(0);
 
+        int count;
+        if(filteredBids.length == 3){
+          count = 3;
+        }else{
+          count = filteredBids.length;
+        }
+
         return ListView.builder(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(), // If inside a Column
-          itemCount: 3,
+          itemCount: count,
           itemBuilder: (context, index) {
             var bid = filteredBids[index];
 
