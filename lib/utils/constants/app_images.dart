@@ -90,4 +90,5 @@ class AppImages {
   static const ratingIcon = 'assets/icons/rating_icon.svg';
   static const tAndCIcon = 'assets/icons/t&c_icon.svg';
   static const faqIcon = 'assets/icons/faq_icon.svg';
+  static const editIcon = 'assets/icons/edit.svg';
 }

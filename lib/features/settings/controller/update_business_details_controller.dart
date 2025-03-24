@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/routing/router.dart';
 import '../../auth/repositories/provider_repository.dart';
 
@@ -154,9 +155,7 @@ class UpdateBusinessDetailsController extends GetxController {
 
       // Show success snack-bar
       MySnackBar.showSuccess(title: 'Business details saved successfully!');
-
-      // Redirect to the "My Services" screen
-      Get.toNamed(AppRouter.myServices);
+      
     } catch (e,s) {
  
       MySnackBar.showError(title: 'Error saving business details: $e');

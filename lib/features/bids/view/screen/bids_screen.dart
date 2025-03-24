@@ -86,7 +86,7 @@ class _BidsScreenState extends State<BidsScreen> {
   //       return BidModelClass.fromJson(
   //           doc.data() as Map<String, dynamic>, doc.id);
   //     }).toList();
-  //
+
   //     print("Total Bids Found: ${junkRemovalBids.length}"); // ✅ Debugging
   //
   //     // ✅ Filter bids based on conditions

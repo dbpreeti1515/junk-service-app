@@ -118,7 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // ),
                 const SizedBox(height: 16),
                 MyTextPoppins(
-                  text: user?.businessInfo?.companyName?.capitalize ?? "",
+                  text: user?.authInfo?.name?.capitalize ?? "",
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
