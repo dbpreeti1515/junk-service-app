@@ -22,7 +22,7 @@ class NavigationMenu extends StatelessWidget {
     final controller =  Get.put(NavigationMenuController(preferredIndex: selectedIndex));
 
     return PopScope(
-      canPop: false,
+      canPop: true,
       child: Scaffold(
         // backgroundColor: AppColor.background,
         body: PageView(

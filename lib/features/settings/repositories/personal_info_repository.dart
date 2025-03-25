@@ -17,7 +17,6 @@ class PersonalInfoRepository {
   Future<void> updateUser({
     required String name,
     required String email,
-    required String eirCode,
     required String contact,
   }) async{
     User? user = _auth.currentUser;
@@ -29,7 +28,6 @@ class PersonalInfoRepository {
         await _firestore.collection('providers').doc(uid).update({
           'authInfo.name': name,
           'authInfo.email': email,
-          'authInfo.eircode': eirCode,
           'authInfo.contact': contact,
           'authInfo.userId': uid,
         });

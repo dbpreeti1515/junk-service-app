@@ -31,7 +31,14 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
   @override
   void initState() {
     super.initState();
-    curUserController = Get.find();
+    _initializeData(); //
+  }
+
+  Future<void> _initializeData() async {
+    super.initState();
+    
+    curUserController = Get.put(CurrentUserController());
+    await curUserController.fetchProviderData();
     var data = curUserController.providerModel.value?.businessInfo;
     var docData = curUserController.providerModel.value?.businessDoc;
     controller.descriptionController.text = data?.companyDescription ?? "";
@@ -99,6 +106,7 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
     controller.businessHours.value['sunday']?['closingTime'] =
         data?.businessHours?.sunday?.closingTime ?? '5:00 PM';
   }
+
 
   @override
   Widget build(BuildContext context) {
