@@ -195,7 +195,7 @@ class OnboardingPage extends StatelessWidget {
                         subtitle,
                         textAlign: TextAlign.start,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           color: Colors.white,
                           height: 1.6,
                         ),
@@ -283,7 +283,7 @@ class OnboardingPageSecond extends StatelessWidget {
                         subtitle,
                         textAlign: TextAlign.start,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           color: Colors.white,
                           height: 1.6,
                         ),

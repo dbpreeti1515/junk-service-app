@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/helper/check_permission.dart';
 import '../../../utils/routing/router.dart';
 import '../../auth/repositories/provider_repository.dart';
 
@@ -57,7 +58,7 @@ class BusinessDetailsController extends GetxController {
   void checkFormValidation() {
     // Email validation regex pattern
     // final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com');
-    final emailRegex =  RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
 
     isButtonEnabled.value = companyNameController.text.isNotEmpty &&
         logoFile.value != null &&
@@ -178,8 +179,12 @@ class BusinessDetailsController extends GetxController {
 
   // Function to pick image
   Future<void> pickLogoImage() async {
+    // bool hasPermission = await PermissionManager.checkStoragePermission();
     final picker = ImagePicker();
-
+    // if (!hasPermission) {
+    //   MySnackBar.showError(title: 'Error', message: "Permission denied");
+    //   return;
+    // }
     try {
       final XFile? pickedFile =
           await picker.pickImage(source: ImageSource.gallery);
@@ -227,6 +232,7 @@ class BusinessDetailsController extends GetxController {
       };
 
       await _providerRepository.saveBusinessDoc(uid: userId, businessDoc: docs);
+
       MySnackBar.showSuccess(title: 'Business Document saved successfully!');
       Get.offNamed(AppRouter.navigation);
     } catch (e) {
@@ -315,6 +321,7 @@ class BusinessDetailsController extends GetxController {
     print("-----fullname--- ${companyNameController.text}");
     validateName(companyNameController.text);
   }
+
   bool validateName(String companyName) {
     if (companyName.trim().isEmpty) {
       companyNameError.value = 'Enter some data';
@@ -333,6 +340,7 @@ class BusinessDetailsController extends GetxController {
     print("-----fullname--- ${descriptionController.text}");
     validateAbout(descriptionController.text);
   }
+
   bool validateAbout(String companyName) {
     if (companyName.trim().isEmpty) {
       companyAboutError.value = 'Enter some data';
@@ -351,6 +359,7 @@ class BusinessDetailsController extends GetxController {
     print("-----fullname--- ${addressController.text}");
     validateAddress(addressController.text);
   }
+
   bool validateAddress(String companyName) {
     if (companyName.trim().isEmpty) {
       companyAddressError.value = 'Enter some data';
@@ -369,6 +378,7 @@ class BusinessDetailsController extends GetxController {
     print("-----fullname--- ${eircodeController.text}");
     validateEir(eircodeController.text);
   }
+
   bool validateEir(String companyName) {
     if (companyName.trim().isEmpty) {
       eircodeError.value = 'Enter some data';
@@ -387,11 +397,12 @@ class BusinessDetailsController extends GetxController {
     print("-----fullname--- ${phoneNumberController.text}");
     validatePhone(phoneNumberController.text);
   }
+
   bool validatePhone(String companyName) {
     if (companyName.trim().isEmpty) {
       phoneError.value = 'Enter some data';
       return false;
-    } else if (companyName.trim().length <8 ) {
+    } else if (companyName.trim().length < 8) {
       phoneError.value = 'Data must be at 7+  characters long';
       return false;
     }
@@ -405,8 +416,9 @@ class BusinessDetailsController extends GetxController {
     print("-----fullname--- ${emailController.text}");
     validateEmail(emailController.text);
   }
+
   bool validateEmail(String companyName) {
-    final emailRegex =  RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     ; // Email validation;
     if (companyName.trim().isEmpty) {
       emailError.value = 'Enter some data';

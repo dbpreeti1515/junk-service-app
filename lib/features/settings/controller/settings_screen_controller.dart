@@ -30,7 +30,7 @@ class SettingsScreenController extends GetxController {
       MySnackBar.showError(title: 'Error', message: e.toString());
     } finally {
       isLoading.value = false;
-      context.loaderOverlay.hide();
+
     }
   }
 

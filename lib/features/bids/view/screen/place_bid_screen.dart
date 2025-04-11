@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
 import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
 import 'package:junk_removal_provider/features/navigation/controller/navigation_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import '../../../../data/user_model.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -42,6 +44,9 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   final NotificationController notificationController =
       Get.put(NotificationController());
 
+  final CurrentUserController currentUserController =
+      Get.put(CurrentUserController());
+
   var isLoading = false.obs;
 
   @override
@@ -57,12 +62,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   }
 
   Future<void> placeBid(BuildContext context) async {
-    // await notificationController.sendPushNotification(
-    //     token:
-    //         'fd43WcoLT_yEWhNGB2UUMZ:APA91bGUbPfOsrVKmn6cB9g0Yx_H7JMi8hzWP7JYiaBQpLBlNHLcqTVrbHoUTnsJKqCZMcEPsOaNqahlyuOmJQHhFRoDP1Kti8-rYqbhTTzHj8Zb2jwjApQ',
-    //     title: 'Bid Placed',
-    //     body: 'Congrats You have placed a bid');
-
     try {
       final dashboardController = Get.find<DashboardController>();
 
@@ -93,8 +92,23 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
       DocumentSnapshot snapshot = await junkRequestRef.get();
 
-      // Provider Info
+      String oppositeUserId = snapshot.get('userId');
 
+      print('oppositeUserId ----------- $oppositeUserId');
+      currentUserController.fetchUserById(oppositeUserId);
+
+      var oppData = currentUserController.userModel.value ?? UserModel();
+
+      print("------ OPP FCM TOKEN ${oppData.fcmTokens}");
+
+      await notificationController.sendPushNotification(
+        token: oppData.fcmTokens![0] ?? "",
+        title: 'New Bid Placed on ',
+        body:
+            'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
+      );
+
+      // Provider Info
       var providerModel = dashboardController.providerModel.value;
 
       String formattedTimestamp = AppUtils.formattedCreatedAt();
@@ -191,12 +205,12 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
       // Show confirmation bottom sheet
       // showBidPlacedBottomSheet(context);
-    } catch (e) {
+    } catch (e, stack) {
       MySnackBar.showError(
         title: "Error",
         message: "Failed to place the bid. Please try again.",
       );
-      print("Error placing bid: $e");
+      print("Error placing bid: $e ----- STACKTRACE $stack");
     }
   }
 
@@ -221,7 +235,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     final bid = widget.bid; // Get the passed bid data
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
-
+print('Clicked bid is ---- ${bid.junkRequestId}');
     return Stack(children: [
       Scaffold(
         backgroundColor: Colors.white,
@@ -348,7 +362,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                   _buildSectionTitle(
                     "Service Time :",
                   ),
-                  Row(
+                  bid.isFlexible == true ? _buildContentText("Flexible", width * 0.9) : Row(
                     crossAxisAlignment: CrossAxisAlignment
                         .center, // Align items vertically at center
                     children: [

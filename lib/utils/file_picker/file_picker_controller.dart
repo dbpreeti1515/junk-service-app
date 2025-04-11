@@ -23,7 +23,7 @@ class FilePickerController extends GetxController {
 
   // Pick a single image from specified source (Gallery or Camera)
   Future<void> pickImage({required ImageSource source}) async {
-    if (_isPickingImage) return; // Prevent multiple triggers
+    if (_isPickingImage) return;
     _isPickingImage = true;
 
     try {

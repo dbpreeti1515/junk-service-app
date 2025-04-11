@@ -51,8 +51,9 @@ class BidScreenController extends GetxController {
             bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         // print('Already Bid: $alreadyBid');
 
-   print( 'Provider Eircode: $providerEircode ----- Eircode Prefix: $eircodePrefix ----- Bid Eircode: ${bid.eircode}---- Bid Status: ${bid.status} ----- Bid Id ${bid.junkRequestId}');
+   // print( 'Provider Eircode: $providerEircode ----- Eircode Prefix: $eircodePrefix ----- Bid Eircode: ${bid.eircode}---- Bid Status: ${bid.status} ----- Bid Id ${bid.junkRequestId}');
 
+        // print('Available Bid ${bid.junkRequestId}');
         // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
         bool bidAccepted = bid.acceptedBid != null &&
             bid.acceptedBid!['providerId'] != null &&

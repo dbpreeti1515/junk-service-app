@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_list.dart';
 import '../../controllers/chat_controller.dart';
 import '../../helper/chat_cache_image.dart';
 import '../../helper/chat_helper.dart';
@@ -21,9 +22,7 @@ class ChatCard extends StatelessWidget {
     final controller = ChatController.instance;
     final bool hasUnreadMessages = chatRoom.unreadCount > 0;
 
-    String dummyProfilePic =
-        "https://w7.pngwing.com/pngs/722/101/png-transparent-computer-icons-user-profile-circle-abstract-miscellaneous-rim-account.png";
-    return InkWell(
+       return InkWell(
       onTap: () => controller.goToChatDetails(context, chatRoom),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -39,7 +38,7 @@ class ChatCard extends StatelessWidget {
                 height: width * 0.14,
                 isNetworkImage: chatRoom.userProfileUrl != "",
                 emptyWidget: ChatCacheImage(
-                  image: dummyProfilePic,
+                  image: AppList.dummyProfile,
                   width: width * 0.14,
                   height: width * 0.14,
                   isNetworkImage: true,
@@ -101,10 +100,12 @@ class ChatCard extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: width * 0.05,
+              horizontal: width * 0.02,
               vertical: height * 0.005,
             ),
-            child: Divider(),
+            child: Divider(
+              color: AppColor.greyText,
+            ),
           ),
         ],
       ),

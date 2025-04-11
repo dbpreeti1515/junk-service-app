@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/business_management/contoller/business_details_controller.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
-import 'package:junk_removal_provider/utils/file_picker/file_picker_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/file_picker/upload_options.dart';
 import '../../../auth/view/widgets/auth_button.dart';
@@ -18,7 +17,6 @@ class DocumentUploadScreen extends StatefulWidget {
 class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
   final BusinessDetailsController businessDetailsController =
       Get.put(BusinessDetailsController());
-  final filePickerController = Get.put(FilePickerController());
   final Map<String, String> selectedFiles = {
     'Business ID': '',
     'Insurance Documents': '',

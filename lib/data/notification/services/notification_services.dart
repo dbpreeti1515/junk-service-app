@@ -12,6 +12,7 @@ class NotificationService {
   bool isNotificationAlreadyShown = false;
   Future<void> initialize() async {
     print("[DEBUG] Initializing Firebase...");
+    WidgetsFlutterBinding.ensureInitialized();
     await Firebase.initializeApp();
     print("[DEBUG] Firebase initialized.");
     print("[DEBUG] Requesting notification permissions...");
@@ -30,6 +31,7 @@ class NotificationService {
   }
 
   Future<void> _requestPermission() async {
+    await Future.delayed(Duration(milliseconds: 500));
     NotificationSettings settings = await _firebaseMessaging.requestPermission(
       alert: true,
       badge: true,

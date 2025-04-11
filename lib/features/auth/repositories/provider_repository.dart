@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:junk_removal_provider/features/auth/model/provider_model.dart';
 
 import '../../../data/notification/services/notification_services.dart';
@@ -71,10 +72,26 @@ class ProviderRepository {
   // Function to save business documents
   Future<void> saveBusinessDoc(
       {required String uid, required Map<String, dynamic> businessDoc}) async {
-    await _firestore.collection('providers').doc(uid).set({
-      'businessDoc': businessDoc,
-      'status': true,
-    }, SetOptions(merge: true));
+    try {
+      await _firestore.collection('providers').doc(uid).set({
+        'businessDoc': businessDoc,
+        'status': true,
+      }, SetOptions(merge: true));
+
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('providers')
+          .doc(uid)
+          .get();
+
+      if (userDoc.exists) {
+        String eircode = userDoc.get('businessInfo')['eirCode'] ?? '';
+        print('------- SIGN UP EIRCODE ------- $eircode');
+        NotificationService().subscribeToEircodeTopic(eircode);
+      }
+
+    } catch (e) {
+      TLoggerHelper.error('Fire-store BusinessDoc Save Error', e);
+    }
   }
 
   // Function to Fetch Provider Data
