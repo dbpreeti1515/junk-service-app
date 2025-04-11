@@ -33,6 +33,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     dashboardController.fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
   }
 
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
