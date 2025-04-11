@@ -13,12 +13,6 @@ class EmailOtpController extends GetxController {
 
   Future<void> resetPassword() async {
     if (!emailFormKey.currentState!.validate()) return;
-
-    if (emailController.text.isEmpty) {
-      MySnackBar.showError(
-          title: 'Error', message: 'Please enter an email address.');
-      return;
-    }
     isLoading.value = true;
     try {
       _authRepository

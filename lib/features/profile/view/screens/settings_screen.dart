@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/settings/controller/settings_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_list.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/bottom_sheets/custom_bottom_sheet.dart';
@@ -33,8 +34,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final mediaQuery = MediaQuery.of(context);
     final screenWidth = mediaQuery.size.width;
     final isSmallScreen = screenWidth < 600;
-    String dummyProfilePic =
-        "https://w7.pngwing.com/pngs/722/101/png-transparent-computer-icons-user-profile-circle-abstract-miscellaneous-rim-account.png";
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -56,21 +55,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             width: AppSizer.width * 0.35,
                             height: AppSizer.width * 0.35,
                             decoration: BoxDecoration(
-                              border:  Border.all(color: AppColor.grey, width: 3),
+                              border:
+                                  Border.all(color: AppColor.grey, width: 3),
                               shape: BoxShape.circle,
-                              color: AppColor.containerGreyBg,
-                              image: DecorationImage(
-                                image: NetworkImage(
-                                    user?.businessInfo?.companyLogo ??
-                                        dummyProfilePic),
+                            ),
+                            child: ClipOval(
+                              child: controller.isUpdating == RxBool(true)
+                                  ? CircularProgressIndicator(
+                                      color: AppColor.mainColor,
+                                    )
+                                  : ChatCacheImage(
+                                image: user?.businessInfo?.companyLogo ?? '',
+                                width: screenWidth * 0.35,
+                                height: screenWidth * 0.35,
+                                isNetworkImage: user?.businessInfo?.companyLogo != "",
+                                emptyWidget: ChatCacheImage(
+                                  image: AppList.dummyProfile,
+                                  width: screenWidth * 0.35,
+                                  height: screenWidth * 0.35,
+                                  isNetworkImage: true,
+                                ),
                                 fit: BoxFit.cover,
                               ),
                             ),
-                            child: controller.isUpdating == RxBool(true)
-                                ? CircularProgressIndicator(
-                                    color: AppColor.mainColor,
-                                  )
-                                : SizedBox()),
+                        ),
                         Positioned(
                           bottom: 0,
                           right: 10,

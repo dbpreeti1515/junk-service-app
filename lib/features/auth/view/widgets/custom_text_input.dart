@@ -79,6 +79,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
                 child: TextFormField(
                   focusNode: _focusNode,
                   controller: widget.controller,
+                  validator : widget.validator,
                   keyboardType: widget.isNumeric
                       ? TextInputType.number
                       : widget.isEmail
@@ -88,20 +89,22 @@ class _CustomTextInputState extends State<CustomTextInput> {
                     hintText: widget.hintText,
                     hintStyle: TextStyle(color: AppColor.grey),
                     border: InputBorder.none,
+                    errorText: errorText,
+                    errorStyle: const TextStyle(fontSize: 11,color: Colors.red),
                   ),
                 ),
               ),
             ],
           ),
         ),
-        if (errorText != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4.0, left: 12.0),
-            child: Text(
-              errorText!,
-              style: TextStyle(color: Colors.red, fontSize: 12),
-            ),
-          ),
+        // if (errorText != null)
+        //   Padding(
+        //     padding: const EdgeInsets.only(top: 4.0, left: 12.0),
+        //     child: Text(
+        //       errorText!,
+        //       style: TextStyle(color: Colors.red, fontSize: 12),
+        //     ),
+        //   ),
       ],
     );
   }

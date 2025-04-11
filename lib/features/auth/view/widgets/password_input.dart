@@ -80,12 +80,15 @@ class _PasswordInputState extends State<PasswordInput> {
               Expanded(
                 child: TextFormField(
                   focusNode: _focusNode,
+                  validator : widget.validator,
                   controller: widget.controller,
                   obscureText: _isObscure,
                   decoration: InputDecoration(
                     hintText: widget.hintText,
                     hintStyle: TextStyle(color: AppColor.grey),
                     border: InputBorder.none,
+                    errorText: _errorText,
+                    errorStyle: const TextStyle(fontSize: 11,color: Colors.red),
                   ),
                 ),
               ),
@@ -99,14 +102,14 @@ class _PasswordInputState extends State<PasswordInput> {
             ],
           ),
         ),
-        if (_errorText != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 12.0, top: 4.0),
-            child: Text(
-              _errorText!,
-              style: const TextStyle(color: Colors.red, fontSize: 12),
-            ),
-          ),
+        // if (_errorText != null)
+        //   Padding(
+        //     padding: const EdgeInsets.only(left: 12.0, top: 4.0),
+        //     child: Text(
+        //       _errorText!,
+        //       style: const TextStyle(color: Colors.red, fontSize: 12),
+        //     ),
+        //   ),
       ],
     );
   }

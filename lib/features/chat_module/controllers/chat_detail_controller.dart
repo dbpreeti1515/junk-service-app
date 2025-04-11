@@ -9,6 +9,7 @@ import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.da
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../data/datasources/remote/opertion_handler.dart';
+import '../../../data/notification/controller/notification_controller.dart';
 import '../../../utils/components/snackbar/app_snackbar.dart';
 import '../../auth/model/provider_model.dart';
 import '../models/chat_room_model.dart';
@@ -18,6 +19,8 @@ import 'chat_image_controller.dart';
 
 class ChatDetailController extends GetxController {
   static ChatDetailController instance = Get.find();
+
+  final NotificationController notificationController = Get.put(NotificationController());
 
   BuildContext _context;
   ChatDetailController(this._context);
@@ -181,6 +184,13 @@ class ChatDetailController extends GetxController {
           messageController.clear();
         },
       );
+
+      notificationController.sendPushNotification(
+        token: oppositeUser.value?.fcmTokens?.first ?? '',
+        title: '${currentUser.value?.authInfo?.name}',
+        body: "Sent you a message",
+      );
+
       if (result.isFailure) {
         AppSnackbar.showSnackbar(
           type: SnackbarType.error,

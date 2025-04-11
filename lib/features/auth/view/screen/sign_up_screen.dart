@@ -35,7 +35,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             padding: EdgeInsets.symmetric(horizontal: AppSizer.horizontal20),
             child: Form(
               key: signUpController.signUpFormKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: Obx(() => Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [

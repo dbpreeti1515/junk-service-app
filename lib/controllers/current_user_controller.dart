@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/data/user_model.dart';
 import 'package:junk_removal_provider/features/auth/model/provider_model.dart';
 import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 
@@ -8,6 +9,7 @@ class CurrentUserController extends GetxController {
   final ProviderRepository repository = ProviderRepository();
 
   Rx<ProviderModel?> providerModel = Rx<ProviderModel?>(null);
+  Rx<UserModel?> userModel = Rx<UserModel?>(null);
   var isLoading = false.obs;
 
   Future<void> fetchProviderData() async {
@@ -30,19 +32,17 @@ class CurrentUserController extends GetxController {
     });
   }
 
-  // Future<List<SkipRequests>> fetchSkipRequests(String providerId) async {
-  //   QuerySnapshot subCollectionSnap = await FirebaseFirestore.instance
-  //       .collection('providers')
-  //       .doc(providerId)
-  //       .collection('skipRequests')
-  //       .get();
-  //
-  //   print('Sub-collection fetched');
-  //
-  //   return subCollectionSnap.docs
-  //       .map((doc) => SkipRequests.fromJson(doc.data() as Map<String, dynamic>))
-  //       .toList();
-  // }
+  Future<void> fetchUserById(String userId) async {
+    DocumentSnapshot snapshot =
+        await FirebaseFirestore.instance.collection('users').doc(userId).get();
+
+    print('Opposite user data fetched');
+
+    userModel.value = UserModel.fromJson({
+      ...?snapshot.data() as Map<String, dynamic>?,
+    });
+  }
+
 
   @override
   void onInit() {

@@ -1,12 +1,15 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../auth/model/provider_model.dart';
+import '../../../chat_module/helper/chat_text.dart';
 
 class RatingReviewScreen extends StatefulWidget {
   const RatingReviewScreen({super.key});
@@ -87,15 +90,27 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
 
             // Reviews List
             data?.reviews == null
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Center(
-                        child: MyTextPoppins(
-                          text: 'No Reviews Available',
+                ? SizedBox(
+                    height: AppSizer.height * 0.6,
+                    width: AppSizer.width,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          CupertinoIcons.captions_bubble,
+                          color: Colors.grey,
+                          size: AppSizer.width * 0.1,
                         ),
-                      ),
-                    ],
+                        SizedBox(height: AppSizer.height * 0.01),
+                        ChatText(
+                          text: "No Reviews Available",
+                          fontSize: AppSizer.width * 0.038,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.grey,
+                        )
+                      ],
+                    ),
                   )
                 : _buildReviewsTab(data?.reviews ?? []),
           ],

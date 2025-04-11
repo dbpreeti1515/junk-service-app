@@ -1,4 +1,4 @@
-class AppText {
+class  AppText {
   // -- Onboarding Screen
   static const String onboardingTitle1 = "Effortless Junk Removal";
   static const String onboardingTitle2 = "Flexible Skip Hire Services";

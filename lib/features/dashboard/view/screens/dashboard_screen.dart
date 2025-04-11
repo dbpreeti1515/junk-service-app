@@ -67,7 +67,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: Colors.grey,
                     ),
                   ),
-                  Icon(Icons.arrow_drop_down, color: Colors.grey),
+                  // Icon(Icons.arrow_drop_down, color: Colors.grey),
                 ],
               ),
             ],
@@ -111,7 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Get.to(ApplyBids());
                       },
                       child: InfoCards(
-                        title: 'Pending Quotes\n',
+                        title: 'Pending\nQuotes',
                         count:
                             dashboardController.pendingBidsCount.toString() ??  "",
                         color: Colors.orange.shade50,

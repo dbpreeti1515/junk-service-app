@@ -67,7 +67,7 @@ class SplashController extends GetxController {
             // Get.offNamed(AppRouter.home);
             Get.offNamed(AppRouter.navigation);
           } else {
-            Get.offNamed(AppRouter.businessDetails);
+            Get.offNamed(AppRouter.signIn);
           }
         } else {
           Get.offNamed(AppRouter.signUp);

@@ -8,6 +8,9 @@ import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart'
 import 'package:junk_removal_provider/features/navigation/controller/navigation_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import 'package:junk_removal_provider/utils/constants/app_utils.dart';
+import '../../../../controllers/current_user_controller.dart';
+import '../../../../data/notification/controller/notification_controller.dart';
+import '../../../../data/user_model.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -22,25 +25,32 @@ class PlacedSkipBid extends StatefulWidget {
   final String? addedNotes;
   final String? bidedAmount;
 
-  PlacedSkipBid({super.key, required this.skip, this.addedNotes, this.bidedAmount});
+  PlacedSkipBid(
+      {super.key, required this.skip, this.addedNotes, this.bidedAmount});
   final homeScreenController = DashboardController.instance;
 
   @override
   State<PlacedSkipBid> createState() => _PlacedSkipBidState();
-}//
+} //
 
 class _PlacedSkipBidState extends State<PlacedSkipBid> {
   final PlacedBidController controller = Get.put(PlacedBidController());
+
+  final NotificationController notificationController =
+      Get.put(NotificationController());
+
+  final CurrentUserController currentUserController =
+      Get.put(CurrentUserController());
+
   TextEditingController notesController = TextEditingController();
   var isLoading = false.obs;
-
 
   @override
   void initState() {
     notesController.text = widget.addedNotes ?? "";
     controller.bidAmountController.text = widget.bidedAmount ?? "";
   }
- 
+
   Future<void> placeBid(BuildContext context) async {
     try {
       final dashboardController = Get.find<DashboardController>();
@@ -71,6 +81,19 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
           .doc(skipRequestId);
 
       DocumentSnapshot snapshot = await junkRequestRef.get();
+
+      String oppositeUserId = snapshot.get('userId');
+      print('oppositeUserId ----------- $oppositeUserId');
+      currentUserController.fetchUserById(oppositeUserId);
+
+      var oppData = currentUserController.userModel.value ?? UserModel();
+
+      await notificationController.sendPushNotification(
+        token: oppData.fcmTokens![0],
+        title: 'New Bid Placed on ',
+        body:
+            'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
+      );
 
       // Provider Info
 
@@ -234,7 +257,10 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
 
               SizedBox(height: 12),
               _buildInputField(
-                  widget.addedNotes != null ?"Added Notes" : "Add Notes" , "Add notes here...", notesController, widget.addedNotes != null),
+                  widget.addedNotes != null ? "Added Notes" : "Add Notes",
+                  "Add notes here...",
+                  notesController,
+                  widget.addedNotes != null),
 
               SizedBox(height: height * 0.015),
 
@@ -262,7 +288,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
                     child: TextField(
                       controller: controller.bidAmountController,
                       keyboardType: TextInputType.number,
-                      readOnly: widget.addedNotes != null ,
+                      readOnly: widget.addedNotes != null,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
                         hintStyle: GoogleFonts.poppins(
@@ -281,53 +307,55 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
               SizedBox(height: height * 0.03),
 
               // Action Buttons
-              widget.addedNotes == null ?  Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => Get.back(),
-                    icon: SvgPicture.asset(AppImages.cancelIcon),
-                    label: Text(
-                      'Cancel',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.mainColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 30),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      isLoading.value = true;
-                      await placeBid(context); // Place the bid
-                      isLoading.value = false;
-                    },
-                    icon: SvgPicture.asset('assets/icons/place_bid.svg'),
-                    label: Text(
-                      'Place Quote',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColor.mainColor,
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ],
-              ) : SizedBox(),
+              widget.addedNotes == null
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => Get.back(),
+                          icon: SvgPicture.asset(AppImages.cancelIcon),
+                          label: Text(
+                            'Cancel',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: AppColor.mainColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: AppColor.mainColor),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 30),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            isLoading.value = true;
+                            await placeBid(context); // Place the bid
+                            isLoading.value = false;
+                          },
+                          icon: SvgPicture.asset('assets/icons/place_bid.svg'),
+                          label: Text(
+                            'Place Quote',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: AppColor.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColor.mainColor,
+                            side: BorderSide(color: AppColor.mainColor),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : SizedBox(),
               SizedBox(height: height * 0.03),
             ],
           ),
@@ -439,8 +467,8 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
     );
   }
 
-  Widget _buildInputField(
-      String label, String hintText, TextEditingController controller, bool readOnly) {
+  Widget _buildInputField(String label, String hintText,
+      TextEditingController controller, bool readOnly) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
