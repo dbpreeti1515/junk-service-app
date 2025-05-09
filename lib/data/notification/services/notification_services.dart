@@ -170,22 +170,46 @@ class NotificationService {
     });
   }
 
-  /// FCM Topic Subscription
-  void subscribeToEircodeTopic(String eircode) {
-    if (eircode.length >= 3) {
-      String topic = "eircode_${eircode.substring(0, 3)}";
-      FirebaseMessaging.instance.subscribeToTopic(topic);
-      print("Subscribed to topic: $topic");
-    } else {
-      print("Invalid Eircode: Cannot subscribe.");
-    }
+  /// FCM Topic Subscription For EIR-CODE
+  // void subscribeToEircodeTopic(String eircode) {
+  //   if (eircode.length >= 3) {
+  //     String topic = "eircode_${eircode.substring(0, 3)}";
+  //     FirebaseMessaging.instance.subscribeToTopic(topic);
+  //     print("Subscribed to topic: $topic");
+  //   } else {
+  //     print("Invalid Eircode: Cannot subscribe.");
+  //   }
+  // }
+  //
+  // void updateEircodeSubscription(String oldEircode, String newEircode) {
+  //   if (oldEircode.length >= 3) {
+  //     FirebaseMessaging.instance.unsubscribeFromTopic("eircode_${oldEircode.substring(0, 3)}");
+  //     print("Unsubscribed from old topic: eircode_${oldEircode.substring(0, 3)}");
+  //   }
+  //   subscribeToEircodeTopic(newEircode);
+  // }
+
+
+  /// FCM TOPIC FOR GEO LOCATION
+  void subscribeToGeoFenceTopic(double providerLat, double providerLon, double radiusInKm) {
+    String topic = "geo_${providerLat}_${providerLon}_${radiusInKm.toInt()}";
+
+    // Subscribe the provider to the geo-location topic
+    FirebaseMessaging.instance.subscribeToTopic(topic);
+    print("Subscribed to geo-location topic: $topic");
   }
 
-  void updateEircodeSubscription(String oldEircode, String newEircode) {
-    if (oldEircode.length >= 3) {
-      FirebaseMessaging.instance.unsubscribeFromTopic("eircode_${oldEircode.substring(0, 3)}");
-      print("Unsubscribed from old topic: eircode_${oldEircode.substring(0, 3)}");
-    }
-    subscribeToEircodeTopic(newEircode);
+  void updateGeoFenceSubscription(
+      double oldLat, double oldLon, double oldRadius,
+      double newLat, double newLon, double newRadius) {
+
+    // Unsubscribe from the old geo-location topic
+    String oldTopic = "geo_${oldLat}_${oldLon}_${oldRadius.toInt()}";
+    FirebaseMessaging.instance.unsubscribeFromTopic(oldTopic);
+    print("Unsubscribed from old topic: $oldTopic");
+
+    // Subscribe to the new geo-location topic
+    String newTopic = "geo_${newLat}_${newLon}_${newRadius.toInt()}";
+    subscribeToGeoFenceTopic(newLat, newLon, newRadius);
   }
 }

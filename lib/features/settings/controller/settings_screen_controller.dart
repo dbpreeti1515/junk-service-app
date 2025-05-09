@@ -29,8 +29,8 @@ class SettingsScreenController extends GetxController {
       print('!!!Error while logging out: $e');
       MySnackBar.showError(title: 'Error', message: e.toString());
     } finally {
+      context.loaderOverlay.hide();
       isLoading.value = false;
-
     }
   }
 

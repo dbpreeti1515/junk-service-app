@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
-import 'package:junk_removal_provider/data/user_model.dart';
+import 'package:junk_removal_provider/data/models/user_model.dart';
 import 'package:junk_removal_provider/features/auth/model/provider_model.dart';
 
 import '../../../data/exceptions/firebase_auth_exception.dart';

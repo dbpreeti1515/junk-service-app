@@ -144,24 +144,17 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // Obx(() {
-          //   return
-          AuthButton(
-            text: 'Add Services',
-            onPressed: () async {
-              await _controller.saveSelectedServices();
-            },
-            // onPressed: _controller.isButtonEnabled.value
-            //     ? () {
-            //         _controller.saveSelectedServices();
-            //       }
-            //     : null,
-            // buttonColor: _controller.isButtonEnabled.value
-            //     ? AppColor.mainColor
-            //     : AppColor.greyColor,
-            // );
-            // }
-          ),
+          Obx(() {
+            return AuthButton(
+              text: 'Add Services',
+              onPressed: _controller.isButtonEnabled.value
+                  ? () async => await _controller.saveSelectedServices()
+                  : null,
+              buttonColor: _controller.isButtonEnabled.value
+                  ? AppColor.mainColor
+                  : AppColor.greyColor,
+            );
+          }),
           const SizedBox(height: 16),
         ],
       ),

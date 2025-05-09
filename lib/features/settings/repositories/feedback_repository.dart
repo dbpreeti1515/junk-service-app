@@ -9,7 +9,7 @@ import '../../../utils/logging/logger.dart';
 class FeedbackRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final CurrentUserController currentUserController = Get.find();
+  final CurrentUserController currentUserController = Get.put(CurrentUserController());
 
   Future<void> submitFeedback(String rating, String review) async {
     User? user = _auth.currentUser;

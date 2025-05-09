@@ -6,6 +6,7 @@ import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/file_picker/upload_options.dart';
 import '../../../auth/view/widgets/auth_button.dart';
+import '../../contoller/doc_upload_controller.dart';
 
 class DocumentUploadScreen extends StatefulWidget {
   const DocumentUploadScreen({super.key});
@@ -15,13 +16,8 @@ class DocumentUploadScreen extends StatefulWidget {
 }
 
 class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
-  final BusinessDetailsController businessDetailsController =
-      Get.put(BusinessDetailsController());
-  final Map<String, String> selectedFiles = {
-    'Business ID': '',
-    'Insurance Documents': '',
-    'Waste Collection Permit': '',
-  };
+  final DocumentUploadController documentUploadController =
+      Get.put(DocumentUploadController());
 
   @override
   Widget build(BuildContext context) {
@@ -38,52 +34,65 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Spacer(),
-                DocumentUploadField(
-                  title: 'Business ID',
-                  fileName: selectedFiles['Business ID']!,
-                  onUploadTap: () {
-                    showUploadOptions(context, (fileName) {
-                      setState(() {
-                        selectedFiles['Business ID'] = fileName;
-                      });
-                    });
-                  },
-                ),
-                DocumentUploadField(
-                  title: 'Insurance Documents',
-                  fileName: selectedFiles['Insurance Documents']!,
-                  onUploadTap: () {
-                    showUploadOptions(context, (fileName) {
-                      setState(() {
-                        selectedFiles['Insurance Documents'] = fileName;
-                      });
-                    });
-                  },
-                ),
-                DocumentUploadField(
-                  title: 'Waste Collection Permit',
-                  fileName: selectedFiles['Waste Collection Permit']!,
-                  onUploadTap: () {
-                    showUploadOptions(context, (fileName) {
-                      setState(() {
-                        selectedFiles['Waste Collection Permit'] = fileName;
-                      });
-                    });
-                  },
-                ),
+                Obx(() {
+                  return DocumentUploadField(
+                    title: 'Business ID',
+                    fileName: documentUploadController
+                            .businessIdFile.value?.path
+                            .split('/')
+                            .last ??
+                        '',
+                    onUploadTap: () {
+                      showUploadOptions(context, 'Business ID');
+                    },
+                  );
+                }),
+                Obx(() {
+                  return DocumentUploadField(
+                    title: 'Insurance Documents',
+                    fileName: documentUploadController
+                            .insuranceIdFile.value?.path
+                            .split('/')
+                            .last ??
+                        '',
+                    onUploadTap: () {
+                      showUploadOptions(context, 'Insurance Documents');
+                    },
+                  );
+                }),
+                Obx(() {
+                  return DocumentUploadField(
+                    title: 'Waste Collection Permit',
+                    fileName: documentUploadController
+                            .wasteCollectionPermitFile.value?.path
+                            .split('/')
+                            .last ??
+                        '',
+                    onUploadTap: () {
+                      showUploadOptions(context, 'Waste Collection Permit');
+                    },
+                  );
+                }),
                 const SizedBox(height: 50),
-                AuthButton(
-                  text: 'Save',
-                  onPressed: () async {
-                    await businessDetailsController.saveDocTemp();
-                  },
-                ),
+                Obx(() {
+                  return AuthButton(
+                    text: 'Save',
+                    onPressed: documentUploadController.isButtonEnabled.value
+                        ? () async {
+                            await documentUploadController.saveDocuments();
+                          }
+                        : null,
+                    buttonColor: documentUploadController.isButtonEnabled.value
+                        ? AppColor.mainColor
+                        : AppColor.greyColor,
+                  );
+                }),
                 const Spacer(),
               ],
             ),
           ),
         ),
-        Obx(() => businessDetailsController.isLoading.value
+        Obx(() => documentUploadController.isLoading.value
             ? Container(
                 width: AppSizer.width,
                 height: AppSizer.height,

@@ -125,7 +125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: InkWell(
                       onTap: () => Get.toNamed(AppRouter.myJobs),
                       child: InfoCards(
-                        title: 'Jobs in Progress',
+                        title: 'Jobs in\nProgress',
                         count: (dashboardController.jobsInProgressCount).toString() ?? "",
                         color: Colors.purple.shade50,
                         height: 120,

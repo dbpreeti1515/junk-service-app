@@ -26,11 +26,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    _personalInfoController.nameController.text = controller.providerModel.value?.authInfo?.name ?? '';
-    _personalInfoController.emailController.text = controller.providerModel.value?.authInfo?.email ?? '';
-    _personalInfoController.phoneController.text = controller.providerModel.value?.authInfo?.contact ?? '';
+    _personalInfoController.nameController.text = controller.providerModel.value?.authInfo?.name ?? 'User';
+    _personalInfoController.emailController.text = controller.providerModel.value?.authInfo?.email ?? 'Not Available';
+    _personalInfoController.phoneController.text = controller.providerModel.value?.authInfo?.contact ?? 'Not Available';
   }
 
   @override
@@ -77,19 +76,19 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                     onEditTap: () => setState(() {
                       _personalInfoController.isEditingPhone.value = !_personalInfoController.isEditingPhone.value;
                     }),
-                    trailingWidget: _personalInfoController.isEditingPhone.value
-                        ? GestureDetector(
-                      onTap: () => _showPhoneNumberVerification(context),
-                      child: Text(
-                        "Verify with OTP",
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: AppColor.mainColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    )
-                        : null,
+                    // trailingWidget: _personalInfoController.isEditingPhone.value
+                    //     ? GestureDetector(
+                    //   onTap: () => _showPhoneNumberVerification(context),
+                    //   child: Text(
+                    //     "Verify with OTP",
+                    //     style: GoogleFonts.poppins(
+                    //       fontSize: 12,
+                    //       color: AppColor.mainColor,
+                    //       fontWeight: FontWeight.w500,
+                    //     ),
+                    //   ),
+                    // )
+                    //     : null,
                   ),
                   SizedBox(height: height * 0.02),
 

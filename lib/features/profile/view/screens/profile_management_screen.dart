@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -228,187 +229,224 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
         .where((service) => junkServices.contains(service['title']))
         .toList();
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: GridView.builder(
-        itemCount: filteredServices.length, // Use filtered list
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 4,
-          childAspectRatio: 3 / 3,
-        ),
-        itemBuilder: (context, index) {
-          final service = filteredServices[index]; // Get from filtered list
-          return ServiceCard(
-            title: service['title']!,
-            iconPath: service['icon']!,
-            isSelected: true,
-            isProfile: false,
-            onTap: () {},
+    return filteredServices.isEmpty
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                CupertinoIcons.info_circle_fill,
+                size: 24,
+                color: Colors.grey,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'No Junk Removal Services',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.grey,
+                ),
+              ),
+            ],
+          )
+        : Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: GridView.builder(
+              itemCount: filteredServices.length, // Use filtered list
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 4,
+                childAspectRatio: 3 / 3,
+              ),
+              itemBuilder: (context, index) {
+                final service =
+                    filteredServices[index]; // Get from filtered list
+                return ServiceCard(
+                  title: service['title']!,
+                  iconPath: service['icon']!,
+                  isSelected: true,
+                  isProfile: false,
+                  onTap: () {},
+                );
+              },
+            ),
           );
-        },
+  }
+
+  Widget _buildSkipHireTab(List<String> skipServices) {
+    final skipHireData = [
+      {
+        'title': '2- Cubic Yard Skip',
+        'price': '€80',
+        'icon': 'assets/icons/skip_hire.png'
+      },
+      {
+        'title': '4- Cubic Yard Skip',
+        'price': '€100',
+        'icon': 'assets/icons/skip_hire.png'
+      },
+      {
+        'title': '6- Cubic Yard Skip',
+        'price': '€120',
+        'icon': 'assets/icons/skip_hire.png'
+      },
+      {
+        'title': '8- Cubic Yard Skip',
+        'price': '€140',
+        'icon': 'assets/icons/skip_hire.png'
+      },
+    ];
+
+    return skipServices.isEmpty
+        ? Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: AppSizer.height * 0.1),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    CupertinoIcons.info_circle_fill,
+                    size: 24,
+                    color: Colors.grey,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'No Skip Hire Services',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              )
+            ],
+          )
+        : ListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            itemCount: skipServices.length,
+            itemBuilder: (context, index) {
+              final skip = skipServices[index];
+              final price = 80 * ((index + 1) * 2);
+              return SkipHireCard(
+                title: skipServices[index]!,
+                price: "\$ ${price}",
+                imagePath: "assets/icons/skip_hire.png",
+              );
+            },
+          );
+  }
+
+  Widget _buildAboutTab(
+      String detail, String email, String location, String contact) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+
+          // About the Company Section
+          Text(
+            "About the Company",
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            detail.isNotEmpty ? detail : 'Unavailable',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.grey[700],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+
+          // Contact Details Section
+          Text(
+            "Contact Details :",
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // Email Contact
+          Row(
+            children: [
+              SvgPicture.asset(
+                'assets/icons/email_icon.svg',
+                height: 24,
+                width: 24,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  email.isNotEmpty ? email : 'Unavailable',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.grey[700],
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          // Address Contact
+          Row(
+            children: [
+              SvgPicture.asset(
+                'assets/icons/location_icon.svg',
+                height: 24,
+                width: 24,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  location.isNotEmpty ? location : 'Unavailable',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.grey[700],
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          // Phone Contact
+          Row(
+            children: [
+              SvgPicture.asset(
+                'assets/icons/contact_icon.svg',
+                height: 24,
+                width: 24,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  contact.isNotEmpty ? contact : 'Unavailable',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.grey[700],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
-}
-
-Widget _buildSkipHireTab(List<String> skipServices) {
-  final skipHireData = [
-    {
-      'title': '2- Cubic Yard Skip',
-      'price': '€80',
-      'icon': 'assets/icons/skip_hire.png'
-    },
-    {
-      'title': '4- Cubic Yard Skip',
-      'price': '€100',
-      'icon': 'assets/icons/skip_hire.png'
-    },
-    {
-      'title': '6- Cubic Yard Skip',
-      'price': '€120',
-      'icon': 'assets/icons/skip_hire.png'
-    },
-    {
-      'title': '8- Cubic Yard Skip',
-      'price': '€140',
-      'icon': 'assets/icons/skip_hire.png'
-    },
-  ];
-
-  return skipServices.isEmpty
-      ? Center(
-          child: MyTextPoppins(
-            text: 'No Services Available',
-            textAlign: TextAlign.center,
-          ),
-        )
-      : ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: skipServices.length,
-          itemBuilder: (context, index) {
-            final skip = skipServices[index];
-            final price = 80 * ((index + 1) * 2);
-            return SkipHireCard(
-              title: skipServices[index]!,
-              price: "\$ ${price}",
-              imagePath: "assets/icons/skip_hire.png",
-            );
-          },
-        );
-}
-
-Widget _buildAboutTab(
-    String detail, String email, String location, String contact) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 16),
-
-        // About the Company Section
-        Text(
-          "About the Company",
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          detail.isNotEmpty ? detail : 'Unavailable',
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: Colors.grey[700],
-          ),
-        ),
-
-        const SizedBox(height: 16),
-        const Divider(),
-        const SizedBox(height: 8),
-
-        // Contact Details Section
-        Text(
-          "Contact Details :",
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Email Contact
-        Row(
-          children: [
-            SvgPicture.asset(
-              'assets/icons/email_icon.svg',
-              height: 24,
-              width: 24,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                email.isNotEmpty ? email : 'Unavailable',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 8),
-
-        // Address Contact
-        Row(
-          children: [
-            SvgPicture.asset(
-              'assets/icons/location_icon.svg',
-              height: 24,
-              width: 24,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                location.isNotEmpty ? location : 'Unavailable',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 8),
-
-        // Phone Contact
-        Row(
-          children: [
-            SvgPicture.asset(
-              'assets/icons/contact_icon.svg',
-              height: 24,
-              width: 24,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                contact.isNotEmpty ? contact : 'Unavailable',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
 
 // Widget _buildReviewsTab(List<Reviews> reviewsList) {
 //   return SingleChildScrollView(
@@ -562,204 +600,230 @@ Widget _buildAboutTab(
 //   );
 // }
 
-Widget _buildReviewsTab(List<Reviews> reviewsList) {
-  // Calculate the average rating
-  double averageRating = _calculateAverageRating(reviewsList);
+  Widget _buildReviewsTab(List<Reviews> reviewsList) {
+    // Calculate the average rating
+    double averageRating = _calculateAverageRating(reviewsList);
 
-  // Get star distribution (1 to 5 star ratings count)
-  Map<int, int> starRatings = _getStarRatings(reviewsList);
+    // Get star distribution (1 to 5 star ratings count)
+    Map<int, int> starRatings = _getStarRatings(reviewsList);
 
-  return SingleChildScrollView(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 16),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
 
-        // Client Ratings & Reviews Title
-        Text(
-          "Client Ratings & Reviews",
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Ratings Section
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Average Rating
-            Column(
-              children: [
-                Text(
-                  averageRating.toStringAsFixed(1),
-                  style: GoogleFonts.poppins(
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
-                    color: AppColor.mainColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  "${reviewsList.length} reviews",
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.grey[700],
-                  ),
-                ),
-              ],
+          // Client Ratings & Reviews Title
+          Text(
+            "Client Ratings & Reviews",
+            style: GoogleFonts.poppins(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(width: 16),
+          ),
+          const SizedBox(height: 8),
 
-            // Rating Bars
-            Expanded(
-              child: Column(
-                children: List.generate(5, (index) {
-                  final star = 5 - index;
-                  final count = starRatings[star] ?? 0;
-                  final percentage =
-                      (count / reviewsList.length).clamp(0.0, 1.0);
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2.0),
-                    child: Row(
+          // Ratings Section
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Average Rating
+              Column(
+                children: [
+                  Text(
+                    averageRating.toStringAsFixed(1),
+                    style: GoogleFonts.poppins(
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                      color: AppColor.mainColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "${reviewsList.length} reviews",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 16),
+
+              // Rating Bars
+              Expanded(
+                child: Column(
+                  children: List.generate(5, (index) {
+                    final star = 5 - index;
+                    final count = starRatings[star] ?? 0;
+                    final percentage =
+                        (count / reviewsList.length).clamp(0.0, 1.0);
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2.0),
+                      child: Row(
+                        children: [
+                          Text(
+                            "$star",
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: LinearProgressIndicator(
+                              value: percentage,
+                              backgroundColor: Colors.grey[300],
+                              valueColor:
+                                  AlwaysStoppedAnimation(AppColor.mainColor),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            "$count",
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+
+          // All Reviews Title
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "All Reviews",
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              // Dropdown Menu
+              DropdownButton<String>(
+                value: "Recent Reviews",
+                items: const [
+                  DropdownMenuItem(
+                    value: "Recent Reviews",
+                    child: Text("Recent Reviews"),
+                  ),
+                  DropdownMenuItem(
+                    value: "Old Reviews",
+                    child: Text("Recent Reviews"),
+                  ),
+                  DropdownMenuItem(
+                    value: "Highest Rated",
+                    child: Text("Highest Rated"),
+                  ),
+                  DropdownMenuItem(
+                    value: "Lowest Rated",
+                    child: Text("Lowest Rated"),
+                  ),
+                ],
+                onChanged: (value) {},
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.black,
+                ),
+                underline: const SizedBox(), // Remove the underline
+                icon: const Icon(Icons.keyboard_arrow_down),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Review List
+          reviewsList.isEmpty
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(height: AppSizer.height * 0.1),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          "$star",
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: LinearProgressIndicator(
-                            value: percentage,
-                            backgroundColor: Colors.grey[300],
-                            valueColor:
-                                AlwaysStoppedAnimation(AppColor.mainColor),
-                          ),
+                        const Icon(
+                          CupertinoIcons.star,
+                          size: 24,
+                          color: Colors.grey,
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          "$count",
+                          'No ratings available',
                           style: GoogleFonts.poppins(
                             fontSize: 14,
-                            color: Colors.grey[700],
+                            color: Colors.grey,
                           ),
                         ),
                       ],
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 16),
-        const Divider(),
-        const SizedBox(height: 8),
-
-        // All Reviews Title
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "All Reviews",
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            // Dropdown Menu
-            DropdownButton<String>(
-              value: "Recent Reviews",
-              items: const [
-                DropdownMenuItem(
-                  value: "Recent Reviews",
-                  child: Text("Recent Reviews"),
+                    )
+                  ],
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: reviewsList.length,
+                  itemBuilder: (context, index) {
+                    return _buildReviewCard(reviewsList[index]);
+                  },
                 ),
-                DropdownMenuItem(
-                  value: "Old Reviews",
-                  child: Text("Recent Reviews"),
-                ),
-                DropdownMenuItem(
-                  value: "Highest Rated",
-                  child: Text("Highest Rated"),
-                ),
-                DropdownMenuItem(
-                  value: "Lowest Rated",
-                  child: Text("Lowest Rated"),
-                ),
-              ],
-              onChanged: (value) {},
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.black,
-              ),
-              underline: const SizedBox(), // Remove the underline
-              icon: const Icon(Icons.keyboard_arrow_down),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-
-        // Review List
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: reviewsList.length,
-          itemBuilder: (context, index) {
-            return _buildReviewCard(reviewsList[index]);
-          },
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
 // Function to calculate the average rating
-double _calculateAverageRating(List<Reviews> reviewsList) {
-  if (reviewsList.isEmpty) return 0.0;
-  double totalRating = 0;
-  for (var review in reviewsList) {
-    totalRating += review.rating ?? 0;
+  double _calculateAverageRating(List<Reviews> reviewsList) {
+    if (reviewsList.isEmpty) return 0.0;
+    double totalRating = 0;
+    for (var review in reviewsList) {
+      totalRating += review.rating ?? 0;
+    }
+    return totalRating / reviewsList.length;
   }
-  return totalRating / reviewsList.length;
-}
 
 // Function to calculate the star rating distribution (1 to 5 stars)
-Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
-  Map<int, int> starRatings = {
-    1: 0,
-    2: 0,
-    3: 0,
-    4: 0,
-    5: 0,
-    6: 0
-  }; // 6 represents total reviews count
+  Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
+    Map<int, int> starRatings = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0
+    }; // 6 represents total reviews count
 
-  int totalReviews = 0; // To count all reviews, including those with no rating
+    int totalReviews =
+        0; // To count all reviews, including those with no rating
 
-  for (var review in reviewsList) {
-    final rating = review.rating?.toInt();
+    for (var review in reviewsList) {
+      final rating = review.rating?.toInt();
 
-    // Increment total reviews count
-    totalReviews++;
+      // Increment total reviews count
+      totalReviews++;
 
-    if (rating != null && starRatings.containsKey(rating)) {
-      starRatings[rating] = (starRatings[rating] ?? 0) + 1;
+      if (rating != null && starRatings.containsKey(rating)) {
+        starRatings[rating] = (starRatings[rating] ?? 0) + 1;
+      }
     }
+
+    // Set the total reviews count in the map (6 represents total reviews)
+    starRatings[6] = totalReviews;
+
+    return starRatings;
   }
-
-  // Set the total reviews count in the map (6 represents total reviews)
-  starRatings[6] = totalReviews;
-
-  return starRatings;
-}
 
 // Widget _buildReviewCard() {
 //   return Padding(
@@ -835,88 +899,89 @@ Map<int, int> _getStarRatings(List<Reviews> reviewsList) {
 //   );
 // }
 
-Widget _buildReviewCard(Reviews review) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(100),
-              child: ChatCacheImage(
-                image: review.profilePic ?? '',
-                width: AppSizer.width * 0.1,
-                height: AppSizer.width * 0.1,
-                isNetworkImage: false,
-                emptyWidget: ChatCacheImage(
-                  image: AppList.dummyProfile,
+  Widget _buildReviewCard(Reviews review) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: ChatCacheImage(
+                  image: review.profilePic ?? '',
                   width: AppSizer.width * 0.1,
                   height: AppSizer.width * 0.1,
-                  isNetworkImage: true,
-                ),
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    review.name ?? "Anonymous",
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  isNetworkImage: false,
+                  emptyWidget: ChatCacheImage(
+                    image: AppList.dummyProfile,
+                    width: AppSizer.width * 0.1,
+                    height: AppSizer.width * 0.1,
+                    isNetworkImage: true,
                   ),
-                  Text(
-                    review.createdAt ?? "Unknown Date",
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColor.mainColor,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                review.rating?.toStringAsFixed(1) ?? "0.0",
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  fit: BoxFit.cover,
                 ),
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      review.name ?? "Anonymous",
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      review.createdAt ?? "Unknown Date",
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColor.mainColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  review.rating?.toStringAsFixed(1) ?? "0.0",
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            review.review ?? "No Review Provided",
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.grey[700],
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          review.review ?? "No Review Provided",
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: Colors.grey[700],
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          "view more",
-          style: GoogleFonts.poppins(
-            fontSize: 14,
-            color: AppColor.mainColor,
-            fontWeight: FontWeight.bold,
+          const SizedBox(height: 4),
+          Text(
+            "view more",
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: AppColor.mainColor,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
-} //
+        ],
+      ),
+    );
+  }
+}

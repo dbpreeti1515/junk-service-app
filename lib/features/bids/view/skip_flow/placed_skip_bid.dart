@@ -10,7 +10,7 @@ import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart
 import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../data/notification/controller/notification_controller.dart';
-import '../../../../data/user_model.dart';
+import '../../../../data/models/user_model.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';

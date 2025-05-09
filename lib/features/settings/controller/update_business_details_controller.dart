@@ -24,7 +24,6 @@ class UpdateBusinessDetailsController extends GetxController {
   var logoFile = Rxn<File>();
   var companyLogoUrl = ''.obs;
 
-
   var businessIdFile = Rxn<File>();
   var businessIdUrl = ''.obs;
 
@@ -103,33 +102,47 @@ class UpdateBusinessDetailsController extends GetxController {
     isLoading.value = true;
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
- 
-      if(companyLogoUrl.value.isEmpty && logoFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(businessIdUrl.value.isEmpty && businessIdFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(insuranceIdUrl.value.isEmpty && insuranceIdFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(wasteCollectionPermitUrl.value.isEmpty && wasteCollectionPermitFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
 
-      if(companyLogoUrl.value.isEmpty ) {
-        companyLogoUrl.value = (await _uploadLogoToStorage("companyLogo", logoFile))??'';
+      if (companyLogoUrl.value.isEmpty && logoFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
-      if(businessIdUrl.value.isEmpty ) {
-        businessIdUrl.value = (await _uploadLogoToStorage("businessId", businessIdFile))??'';
+      if (businessIdUrl.value.isEmpty && businessIdFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
-      if(insuranceIdUrl.value.isEmpty ) {
-        insuranceIdUrl.value = (await _uploadLogoToStorage("insuranceId", insuranceIdFile))??'';
+      if (insuranceIdUrl.value.isEmpty && insuranceIdFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
-      if(wasteCollectionPermitUrl.value.isEmpty ) {
-        wasteCollectionPermitUrl.value = (await _uploadLogoToStorage("wasteCollectionPermit", wasteCollectionPermitFile))??'';
+      if (wasteCollectionPermitUrl.value.isEmpty &&
+          wasteCollectionPermitFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
- 
+
+      if (companyLogoUrl.value.isEmpty) {
+        companyLogoUrl.value =
+            (await _uploadLogoToStorage("companyLogo", logoFile)) ?? '';
+      }
+      if (businessIdUrl.value.isEmpty) {
+        businessIdUrl.value =
+            (await _uploadLogoToStorage("businessId", businessIdFile)) ?? '';
+      }
+      if (insuranceIdUrl.value.isEmpty) {
+        insuranceIdUrl.value =
+            (await _uploadLogoToStorage("insuranceId", insuranceIdFile)) ?? '';
+      }
+      if (wasteCollectionPermitUrl.value.isEmpty) {
+        wasteCollectionPermitUrl.value = (await _uploadLogoToStorage(
+                "wasteCollectionPermit", wasteCollectionPermitFile)) ??
+            '';
+      }
+
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
@@ -138,31 +151,33 @@ class UpdateBusinessDetailsController extends GetxController {
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
- 
-        'companyLogo': companyLogoUrl.value ,
+        'companyLogo': companyLogoUrl.value,
       };
 
       Map<String, dynamic> businessDoc = {
-        'businessId': businessIdUrl.value.isNotEmpty ? businessIdUrl.value : businessIdFile,
-        'insuranceId': insuranceIdUrl.value.isNotEmpty ? insuranceIdUrl.value : insuranceIdFile,
+        'businessId': businessIdUrl.value.isNotEmpty
+            ? businessIdUrl.value
+            : businessIdFile,
+        'insuranceId': insuranceIdUrl.value.isNotEmpty
+            ? insuranceIdUrl.value
+            : insuranceIdFile,
         'wasteCollectionPermit': wasteCollectionPermitUrl.value,
       };
- 
+
       await _providerRepository.saveBusinessInfo(
-          uid: uid, businessInfo: businessInfo);
+          uid: uid, businessInfo: businessInfo, coordinates: {});
 
-      await _providerRepository.saveBusinessDoc(uid: uid, businessDoc: businessDoc);
+      await _providerRepository.saveBusinessDoc(
+          uid: uid, businessDoc: businessDoc);
 
+       Get.back();
       // Show success snack-bar
-      MySnackBar.showSuccess(title: 'Business details saved successfully!');
-      
-    } catch (e,s) {
- 
+      MySnackBar.showSuccess(title: 'Success', message: 'Business details saved successfully!');
+    } catch (e, s) {
       MySnackBar.showError(title: 'Error saving business details: $e');
       print("""Error saving business details: $e $s""");
     } finally {
-      isLoading.value = false;//
- 
+      isLoading.value = false; //
     }
   }
 
@@ -171,8 +186,8 @@ class UpdateBusinessDetailsController extends GetxController {
     final picker = ImagePicker();
 
     try {
-      final XFile? pickedFile = 
-      await picker.pickImage(source: ImageSource.gallery);
+      final XFile? pickedFile =
+          await picker.pickImage(source: ImageSource.gallery);
 
       if (pickedFile != null) {
         logoFile.value = File(pickedFile.path);
@@ -189,7 +204,7 @@ class UpdateBusinessDetailsController extends GetxController {
 
     try {
       final XFile? pickedFile =
-      await picker.pickImage(source: ImageSource.gallery);
+          await picker.pickImage(source: ImageSource.gallery);
 
       if (pickedFile != null) {
         file.value = File(pickedFile.path);
@@ -213,96 +228,22 @@ class UpdateBusinessDetailsController extends GetxController {
     file.value = null;
   }
 
-  Future<void> saveDocTemp() async {
-    isLoading.value = true;
-    try {
-      String userId = FirebaseAuth.instance.currentUser!.uid;
-
-      String? businessIdUrl = await uploadFile('businessId');
-      String? insuranceIdUrl = await uploadFile('insuranceId');
-      String? wasteCollectionPermitUrl = await uploadFile('wasteCollectionPermit');
-
-      if (businessIdUrl == null || insuranceIdUrl == null || wasteCollectionPermitUrl == null) {
-        MySnackBar.showError(title: 'Error uploading documents. Please try again.');
-        return;
-      }
-
-      Map<String, dynamic> docs = {
-        'businessId': businessIdUrl,
-        'insuranceId': insuranceIdUrl,
-        'wasteCollectionPermit': wasteCollectionPermitUrl,
-      };
-
-      await _providerRepository.saveBusinessDoc(uid: userId, businessDoc: docs);
-      MySnackBar.showSuccess(title: 'Business Document saved successfully!');
-      Get.offNamed(AppRouter.navigation);
-    } catch (e) {
-      MySnackBar.showError(title: 'Error saving business details: $e');
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  Future<String?> uploadFile(String docType) async {
-    File? file = logoFile.value;
+  Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
     if (file == null) return null;
+
     try {
-      String userId = FirebaseAuth.instance.currentUser!.uid;
-      String fileName = '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference storageRef = FirebaseStorage.instance.ref().child('business_docs/$fileName');
-      UploadTask uploadTask = storageRef.putFile(file);
-      TaskSnapshot snapshot = await uploadTask;
-      return await snapshot.ref.getDownloadURL();
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+      String fileName =
+          '$type/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+      await storageRef.putFile(file.value!);
+
+      // Get download URL
+      String downloadUrl = await storageRef.getDownloadURL();
+      return downloadUrl;
     } catch (e) {
-      MySnackBar.showError(title: 'Error uploading file: $e');
+      MySnackBar.showError(title: 'Error uploading logo: $e');
       return null;
     }
   }
-
-// Future<void> saveDocTemp() async {
-//   isLoading.value = true;
-//   try {
-//     String userid = FirebaseAuth.instance.currentUser!.uid;
-//
-//     Map<String, dynamic> docs = {
-//       'businessId':
-//           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-//       'insuranceId':
-//           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-//       'wasteCollectionPermit':
-//           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-//     };
-//
-//     await _providerRepository.saveBusinessDoc(uid: userid, businessDoc: docs);
-//
-//     // Show success snack-bar
-//     MySnackBar.showSuccess(title: 'Business Document saved successfully!');
-//
-//     // Get.toNamed(AppRouter.home);
-//     Get.offNamed(AppRouter.navigation);
-//   } catch (e) {
-//     MySnackBar.showError(title: 'Error saving business details: $e');
-//   } finally {
-//     isLoading.value = false;
-//   }
-// }
- 
-Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
-  if (file == null) return null;
-
-  try {
-    String uid = FirebaseAuth.instance.currentUser!.uid;
-    String fileName = '$type/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
-    Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
-    await storageRef.putFile(file.value!);
-
-    // Get download URL
-    String downloadUrl = await storageRef.getDownloadURL();
-    return downloadUrl;
-  } catch (e) {
-    MySnackBar.showError(title: 'Error uploading logo: $e');
-    return null;
-  }
 }
-
-} 

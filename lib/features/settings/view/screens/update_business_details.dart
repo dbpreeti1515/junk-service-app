@@ -10,6 +10,7 @@ import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 
 import '../../../../controllers/current_user_controller.dart';
+import '../../../../utils/constants/app_shimmer.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../business_management/contoller/business_details_controller.dart';
 import '../../../business_management/view/widgets/business_hours_section.dart';
@@ -264,76 +265,60 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
                       ],
                     ),
                   )
-                : controller.companyLogoUrl.value.isEmpty
-                    ? Stack(
-                        alignment: Alignment.topRight,
-                        children: [
-                          Container(
-                            height: 130,
-                            width: 130,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey),
-                              image: DecorationImage(
-                                image: FileImage(controller.logoFile.value!),
+                : Stack(
+                    alignment: Alignment.topRight,
+                    children: [
+                      Container(
+                        height: 130,
+                        width: 130,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey),
+                        ),
+                        child: controller.companyLogoUrl.value.isEmpty
+                            ? Image.file(
+                                controller.logoFile.value!,
                                 fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: controller.clearLogo,
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.red,
-                              ),
-                              child: const Icon(
-                                Icons.close,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    : Stack(
-                        alignment: Alignment.topRight,
-                        children: [
-                          Container(
-                            height: 130,
-                            width: 130,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey),
-                              image: DecorationImage(
-                                image: NetworkImage(
-                                    controller.companyLogoUrl.value),
+                              )
+                            : Image.network(
+                                controller.companyLogoUrl.value,
                                 fit: BoxFit.cover,
+                                loadingBuilder: (context, child, progress) {
+                                  if (progress == null) return child;
+                                  return CustomShimmer(
+                                    height: 130,
+                                    width: 130,
+                                  );
+                                },
                               ),
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () => controller.companyLogoUrl.value = '',
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.red,
-                              ),
-                              child: const Icon(
-                                Icons.close,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
+                      GestureDetector(
+                        onTap: () {
+                          if (controller.companyLogoUrl.value.isEmpty) {
+                            controller.clearLogo();
+                          } else {
+                            controller.companyLogoUrl.value = '';
+                          }
+                        },
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.red,
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
           ],
         ),
       );
     });
   }
-
   Widget _buildIdSetion(String title, RxString businessIdUrl, Rxn<File> file) {
     return Obx(() {
       print("-------------------${businessIdUrl}");

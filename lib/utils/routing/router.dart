@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/address_pickup_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_otp_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_verification_screen.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
@@ -27,6 +28,7 @@ import 'package:junk_removal_provider/features/settings/view/screens/transaction
 import 'package:junk_removal_provider/features/settings/view/screens/update_business_details.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/update_services_screen.dart';
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
+import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/navigation/view/navigation_menu.dart';
@@ -70,6 +72,7 @@ abstract class AppRouter {
   static const chatScreen = "/chat-screen";
   static const rating = "/rating-review";
   static const feedback = "/feedback";
+  static const addressPickUp = "/address-pickup";
 
 // GetX Route Configuration
   static final List<GetPage> routes = [
@@ -94,12 +97,29 @@ abstract class AppRouter {
     GetPage(name: notification, page: () => const NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),
     GetPage(name: myJobs, page: () => const JobsScreen()),
-    GetPage(name: update_services_screen, page: () => const UpdateServicesScreen()),
-    GetPage(name: update_business_details, page: () => const UpdateBusinessDetails()),
+    GetPage(
+        name: update_services_screen, page: () => const UpdateServicesScreen()),
+    GetPage(
+        name: update_business_details,
+        page: () => const UpdateBusinessDetails()),
     GetPage(name: message, page: () => const ChatScreen()),
     GetPage(name: profile, page: () => const ProfileManagementScreen()),
-    GetPage( name: placeBid,      page: () => PlaceBidScreen( bid: Get.arguments['bid'] as BidModelClass, addedNotes: Get.arguments['addedNotes'] as String?,bidedAmount: Get.arguments['bidedAmount'] as String?,),),
-    GetPage( name: placedSkipBid, page: () => PlacedSkipBid(  skip: Get.arguments['skip'] as SkipModelClass ,addedNotes: Get.arguments['addedNotes'] as String?,bidedAmount: Get.arguments['bidedAmount'] as String?, ), ),
+    GetPage(
+      name: placeBid,
+      page: () => PlaceBidScreen(
+        bid: Get.arguments['bid'] as BidModelClass,
+        addedNotes: Get.arguments['addedNotes'] as String?,
+        bidedAmount: Get.arguments['bidedAmount'] as String?,
+      ),
+    ),
+    GetPage(
+      name: placedSkipBid,
+      page: () => PlacedSkipBid(
+        skip: Get.arguments['skip'] as SkipModelClass,
+        addedNotes: Get.arguments['addedNotes'] as String?,
+        bidedAmount: Get.arguments['bidedAmount'] as String?,
+      ),
+    ),
     GetPage(name: settings, page: () => const SettingsScreen()),
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
@@ -110,7 +130,7 @@ abstract class AppRouter {
         name: transactionhistory, page: () => const TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
-    GetPage(name: feedback, page: () =>  FeedbackScreen()),
+    GetPage(name: feedback, page: () => FeedbackScreen()),
     GetPage(
       name: privacyPolicy,
       page: () => PrivacyPolicy(
@@ -118,6 +138,17 @@ abstract class AppRouter {
         filePath: Get.parameters['filePath'] ?? '',
       ),
     ),
+    GetPage(
+      name: AppRouter.addressPickUp,
+      page: () {
+        final args = Get.arguments as PickAddressArgumentModel;
+        return AddressPickupScreen(
+          onTap: args.onTap,
+          selectedAddress: args.selectedAddress,
+        );
+      },
+    ),
+
   ];
 }
 
