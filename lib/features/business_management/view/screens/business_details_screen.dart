@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -7,9 +9,13 @@ import 'package:junk_removal_provider/features/business_management/contoller/bus
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
+import 'package:junk_removal_provider/utils/constants/app_images.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../../data/models/pick_address_argumanent_model.dart';
+import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/file_picker/file_picker_controller.dart';
 import '../../../../utils/helper/check_permission.dart';
+import '../../../../utils/routing/router.dart';
 import '../widgets/business_hours_section.dart';
 
 class BusinessDetailsScreen extends StatefulWidget {
@@ -94,30 +100,86 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     _controller.updateAbout,
                     maxLines: 3,
                   ),
-                  _buildTextField(
-                    'Address:',
-                    _controller.companyAddressError,
-                    _controller.addressController,
-                    'Address',
-                    false,
-                    (value) {
-                      // Validate full name field
-                      if (_controller.addressController.value.text
-                          .trim()
-                          .isEmpty) {
-                        return 'Full name is required';
-                      } else if (_controller.addressController.value.text
-                              .trim()
-                              .length <
-                          3) {
-                        return 'Full name must be at least 3 characters long';
-                      }
-                      return null;
-                    },
-                    "Enter Valid Data",
-                    _controller.updateAddress,
-                    maxLines: 2,
+                  MyTextPoppins(
+                    text: 'Address:',
+                    fontSize: 14,
                   ),
+                  SizedBox(height: height * 0.002),
+                  Obx(
+                    () => InkWell(
+                      onTap: () {
+                        Get.toNamed(
+                          AppRouter.addressPickUp,
+                          arguments: PickAddressArgumentModel(
+                            onTap: () => _controller.setAddress(context),
+                            selectedAddress: _controller.address.value == ""
+                                ? null
+                                : _controller.address.value,
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: width * 0.03),
+                        height: height * 0.06,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: AppColor.containerGreyBorder,
+                            width: width * 0.002,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                              AppImages.locationIcon,
+                            ),
+                            SizedBox(width: width * 0.02),
+                            _controller.address.value == ""
+                                ? MyTextPoppins(
+                                    text: "Address",
+                                    fontSize: AppSizer.fontSize18,
+                                    color: AppColor.grey,
+                                  )
+                                : SizedBox(
+                                    width: width * 0.6,
+                                    child: MyTextPoppins(
+                                      text: _controller.address.value,
+                                      fontSize: AppSizer.fontSize16,
+                                      color: AppColor.black,
+                                      maxLines: 1,
+                                    ),
+                                  ),
+                            SizedBox(width: width * 0.07),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: height * 0.018),
+                  // _buildTextField(
+                  //   'Address:',
+                  //   _controller.companyAddressError,
+                  //   _controller.addressController,
+                  //   'Address',
+                  //   false,
+                  //   (value) {
+                  //     // Validate full name field
+                  //     if (_controller.addressController.value.text
+                  //         .trim()
+                  //         .isEmpty) {
+                  //       return 'Full name is required';
+                  //     } else if (_controller.addressController.value.text
+                  //             .trim()
+                  //             .length <
+                  //         3) {
+                  //       return 'Full name must be at least 3 characters long';
+                  //     }
+                  //     return null;
+                  //   },
+                  //   "Enter Valid Data",
+                  //   _controller.updateAddress,
+                  //   maxLines: 2,
+                  // ),
                   _buildTextField(
                     'Eircode :',
                     _controller.eircodeError,
@@ -140,6 +202,30 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     },
                     "Enter Valid Data",
                     _controller.updateEir,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))
+                    ],
+                  ),
+                  _buildTextField(
+                    'Radius (In how many kms of radius you provide services?):',
+                    _controller.radiusError,
+                    _controller.radiusController,
+                    'Service Radius (Km)',
+                    true,
+                    (value) {
+                      // Validate full name field
+                      if (_controller.radiusController.value.text
+                          .trim()
+                          .isEmpty) {
+                        return 'Radius should at-least 1 characters long';
+                      }
+                      return null;
+                    },
+                    "Enter Valid Data",
+                    _controller.updateRadius,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
+                    ],
                   ),
                   _buildTextField(
                     'Business Phone Number :',
@@ -163,6 +249,9 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     },
                     "Enter Valid Data",
                     _controller.updatePhone,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
                   ),
                   _buildTextField(
                     'Business Email :',
@@ -236,6 +325,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     String? warningText,
     ValueChanged<String> onChanged, {
     int maxLines = 1,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
@@ -260,6 +350,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             maxLines: maxLines,
             keyboardType:
                 isNumeric ?? false ? TextInputType.number : TextInputType.text,
+            inputFormatters: inputFormatters,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(color: AppColor.grey),

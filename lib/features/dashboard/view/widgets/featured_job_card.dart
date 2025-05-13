@@ -25,7 +25,8 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
   final CurrentUserController currentUserController = Get.find();
 
   String dummyProfile =
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjqwCFW58n2LWqPt-A7VBRtAYcMPai1S91ZuxV-hJlANYNILVbk1ABfXP6hk5FRwbWYI0&usqp=CAU';
+      'https://img.freepik.com/free-vector/flat-design-house-moving-concept-with-truck_23-2148665508.jpg?t=st=1744790001~exp=1744793601~hmac=6f63cd9180f2bb42239840a6c4ac67f40bd914d2482430332b6dcbf5b134c2eb&w=996';
+  // 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjqwCFW58n2LWqPt-A7VBRtAYcMPai1S91ZuxV-hJlANYNILVbk1ABfXP6hk5FRwbWYI0&usqp=CAU';
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +258,6 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
             borderRadius: BorderRadius.circular(12),
             child: Stack(
               children: [
-                // Custom Shimmer Placeholder
                 Positioned.fill(
                   child: CustomShimmer(
                     height: height * 0.225,
@@ -266,10 +266,9 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                   ),
                 ),
                 Image.network(
-                  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjqwCFW58n2LWqPt-A7VBRtAYcMPai1S91ZuxV-hJlANYNILVbk1ABfXP6hk5FRwbWYI0&usqp=CAU',
+                  dummyProfile,
                   fit: BoxFit.cover,
                   width: double.infinity,
-                  // height: 180,
                   height: height * 0.225,
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) {
@@ -311,7 +310,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                     SizedBox(
                       width: AppSizer.width * 0.45,
                       child: MyTextPoppins(
-                        text: 'No Junk Available',
+                        text: 'No Job Available',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),

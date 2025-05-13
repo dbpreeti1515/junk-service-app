@@ -1,6 +1,11 @@
+import 'dart:developer';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+
+import '../../../features/notification/model/notification_model.dart';
 
 class NotificationController extends GetxController {
   Future<void> sendPushNotification({
@@ -8,7 +13,8 @@ class NotificationController extends GetxController {
     required String title,
     required String body,
   }) async {
-    final String url = "https://us-central1-junk-removal-464c8.cloudfunctions.net/sendNotification";
+    final String url =
+        "https://us-central1-junk-removal-464c8.cloudfunctions.net/sendNotification";
 
     try {
       final response = await http.post(
@@ -33,5 +39,36 @@ class NotificationController extends GetxController {
     } catch (e) {
       print("Error sending notification: $e");
     }
+  }
+
+  /// Fetching all notification from admin
+
+  var notifications = <NotificationModel>[].obs;
+
+  Future<List<Object>> fetchNotifications() async {
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final snapshot = await firestore.collection('notifications').get();
+
+      final notifications = snapshot.docs.map((doc) {
+        final data = doc.data();
+        log("---------Notification---->${data.toString()}");
+        return NotificationModel.fromJson(data);
+      }).toList();
+
+      return notifications;
+    } catch (e) {
+      print('Error fetching notifications: $e');
+      return [];
+    }
+  }
+
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchNotifications().then((value) {
+      notifications.assignAll(value.cast<NotificationModel>());
+    });
   }
 }

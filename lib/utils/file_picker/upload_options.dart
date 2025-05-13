@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';  
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/chat_module/services/attachment_services.dart';
+import '../../features/business_management/contoller/doc_upload_controller.dart';
 import '../helper/check_permission.dart';
 import 'file_picker_controller.dart';
 
@@ -40,8 +43,24 @@ class _UploadOption extends StatelessWidget {
   }
 }
 
-void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
+void assignPickedFile(String docKey, File file, DocumentUploadController controller) {
+  switch (docKey) {
+    case 'Business ID':
+      controller.businessIdFile.value = file;
+      break;
+    case 'Insurance Documents':
+      controller.insuranceIdFile.value = file;
+      break;
+    case 'Waste Collection Permit':
+      controller.wasteCollectionPermitFile.value = file;
+      break;
+  }
+  controller.checkDocFormValidation();
+}
+
+void showUploadOptions(BuildContext context, String docKey) {    // void showUploadOptions(BuildContext context, Function(String) onFilePicked)
   final FilePickerController filePickerController = Get.put(FilePickerController());
+  final DocumentUploadController docController = Get.find();
 
   showModalBottomSheet(
     context: context,
@@ -71,7 +90,10 @@ void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
                     // if (await PermissionManager.checkStoragePermission()) {
                       await filePickerController.pickImage(source: ImageSource.gallery);
                       if (filePickerController.image != null && filePickerController.image!.path.isNotEmpty) {
-                        onFilePicked(filePickerController.image!.name);
+                        // onFilePicked(filePickerController.image!.name);
+                        File selected = File(filePickerController.image!.path);
+                        assignPickedFile(docKey, selected, docController);
+                        print("Selected file: ${filePickerController.image!.path}");
                       }else {
                         debugPrint("User canceled file selection from gallery.");
                       }
@@ -86,7 +108,9 @@ void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
                     if (await PermissionManager.checkCameraPermission()) {
                       await filePickerController.pickImage(source: ImageSource.camera);
                       if (filePickerController.image != null  && filePickerController.image!.path.isNotEmpty) {
-                        onFilePicked(filePickerController.image!.name);
+                        // onFilePicked(filePickerController.image!.name);
+                        File selected = File(filePickerController.image!.path);
+                        assignPickedFile(docKey, selected, docController);
                       }else {
                         debugPrint("User canceled file selection from camera.");
                       }
@@ -98,18 +122,11 @@ void showUploadOptions(BuildContext context, Function(String) onFilePicked) {
                   label: 'My Document',
                   onTap: () async {
                     Navigator.pop(context);
-                    // if (await PermissionManager.checkStoragePermission()) {
-                    //   await filePickerController.pickDocument(context);
-                    //   if (filePickerController.image != null  && filePickerController.image!.path.isNotEmpty) {
-                    //     onFilePicked(filePickerController.image!.name);
-                    //   }else {
-                    //     debugPrint("User canceled document selection.");
-                    //   }
-                    // }
-
                     await AttachmentServices().pickPdf().then((file) {
                       if (file != null) {
-                        onFilePicked(file.path);
+                        // onFilePicked(file.path);
+                        var filePath = File(file.path);
+                        assignPickedFile(docKey, filePath, docController);
                       } else {
                         debugPrint("User canceled file selection from document.");
                       }

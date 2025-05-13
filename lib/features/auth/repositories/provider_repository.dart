@@ -56,9 +56,11 @@ class ProviderRepository {
   Future<void> saveBusinessInfo({
     required String uid,
     required Map<String, dynamic> businessInfo,
+    required Map<String, dynamic> coordinates,
   }) async {
     await _firestore.collection('providers').doc(uid).set({
       'businessInfo': businessInfo,
+      'coordinates' : coordinates,
     }, SetOptions(merge: true));
   }
 
@@ -84,9 +86,17 @@ class ProviderRepository {
           .get();
 
       if (userDoc.exists) {
-        String eircode = userDoc.get('businessInfo')['eirCode'] ?? '';
-        print('------- SIGN UP EIRCODE ------- $eircode');
-        NotificationService().subscribeToEircodeTopic(eircode);
+        // Old Logic
+        // String eircode = userDoc.get('businessInfo')['eirCode'] ?? '';
+        // print('------- SIGN UP EIRCODE ------- $eircode');
+        // NotificationService().subscribeToEircodeTopic(eircode);
+
+        // New Logic
+        double providerLat = userDoc.get('coordinates')['latitude'] ?? 0.0;
+        double providerLon = userDoc.get('coordinates')['longitude'] ?? 0.0;
+        double radiusInKm = userDoc.get('coordinates')['radiusInKm'] ?? 0.0;
+        NotificationService().subscribeToGeoFenceTopic(providerLat, providerLon, radiusInKm);
+
       }
 
     } catch (e) {
@@ -105,9 +115,55 @@ class ProviderRepository {
         print('Provider does not exist.');
         return null;
       }
-    } catch (e) {
-      print('Error fetching provider data: $e');
+    } catch (e,s) {
+      print('Error fetching provider data: $e ----> $s');
       return null;
     }
   }
+
+
+  Future<void> syncGeoFenceFcmTokens(String userId) async {
+    try {
+      // Get provider tokens
+      final providerDoc = await _firestore.collection('providers').doc(userId).get();
+      final List<String> providerTokens = List<String>.from(providerDoc['fcmTokens'] ?? []);
+
+      if (providerTokens.isEmpty) {
+        print('[geoFenceSync] No tokens to sync.');
+        return;
+      }
+
+      // Get all geoFenceNotification documents
+      final geoQuery = await _firestore.collection('geoFenceNotification').get();
+
+      for (final doc in geoQuery.docs) {
+        final data = doc.data();
+        final list = List<Map<String, dynamic>>.from(data['list'] ?? []);
+
+        bool updated = false;
+
+        final updatedList = list.map((entry) {
+          if (entry['providerId'] == userId) {
+            updated = true;
+            return {
+              'providerId': userId,
+              'fcmTokens': providerTokens,
+            };
+          }
+          return entry;
+        }).toList();
+
+        if (updated) {
+          await _firestore.collection('geoFenceNotification').doc(doc.id).update({
+            'list': updatedList,
+          });
+          print('[geoFenceSync] Synced tokens for user: ${doc.id}');
+        }
+      }
+    } catch (e, s) {
+      print('Error syncing geoFence FCM tokens: $e');
+      print('StackTrace: $s');
+    }
+  }
+
 }

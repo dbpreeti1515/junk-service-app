@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 
@@ -9,6 +10,7 @@ class CustomTextInput extends StatefulWidget {
   final bool isEmail;
   final bool isNumeric;
   final String? Function(String?)? validator;
+  final List<TextInputFormatter>? inputFormatters;
 
   const CustomTextInput({
     super.key,
@@ -18,6 +20,7 @@ class CustomTextInput extends StatefulWidget {
     this.isEmail = false,
     this.isNumeric = false,
     this.validator,
+    this.inputFormatters,
   });
 
   @override
@@ -80,6 +83,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
                   focusNode: _focusNode,
                   controller: widget.controller,
                   validator : widget.validator,
+                  inputFormatters: widget.inputFormatters,
                   keyboardType: widget.isNumeric
                       ? TextInputType.number
                       : widget.isEmail

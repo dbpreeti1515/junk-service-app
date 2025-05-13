@@ -43,8 +43,8 @@ class DashboardController extends GetxController {
       } else {
         print("No provider data found.");
       }
-    } catch (e) {
-      print("Error fetching provider data: $e");
+    } catch (e,s) {
+      print("Error fetching provider data: $e -- stack trace: $s");
     } finally {
       isLoading.value = false;
     }

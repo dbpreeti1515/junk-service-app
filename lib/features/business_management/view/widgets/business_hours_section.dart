@@ -55,12 +55,7 @@ class BusinessHoursSection extends StatelessWidget {
                         onChanged: (value) {
                           _controller.toggleBusinessDay(day, value);
 
-                          // Restore default timings when opened again
                           if (value) {
-                            // _controller.businessHours[day]!['openingTime'] =
-                            //     '9:00 AM';
-                            // _controller.businessHours[day]!['closingTime'] =
-                            //     '5:00 PM';
                             _controller.businessHours.refresh();
                           }
                         },

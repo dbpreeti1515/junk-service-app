@@ -190,7 +190,7 @@ class _BidsScreenState extends State<BidsScreen> {
             );
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text("No Junk Removal Requests Found"));
+            return const Center(child: Text("No Skip Hire Requests Found"));
           }
 
           var filteredBids = snapshot.data ?? [];
@@ -213,7 +213,7 @@ class _BidsScreenState extends State<BidsScreen> {
                   customerName: skipData.name?.capitalize ?? '',
                   location: skipData.address?.capitalize ?? '',
                   date: skipData.serviceDate ?? '',
-                  description: skipData.instruction?.capitalizeFirst ,
+                  description: skipData.instruction?.capitalizeFirst,
                   // price: "${skipData.price}" ?? '',
                   primaryButtonText: 'Cancel',
                   secondaryButtonText: 'Place Quote',

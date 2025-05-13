@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -70,6 +71,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         controller: signUpController.phoneController,
                         isNumeric: true,
                         validator: Validator.validateContactNo,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                       ),
                       PasswordInput(
                         hintText: 'Password',

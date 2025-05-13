@@ -9,6 +9,7 @@ import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bott
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../auth/view/widgets/auth_button.dart';
 import '../../../services/controller/my_services_controller.dart';
 import '../../../services/view/widgets/service_cards.dart';
 
@@ -50,10 +51,10 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
     Future.microtask(() {
       var data = curUserController.providerModel.value;
       var junkServices = data?.services?.junkService ?? [];
-      var skipServices = data?.services?.skipServices ?? [];
+      // var skipServices = data?.services?.skipServices ?? [];
 
       _controller.selectedJunkServices.assignAll(junkServices);
-      _controller.selectedSkipHireServices.assignAll(skipServices);
+      // _controller.selectedSkipHireServices.assignAll(skipServices);
 
       // for (String service in junkServices) {
       //   _controller.selectedJunkServices.add(service);
@@ -156,55 +157,25 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // SizedBox(
-          //   width: double.infinity, //
-          //   child: ElevatedButton(
-          //     onPressed: () async => _controller.isLoading.value
-          //         ? const CircularProgressIndicator(
-          //             color: AppColor.white,
-          //           )
-          //         : await _controller.saveSelectedServicesUpdate(context),
-          //     style: ElevatedButton.styleFrom(
-          //       backgroundColor: AppColor.mainColor,
-          //       padding: const EdgeInsets.symmetric(vertical: 14.0),
-          //       shape: RoundedRectangleBorder(
-          //         borderRadius: BorderRadius.circular(8),
-          //       ),
-          //     ),
-          //     child: MyTextPoppins(
-          //       text: 'Add Services',
-          //       color: Colors.white,
-          //       fontSize: 16,
-          //       fontWeight: FontWeight.bold,
-          //     ),
-          //   ),
-          // ),
 
-          Obx(
-            () => SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _controller.isLoading.value
-                    ? null
-                    : () async =>
-                        await _controller.saveSelectedServicesUpdate(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.mainColor,
-                  padding: const EdgeInsets.symmetric(vertical: 14.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: _controller.isLoading.value
-                    ? const CircularProgressIndicator(color: AppColor.white)
-                    : MyTextPoppins(
-                        text: 'Add Services',
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-              ),
-            ),
+          // Obx(() {
+          //   return AuthButton(
+          //     text: 'Update Services',
+          //     onPressed: _controller.isUpdateButtonEnabled.value
+          //         ? () async =>
+          //             await _controller.saveSelectedServicesUpdate(context)
+          //         : null,
+          //     buttonColor: _controller.isUpdateButtonEnabled.value
+          //         ? AppColor.mainColor
+          //         : AppColor.greyColor,
+          //   );
+          // }),
+
+          AuthButton(
+            text: 'Update Services',
+            onPressed: () async {
+              await _controller.saveSelectedServicesUpdate(context);
+            },
           ),
           const SizedBox(height: 16),
         ],

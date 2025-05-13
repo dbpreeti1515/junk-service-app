@@ -3,12 +3,16 @@ import 'dart:io';
 // import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/routing/router.dart';
+import '../../../utils/utils.dart';
+import '../../auth/controller/address_pickup_controller.dart';
 import '../../auth/repositories/provider_repository.dart';
 
 class UpdateBusinessDetailsController extends GetxController {
@@ -16,14 +20,20 @@ class UpdateBusinessDetailsController extends GetxController {
 
   final companyNameController = TextEditingController();
   final descriptionController = TextEditingController();
-  final addressController = TextEditingController();
+  // final addressController = TextEditingController();
   final eircodeController = TextEditingController();
+  final radiusController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final emailController = TextEditingController();
 
+  Rx<String> address = "".obs;
+
+  /// LAT & LONG
+  var latitude = ''.obs;
+  var longitude = ''.obs;
+
   var logoFile = Rxn<File>();
   var companyLogoUrl = ''.obs;
-
 
   var businessIdFile = Rxn<File>();
   var businessIdUrl = ''.obs;
@@ -103,66 +113,97 @@ class UpdateBusinessDetailsController extends GetxController {
     isLoading.value = true;
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
- 
-      if(companyLogoUrl.value.isEmpty && logoFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(businessIdUrl.value.isEmpty && businessIdFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(insuranceIdUrl.value.isEmpty && insuranceIdFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
-      if(wasteCollectionPermitUrl.value.isEmpty && wasteCollectionPermitFile.value == null) {
-        MySnackBar.showError(title: 'Error saving business details. Please try again.');
-        return ;}
 
-      if(companyLogoUrl.value.isEmpty ) {
-        companyLogoUrl.value = (await _uploadLogoToStorage("companyLogo", logoFile))??'';
+      if (companyLogoUrl.value.isEmpty && logoFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
-      if(businessIdUrl.value.isEmpty ) {
-        businessIdUrl.value = (await _uploadLogoToStorage("businessId", businessIdFile))??'';
+      if (businessIdUrl.value.isEmpty && businessIdFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
-      if(insuranceIdUrl.value.isEmpty ) {
-        insuranceIdUrl.value = (await _uploadLogoToStorage("insuranceId", insuranceIdFile))??'';
+      if (insuranceIdUrl.value.isEmpty && insuranceIdFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
-      if(wasteCollectionPermitUrl.value.isEmpty ) {
-        wasteCollectionPermitUrl.value = (await _uploadLogoToStorage("wasteCollectionPermit", wasteCollectionPermitFile))??'';
+      if (wasteCollectionPermitUrl.value.isEmpty &&
+          wasteCollectionPermitFile.value == null) {
+        MySnackBar.showError(
+            title: 'Error saving business details. Please try again.');
+        return;
       }
- 
+
+      if (companyLogoUrl.value.isEmpty) {
+        companyLogoUrl.value =
+            (await _uploadLogoToStorage("companyLogo", logoFile)) ?? '';
+      }
+      if (businessIdUrl.value.isEmpty) {
+        businessIdUrl.value =
+            (await _uploadLogoToStorage("businessId", businessIdFile)) ?? '';
+      }
+      if (insuranceIdUrl.value.isEmpty) {
+        insuranceIdUrl.value =
+            (await _uploadLogoToStorage("insuranceId", insuranceIdFile)) ?? '';
+      }
+      if (wasteCollectionPermitUrl.value.isEmpty) {
+        wasteCollectionPermitUrl.value = (await _uploadLogoToStorage(
+                "wasteCollectionPermit", wasteCollectionPermitFile)) ??
+            '';
+      }
+
+      final location = await Utils.getAddressCordinates(address.value.trim());
+      final placemarks =  await placemarkFromCoordinates(location.latitude, location.longitude);
+      final place = placemarks.first;
+
+      latitude.value = location.latitude.toString();
+      longitude.value = location.longitude.toString();
+
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
-        'companyAddress': addressController.text.trim(),
+        'companyAddress': address.value.trim(),
         'eirCode': eircodeController.text.trim(),
+        'radius': double.parse(radiusController.text.trim()),
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
- 
-        'companyLogo': companyLogoUrl.value ,
+        'companyLogo': companyLogoUrl.value,
+      };
+
+      Map<String, dynamic> coordinates = {
+        'latitude': location.latitude,
+        'longitude': location.longitude,
+        'city': place.locality ?? '',
       };
 
       Map<String, dynamic> businessDoc = {
-        'businessId': businessIdUrl.value.isNotEmpty ? businessIdUrl.value : businessIdFile,
-        'insuranceId': insuranceIdUrl.value.isNotEmpty ? insuranceIdUrl.value : insuranceIdFile,
+        'businessId': businessIdUrl.value.isNotEmpty
+            ? businessIdUrl.value
+            : businessIdFile,
+        'insuranceId': insuranceIdUrl.value.isNotEmpty
+            ? insuranceIdUrl.value
+            : insuranceIdFile,
         'wasteCollectionPermit': wasteCollectionPermitUrl.value,
       };
- 
+
       await _providerRepository.saveBusinessInfo(
-          uid: uid, businessInfo: businessInfo);
+          uid: uid, businessInfo: businessInfo, coordinates: coordinates);
 
-      await _providerRepository.saveBusinessDoc(uid: uid, businessDoc: businessDoc);
+      await _providerRepository.saveBusinessDoc(
+          uid: uid, businessDoc: businessDoc);
 
+      Get.back();
       // Show success snack-bar
-      MySnackBar.showSuccess(title: 'Business details saved successfully!');
-      
-    } catch (e,s) {
- 
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Business details saved successfully!');
+    } catch (e, s) {
       MySnackBar.showError(title: 'Error saving business details: $e');
       print("""Error saving business details: $e $s""");
     } finally {
-      isLoading.value = false;//
- 
+      isLoading.value = false; //
     }
   }
 
@@ -171,8 +212,8 @@ class UpdateBusinessDetailsController extends GetxController {
     final picker = ImagePicker();
 
     try {
-      final XFile? pickedFile = 
-      await picker.pickImage(source: ImageSource.gallery);
+      final XFile? pickedFile =
+          await picker.pickImage(source: ImageSource.gallery);
 
       if (pickedFile != null) {
         logoFile.value = File(pickedFile.path);
@@ -189,7 +230,7 @@ class UpdateBusinessDetailsController extends GetxController {
 
     try {
       final XFile? pickedFile =
-      await picker.pickImage(source: ImageSource.gallery);
+          await picker.pickImage(source: ImageSource.gallery);
 
       if (pickedFile != null) {
         file.value = File(pickedFile.path);
@@ -213,96 +254,46 @@ class UpdateBusinessDetailsController extends GetxController {
     file.value = null;
   }
 
-  Future<void> saveDocTemp() async {
-    isLoading.value = true;
-    try {
-      String userId = FirebaseAuth.instance.currentUser!.uid;
-
-      String? businessIdUrl = await uploadFile('businessId');
-      String? insuranceIdUrl = await uploadFile('insuranceId');
-      String? wasteCollectionPermitUrl = await uploadFile('wasteCollectionPermit');
-
-      if (businessIdUrl == null || insuranceIdUrl == null || wasteCollectionPermitUrl == null) {
-        MySnackBar.showError(title: 'Error uploading documents. Please try again.');
-        return;
-      }
-
-      Map<String, dynamic> docs = {
-        'businessId': businessIdUrl,
-        'insuranceId': insuranceIdUrl,
-        'wasteCollectionPermit': wasteCollectionPermitUrl,
-      };
-
-      await _providerRepository.saveBusinessDoc(uid: userId, businessDoc: docs);
-      MySnackBar.showSuccess(title: 'Business Document saved successfully!');
-      Get.offNamed(AppRouter.navigation);
-    } catch (e) {
-      MySnackBar.showError(title: 'Error saving business details: $e');
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  Future<String?> uploadFile(String docType) async {
-    File? file = logoFile.value;
+  Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
     if (file == null) return null;
+
     try {
-      String userId = FirebaseAuth.instance.currentUser!.uid;
-      String fileName = '$userId/$docType/${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference storageRef = FirebaseStorage.instance.ref().child('business_docs/$fileName');
-      UploadTask uploadTask = storageRef.putFile(file);
-      TaskSnapshot snapshot = await uploadTask;
-      return await snapshot.ref.getDownloadURL();
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+      String fileName =
+          '$type/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+      await storageRef.putFile(file.value!);
+
+      // Get download URL
+      String downloadUrl = await storageRef.getDownloadURL();
+      return downloadUrl;
     } catch (e) {
-      MySnackBar.showError(title: 'Error uploading file: $e');
+      MySnackBar.showError(title: 'Error uploading logo: $e');
       return null;
     }
   }
 
-// Future<void> saveDocTemp() async {
-//   isLoading.value = true;
-//   try {
-//     String userid = FirebaseAuth.instance.currentUser!.uid;
-//
-//     Map<String, dynamic> docs = {
-//       'businessId':
-//           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-//       'insuranceId':
-//           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-//       'wasteCollectionPermit':
-//           'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8dovyZgFFrWKlUaVw0bBm3RtO7kub7QIEy0tJlcpiMFiTmRGkbBV3eMkk5do8bJkSvVE&usqp=CAU',
-//     };
-//
-//     await _providerRepository.saveBusinessDoc(uid: userid, businessDoc: docs);
-//
-//     // Show success snack-bar
-//     MySnackBar.showSuccess(title: 'Business Document saved successfully!');
-//
-//     // Get.toNamed(AppRouter.home);
-//     Get.offNamed(AppRouter.navigation);
-//   } catch (e) {
-//     MySnackBar.showError(title: 'Error saving business details: $e');
-//   } finally {
-//     isLoading.value = false;
-//   }
-// }
- 
-Future<String?> _uploadLogoToStorage(String type, Rxn<File>? file) async {
-  if (file == null) return null;
+  /// For Address Pick Up
 
-  try {
-    String uid = FirebaseAuth.instance.currentUser!.uid;
-    String fileName = '$type/$uid/${DateTime.now().millisecondsSinceEpoch}.jpg';
-    Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
-    await storageRef.putFile(file.value!);
+  final addressPickUpController = Get.put(AddressPickupController());
 
-    // Get download URL
-    String downloadUrl = await storageRef.getDownloadURL();
-    return downloadUrl;
-  } catch (e) {
-    MySnackBar.showError(title: 'Error uploading logo: $e');
-    return null;
+  void setAddress(BuildContext context) {
+    // final error = validateAddress(addressPickUpController.selectedAddress);
+    //
+    // if (!error) {
+    //   return;
+    // }
+
+    if (addressPickUpController.selectedAddress.trim().isNotEmpty) {
+      address.value = addressPickUpController.selectedAddress.trim();
+      address.refresh();
+      addressPickUpController.clearSelectedAddress();
+      ("Selected Address = ${address.value}").log("Form Address");
+    } else {
+      addressPickUpController.clearSelectedAddress();
+      MySnackBar.showWarning(
+          title: 'Oh snap!',
+          message: "Can't apply some route options. Try again");
+    }
   }
 }
-
-} 

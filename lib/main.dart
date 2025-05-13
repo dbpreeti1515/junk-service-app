@@ -7,6 +7,7 @@ import 'data/notification/services/notification_services.dart';
 import 'utils/constants/app_colors.dart';
 import 'utils/constants/app_sizes.dart';
 import 'utils/routing/router.dart';
+// import 'package:device_preview/device_preview.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -35,6 +36,13 @@ void main() async {
   notificationService.getToken();
 
   runApp(const MyApp());
+  // runApp(
+  //   DevicePreview(
+  //     enabled: true,
+  //     // enabled: !kReleaseMode,
+  //     builder: (context) => const MyApp(),
+  //   ),
+  // );
 }
 
 class MyApp extends StatelessWidget {
@@ -68,6 +76,8 @@ class MyApp extends StatelessWidget {
         ),
         initialRoute: AppRouter.splash,
         getPages: AppRouter.routes,
+        // locale: DevicePreview.locale(context), // Add locale support
+        // builder: DevicePreview.appBuilder,
       ),
     );
   }

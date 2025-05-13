@@ -10,7 +10,7 @@ import 'package:junk_removal_provider/features/navigation/controller/navigation_
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import 'package:junk_removal_provider/utils/constants/app_utils.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../../../../data/user_model.dart';
+import '../../../../data/models/user_model.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -101,12 +101,16 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
       print("------ OPP FCM TOKEN ${oppData.fcmTokens}");
 
-      await notificationController.sendPushNotification(
-        token: oppData.fcmTokens![0] ?? "",
-        title: 'New Bid Placed on ',
-        body:
-            'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
-      );
+      if (oppData.fcmTokens != null && oppData.fcmTokens!.isNotEmpty) {
+        for (var token in oppData.fcmTokens!) {
+          await notificationController.sendPushNotification(
+            token: token,
+            title: 'New Bid Placed on ',
+            body:
+                'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
+          );
+        }
+      }
 
       // Provider Info
       var providerModel = dashboardController.providerModel.value;

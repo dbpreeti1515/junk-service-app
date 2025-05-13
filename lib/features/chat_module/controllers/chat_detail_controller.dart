@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/data/user_model.dart';
+import 'package:junk_removal_provider/data/models/user_model.dart';
 import 'package:junk_removal_provider/features/chat_module/helper/chat_constant.dart';
 import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
 import 'package:loader_overlay/loader_overlay.dart';
@@ -185,11 +185,14 @@ class ChatDetailController extends GetxController {
         },
       );
 
-      notificationController.sendPushNotification(
-        token: oppositeUser.value?.fcmTokens?.first ?? '',
-        title: '${currentUser.value?.authInfo?.name}',
-        body: "Sent you a message",
-      );
+      final tokens = oppositeUser.value?.fcmTokens ?? [];
+      for (String token in tokens) {
+        notificationController.sendPushNotification(
+          token: token,
+          title: '${currentUser.value?.authInfo?.name}',
+          body: "Sent you a message",
+        );
+      }
 
       if (result.isFailure) {
         AppSnackbar.showSnackbar(

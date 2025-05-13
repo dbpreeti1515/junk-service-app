@@ -33,6 +33,8 @@ class _BidsSectionState extends State<BidsSection> {
 
         if (filteredBids.isEmpty || filteredBids.length == 1) {
           return Container(
+            // height: AppSizer.height * 0.15,
+            // width: AppSizer.width,
             margin: const EdgeInsets.symmetric(vertical: 8),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -58,12 +60,13 @@ class _BidsSectionState extends State<BidsSection> {
         filteredBids.removeAt(0);
 
         int count;
-        if(filteredBids.length == 3){
+        if (filteredBids.length == 3) {
           count = 3;
-        }else{
+        } else {
           count = filteredBids.length;
         }
 
+        // print("count: $count");
         return ListView.builder(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(), // If inside a Column
@@ -101,9 +104,12 @@ class _BidsSectionState extends State<BidsSection> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        MyTextPoppins(
-                          text: bid.location?.capitalize ?? '',
-                          color: Colors.grey,
+                        SizedBox(
+                          width: AppSizer.width * 0.5,
+                          child: MyTextPoppins(
+                            text: bid.location?.capitalize ?? '',
+                            color: Colors.grey,
+                          ),
                         ),
                         MyTextPoppins(
                           text:

@@ -22,6 +22,7 @@ dependencies:
   shimmer: ^3.0.0
   flutter_launcher_icons: ^0.14.3
   fluttertoast: ^8.2.12
+#  device_preview: ^1.2.0
 
   # Storage
   shared_preferences: ^2.3.5
@@ -58,6 +59,10 @@ dependencies:
   file_picker: ^8.3.1
   open_file: ^3.5.10
   dio: ^5.8.0+1
+
+  # Address
+  uuid: ^3.0.7
+  geocoding: ^2.1.0
 
 dev_dependencies:
   flutter_test:
