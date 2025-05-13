@@ -224,7 +224,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     "Enter Valid Data",
                     _controller.updateRadius,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))
+                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
                     ],
                   ),
                   _buildTextField(

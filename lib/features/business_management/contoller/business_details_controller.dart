@@ -157,8 +157,8 @@ class BusinessDetailsController extends GetxController {
 
       String? logoUrl = await _uploadLogoToStorage();
 
-      print('----logoUrl----: $logoUrl');
-      print('----address.value.trim()----: ${address.value.trim()}');
+      // print('----logoUrl----: $logoUrl');
+      // print('----address.value.trim()----: ${address.value.trim()}');
 
       // Getting Coordinates from address
       final location = await Utils.getAddressCordinates(address.value.trim());

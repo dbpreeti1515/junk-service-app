@@ -18,6 +18,8 @@ class SkipModelClass {
     String? timestamp,
     List<Map<String, dynamic>>? placedBids,
     Map<String, dynamic>? acceptedBid,
+    double? latitude,
+    double? longitude,
   }) {
     _bidamount = bidamount;
     _bidstatus = bidstatus;
@@ -37,6 +39,8 @@ class SkipModelClass {
     _timestamp = timestamp;
     _placedBids = placedBids ?? [];
     _acceptedBid = acceptedBid ?? {};
+    _latitude = latitude;
+    _longitude = longitude;
   }
 
   SkipModelClass.fromJson(dynamic json, String documentId) {
@@ -62,6 +66,8 @@ class SkipModelClass {
     _acceptedBid = json['acceptedBid'] != null
         ? Map<String, dynamic>.from(json['acceptedBid'])
         : {};
+    _latitude = json['latitude'];
+    _longitude = json['longitude'];
   }
   String? get junkRequestId => _junkRequestId;
   List<Map<String, dynamic>> get placedBids => _placedBids;
@@ -85,7 +91,8 @@ class SkipModelClass {
   String? _timestamp;
   List<Map<String, dynamic>> _placedBids = [];
   Map<String, dynamic>? _acceptedBid;
-
+  double? _latitude;
+  double? _longitude;
 
   SkipModelClass copyWith({
     String? bidamount,
@@ -105,6 +112,8 @@ class SkipModelClass {
     String? timestamp,
     List<Map<String, dynamic>>? placedBids,
     Map<String, dynamic>? acceptedBid,
+    double? latitude,
+    double? longitude,
   }) =>
       SkipModelClass(
         bidamount: bidamount ?? _bidamount,
@@ -124,6 +133,8 @@ class SkipModelClass {
         timestamp: timestamp ?? _timestamp,
         placedBids: placedBids ?? _placedBids,
         acceptedBid: acceptedBid ?? _acceptedBid,
+        latitude: latitude ?? _latitude,
+        longitude: longitude ?? _longitude,
       );
   String? get bidamount => _bidamount;
   String? get bidstatus => _bidstatus;
@@ -140,6 +151,8 @@ class SkipModelClass {
   String? get email => _email;
   String? get status => _status;
   String? get timestamp => _timestamp;
+  double? get latitude => _latitude;
+  double? get longitude => _longitude;
 
   // String? get junkRequestId => _junkRequestId;
   // List<Map<String, dynamic>> get placedBids => _placedBids;
@@ -164,6 +177,8 @@ class SkipModelClass {
     map['timestamp'] = _timestamp;
     map['placedBids'] = _placedBids;
     map['acceptedBid'] = _acceptedBid;
+    map['latitude'] = _latitude;
+    map['longitude'] = _longitude;
     return map;
   }
 
@@ -202,7 +217,4 @@ class SkipModelClass {
 
     print("====================================");
   }
-
-
-
 }

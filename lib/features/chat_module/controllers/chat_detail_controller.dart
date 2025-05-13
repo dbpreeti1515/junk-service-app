@@ -185,11 +185,14 @@ class ChatDetailController extends GetxController {
         },
       );
 
-      notificationController.sendPushNotification(
-        token: oppositeUser.value?.fcmTokens?.first ?? '',
-        title: '${currentUser.value?.authInfo?.name}',
-        body: "Sent you a message",
-      );
+      final tokens = oppositeUser.value?.fcmTokens ?? [];
+      for (String token in tokens) {
+        notificationController.sendPushNotification(
+          token: token,
+          title: '${currentUser.value?.authInfo?.name}',
+          body: "Sent you a message",
+        );
+      }
 
       if (result.isFailure) {
         AppSnackbar.showSnackbar(

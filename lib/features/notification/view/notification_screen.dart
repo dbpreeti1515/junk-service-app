@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:junk_removal_provider/utils/routing/router.dart';
-import '../../utils/components/app_bar/custom_app_bar.dart';
+import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
+import 'package:junk_removal_provider/utils/constants/app_images.dart';
+import '../../../utils/components/app_bar/custom_app_bar.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -12,54 +14,50 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
+  final NotificationController notificationController =
+      Get.put(NotificationController());
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: CustomAppBar(title: 'Notifications'),
-      body: ListView(
-        padding: EdgeInsets.symmetric(
-            horizontal: width * 0.04, vertical: height * 0.02),
-        children: [
-          NotificationItem(
-            icon: Icons.local_shipping,
-            heading: 'New Skip Hire Booking!',
-            description: 'You have a new skip hire booking with Liam Byrne.',
-            onTap: () {
-              Get.toNamed(AppRouter.bids);
-            },
-          ),
-          SizedBox(height: height * 0.015),
-          NotificationItem(
-            icon: Icons.check_circle,
-            heading: 'Your Bid Has Been Accepted!',
-            description:
-                'Liam Byrne has accepted your bid for the junk removal job.',
-            onTap: () {
-              Get.toNamed(AppRouter.bids);
-            },
-          ),
-        ],
-      ),
-    );
+    return Obx(() {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: CustomAppBar(title: 'Notifications'),
+        body: notificationController.notifications.isEmpty
+            ? Center(child: Text("No notifications found"))
+            : ListView.builder(
+                padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.04, vertical: height * 0.02),
+                itemCount: notificationController.notifications.length,
+                itemBuilder: (context, index) {
+                  var notification =
+                      notificationController.notifications[index];
+                  return NotificationItem(
+                    icon: AppImages.notificationIcon,
+                    heading: notification.title ?? '',
+                    description: notification.message ?? '',
+                  );
+                }),
+      );
+    });
   }
 }
 
 class NotificationItem extends StatelessWidget {
-  final IconData icon;
+  final String icon;
   final String heading;
   final String description;
-  final VoidCallback onTap;
+  // final VoidCallback onTap;
 
   const NotificationItem({
     super.key,
     required this.icon,
     required this.heading,
     required this.description,
-    required this.onTap,
+    // required this.onTap,
   });
 
   @override
@@ -68,6 +66,7 @@ class NotificationItem extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
 
     return Container(
+      margin: EdgeInsets.only(bottom: height * 0.02),
       padding: EdgeInsets.all(width * 0.04),
       decoration: BoxDecoration(
         color: Colors.blue.shade50,
@@ -79,7 +78,7 @@ class NotificationItem extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: Colors.blue, size: width * 0.08),
+              SvgPicture.asset(icon, color: Colors.blue, width: width * 0.08),
               SizedBox(width: width * 0.03),
               Expanded(
                 child: Text(
@@ -104,22 +103,21 @@ class NotificationItem extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: height * 0.01),
-          Padding(
-            padding: EdgeInsets.only(left: width * 0.11),
-            child: GestureDetector(
-              onTap: onTap,
-              child: Text(
-                'View Booking Details',
-                style: GoogleFonts.poppins(
-                  fontSize: width * 0.04,
-                  color: Colors.blue,
-                  decoration: TextDecoration.underline,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
+          // Padding(
+          //   padding: EdgeInsets.only(left: width * 0.11),
+          //   child: GestureDetector(
+          //     onTap: onTap,
+          //     child: Text(
+          //       'View Booking Details',
+          //       style: GoogleFonts.poppins(
+          //         fontSize: width * 0.04,
+          //         color: Colors.blue,
+          //         decoration: TextDecoration.underline,
+          //         fontWeight: FontWeight.w500,
+          //       ),
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );

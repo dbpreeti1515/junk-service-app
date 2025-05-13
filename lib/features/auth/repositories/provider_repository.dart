@@ -120,4 +120,50 @@ class ProviderRepository {
       return null;
     }
   }
+
+
+  Future<void> syncGeoFenceFcmTokens(String userId) async {
+    try {
+      // Get provider tokens
+      final providerDoc = await _firestore.collection('providers').doc(userId).get();
+      final List<String> providerTokens = List<String>.from(providerDoc['fcmTokens'] ?? []);
+
+      if (providerTokens.isEmpty) {
+        print('[geoFenceSync] No tokens to sync.');
+        return;
+      }
+
+      // Get all geoFenceNotification documents
+      final geoQuery = await _firestore.collection('geoFenceNotification').get();
+
+      for (final doc in geoQuery.docs) {
+        final data = doc.data();
+        final list = List<Map<String, dynamic>>.from(data['list'] ?? []);
+
+        bool updated = false;
+
+        final updatedList = list.map((entry) {
+          if (entry['providerId'] == userId) {
+            updated = true;
+            return {
+              'providerId': userId,
+              'fcmTokens': providerTokens,
+            };
+          }
+          return entry;
+        }).toList();
+
+        if (updated) {
+          await _firestore.collection('geoFenceNotification').doc(doc.id).update({
+            'list': updatedList,
+          });
+          print('[geoFenceSync] Synced tokens for user: ${doc.id}');
+        }
+      }
+    } catch (e, s) {
+      print('Error syncing geoFence FCM tokens: $e');
+      print('StackTrace: $s');
+    }
+  }
+
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/settings/controller/update_business_details_controller.dart';
@@ -10,8 +11,10 @@ import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 
 import '../../../../controllers/current_user_controller.dart';
+import '../../../../data/models/pick_address_argumanent_model.dart';
 import '../../../../utils/constants/app_shimmer.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../../utils/routing/router.dart';
 import '../../../business_management/contoller/business_details_controller.dart';
 import '../../../business_management/view/widgets/business_hours_section.dart';
 import '../../controller/update_business_details_controller.dart';
@@ -37,18 +40,19 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
 
   Future<void> _initializeData() async {
     super.initState();
-    
+
     curUserController = Get.put(CurrentUserController());
     await curUserController.fetchProviderData();
     var data = curUserController.providerModel.value?.businessInfo;
     var docData = curUserController.providerModel.value?.businessDoc;
     controller.descriptionController.text = data?.companyDescription ?? "";
-    controller.addressController.text = data?.companyAddress ?? "";
+    controller.address.value = data?.companyAddress ?? "";
     controller.companyNameController.text = data?.companyName ?? "";
     controller.emailController.text = data?.businessEmail ?? "";
 
     controller.companyLogoUrl.value = data?.companyLogo ?? "";
     controller.eircodeController.text = data?.eirCode ?? "";
+    controller.radiusController.text = data?.radius.toString() ?? "";
     controller.phoneNumberController.text = data?.phoneNumber ?? "";
 
     controller.businessIdUrl.value = docData?.businessId ?? "";
@@ -108,7 +112,6 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
         data?.businessHours?.sunday?.closingTime ?? '5:00 PM';
   }
 
-
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -133,13 +136,79 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
                 _buildTextField('About the company :',
                     controller.descriptionController, 'Description', false,
                     maxLines: 3),
+                Obx(
+                  () => InkWell(
+                    onTap: () {
+                      Get.toNamed(
+                        AppRouter.addressPickUp,
+                        arguments: PickAddressArgumentModel(
+                          onTap: () => controller.setAddress(context),
+                          selectedAddress: controller.address.value == ""
+                              ? null
+                              : controller.address.value,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: width * 0.03),
+                      height: height * 0.06,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColor.containerGreyBorder,
+                          width: width * 0.002,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          controller.address.value == ""
+                              ? MyTextPoppins(
+                                  text: "Address",
+                                  fontSize: AppSizer.fontSize18,
+                                  color: AppColor.grey,
+                                )
+                              : SizedBox(
+                                  width: width * 0.6,
+                                  child: MyTextPoppins(
+                                    text: controller.address.value,
+                                    fontSize: AppSizer.fontSize16,
+                                    color: AppColor.black,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                          SizedBox(width: width * 0.07),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 _buildTextField(
-                    'Address:', controller.addressController, 'Address', false,
-                    maxLines: 2),
-                _buildTextField('Eircode :', controller.eircodeController,
-                    'Eircode', false),
-                _buildTextField('Business Phone Number :',
-                    controller.phoneNumberController, 'Phone Number', true),
+                  'Eircode :',
+                  controller.eircodeController,
+                  'Eircode',
+                  false,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))
+                  ],
+                ),
+                _buildTextField(
+                  'Radius (In how many kms of radius you provide services?):',
+                  controller.radiusController,
+                  'Radius',
+                  true,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
+                  ],
+                ),
+                _buildTextField(
+                  'Business Phone Number :',
+                  controller.phoneNumberController,
+                  'Phone Number',
+                  true,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                ),
                 _buildTextField('Business Email :', controller.emailController,
                     'Email', false),
                 const SizedBox(height: 10),
@@ -177,9 +246,14 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      String hintText, bool? isNumeric,
-      {int maxLines = 1}) {
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller,
+    String hintText,
+    bool? isNumeric, {
+    int maxLines = 1,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
@@ -192,6 +266,7 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
             maxLines: maxLines,
             keyboardType:
                 isNumeric ?? false ? TextInputType.number : TextInputType.text,
+            inputFormatters: inputFormatters,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(color: AppColor.grey),
@@ -319,6 +394,7 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
       );
     });
   }
+
   Widget _buildIdSetion(String title, RxString businessIdUrl, Rxn<File> file) {
     return Obx(() {
       print("-------------------${businessIdUrl}");

@@ -101,12 +101,16 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
       print("------ OPP FCM TOKEN ${oppData.fcmTokens}");
 
-      await notificationController.sendPushNotification(
-        token: oppData.fcmTokens![0] ?? "",
-        title: 'New Bid Placed on ',
-        body:
-            'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
-      );
+      if (oppData.fcmTokens != null && oppData.fcmTokens!.isNotEmpty) {
+        for (var token in oppData.fcmTokens!) {
+          await notificationController.sendPushNotification(
+            token: token,
+            title: 'New Bid Placed on ',
+            body:
+                'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
+          );
+        }
+      }
 
       // Provider Info
       var providerModel = dashboardController.providerModel.value;

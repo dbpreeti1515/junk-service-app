@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:junk_removal_provider/data/notification/services/notification_services.dart';
+import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 import '../../../data/exceptions/app_exception.dart';
 import '../../../data/exceptions/firebase_auth_exception.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
@@ -17,6 +18,8 @@ class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
+
+  final providerRepository = ProviderRepository();
 
   User? get currentUser => _auth.currentUser;
 
@@ -115,6 +118,7 @@ class AuthRepository {
       }
 
       await userRef.update({'fcmTokens': existingTokens});
+      await providerRepository.syncGeoFenceFcmTokens(userId);
 
       print('FCM token updated successfully!');
       print('IN AUTH REPO FUNCTION FCM TOKEN: $deviceToken');
@@ -259,6 +263,7 @@ class AuthRepository {
         //     message: 'Signed in successfully!',
         //   );
         // }
+
         List<String> existingTokens =
             List<String>.from(userDoc['fcmTokens'] ?? []);
 
@@ -329,6 +334,7 @@ class AuthRepository {
       existingTokens.remove(deviceToken);
 
       await userRef.update({'fcmTokens': existingTokens});
+      await providerRepository.syncGeoFenceFcmTokens(userId);
 
       print('FCM token removed successfully!');
     } catch (e) {

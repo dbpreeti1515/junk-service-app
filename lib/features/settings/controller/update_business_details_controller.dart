@@ -3,12 +3,16 @@ import 'dart:io';
 // import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/routing/router.dart';
+import '../../../utils/utils.dart';
+import '../../auth/controller/address_pickup_controller.dart';
 import '../../auth/repositories/provider_repository.dart';
 
 class UpdateBusinessDetailsController extends GetxController {
@@ -16,10 +20,17 @@ class UpdateBusinessDetailsController extends GetxController {
 
   final companyNameController = TextEditingController();
   final descriptionController = TextEditingController();
-  final addressController = TextEditingController();
+  // final addressController = TextEditingController();
   final eircodeController = TextEditingController();
+  final radiusController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final emailController = TextEditingController();
+
+  Rx<String> address = "".obs;
+
+  /// LAT & LONG
+  var latitude = ''.obs;
+  var longitude = ''.obs;
 
   var logoFile = Rxn<File>();
   var companyLogoUrl = ''.obs;
@@ -143,15 +154,29 @@ class UpdateBusinessDetailsController extends GetxController {
             '';
       }
 
+      final location = await Utils.getAddressCordinates(address.value.trim());
+      final placemarks =  await placemarkFromCoordinates(location.latitude, location.longitude);
+      final place = placemarks.first;
+
+      latitude.value = location.latitude.toString();
+      longitude.value = location.longitude.toString();
+
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
-        'companyAddress': addressController.text.trim(),
+        'companyAddress': address.value.trim(),
         'eirCode': eircodeController.text.trim(),
+        'radius': double.parse(radiusController.text.trim()),
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
         'companyLogo': companyLogoUrl.value,
+      };
+
+      Map<String, dynamic> coordinates = {
+        'latitude': location.latitude,
+        'longitude': location.longitude,
+        'city': place.locality ?? '',
       };
 
       Map<String, dynamic> businessDoc = {
@@ -165,14 +190,15 @@ class UpdateBusinessDetailsController extends GetxController {
       };
 
       await _providerRepository.saveBusinessInfo(
-          uid: uid, businessInfo: businessInfo, coordinates: {});
+          uid: uid, businessInfo: businessInfo, coordinates: coordinates);
 
       await _providerRepository.saveBusinessDoc(
           uid: uid, businessDoc: businessDoc);
 
-       Get.back();
+      Get.back();
       // Show success snack-bar
-      MySnackBar.showSuccess(title: 'Success', message: 'Business details saved successfully!');
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Business details saved successfully!');
     } catch (e, s) {
       MySnackBar.showError(title: 'Error saving business details: $e');
       print("""Error saving business details: $e $s""");
@@ -244,6 +270,30 @@ class UpdateBusinessDetailsController extends GetxController {
     } catch (e) {
       MySnackBar.showError(title: 'Error uploading logo: $e');
       return null;
+    }
+  }
+
+  /// For Address Pick Up
+
+  final addressPickUpController = Get.put(AddressPickupController());
+
+  void setAddress(BuildContext context) {
+    // final error = validateAddress(addressPickUpController.selectedAddress);
+    //
+    // if (!error) {
+    //   return;
+    // }
+
+    if (addressPickUpController.selectedAddress.trim().isNotEmpty) {
+      address.value = addressPickUpController.selectedAddress.trim();
+      address.refresh();
+      addressPickUpController.clearSelectedAddress();
+      ("Selected Address = ${address.value}").log("Form Address");
+    } else {
+      addressPickUpController.clearSelectedAddress();
+      MySnackBar.showWarning(
+          title: 'Oh snap!',
+          message: "Can't apply some route options. Try again");
     }
   }
 }

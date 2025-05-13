@@ -31,7 +31,6 @@ class BidScreenController extends GetxController {
     double providerLon = provider?.coordinates?.longitude ?? 0.0;
     double radius = provider?.businessInfo?.radius ?? 0.0;
 
-
     // String? providerEircode = provider?.businessInfo?.eirCode;
 
     // if (providerEircode == null || providerEircode.length < 3) {
@@ -104,20 +103,16 @@ class BidScreenController extends GetxController {
   /// Updating the function to match the eir-code prefix
   Stream<List<SkipModelClass>> fetchSkipRequests(String providerId) {
     var provider = currentUserController.providerModel.value;
-    String? providerEircode = provider?.businessInfo?.eirCode;
+    double providerLat = provider?.coordinates?.latitude ?? 0.0;
+    double providerLon = provider?.coordinates?.longitude ?? 0.0;
+    double radius = provider?.businessInfo?.radius ?? 0.0;
 
-    if (providerEircode == null || providerEircode.length < 3) {
-      return Stream.value([]); // Return empty stream if eircode is invalid
+    if (providerLat == 0.0 || providerLon == 0.0 || radius == 0.0) {
+      return Stream.value([]);
     }
-
-    String eircodePrefix =
-        providerEircode.substring(0, 3); // Get first 3 characters
 
     return FirebaseFirestore.instance
         .collection('skipRequests')
-        .where('eircode', isGreaterThanOrEqualTo: eircodePrefix)
-        .where('eircode',
-            isLessThan: eircodePrefix + '\uf8ff') // Unicode trick for range
         .snapshots()
         .map((snapshot) {
       var skipBids = snapshot.docs.map((doc) {
@@ -126,6 +121,17 @@ class BidScreenController extends GetxController {
 
       return skipBids.where((bid) {
         print('START Bid ID: ${bid.junkRequestId}');
+
+        double userLat = bid.latitude ?? 0.0;
+        double userLon = bid.longitude ?? 0.0;
+
+        // Calculate the distance between the provider and the user
+        double distance = Utils()
+            .calculateDistance(providerLat, providerLon, userLat, userLon);
+
+        // Check if the user's location is within the provider's radius
+        bool isWithinRadius = distance <= radius;
+
         bool alreadyBid =
             bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         print('Already Bid: $alreadyBid');
@@ -140,7 +146,10 @@ class BidScreenController extends GetxController {
 
         print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
 
-        return !alreadyBid && !bidAccepted && !bidStatusAccepted;
+        return isWithinRadius &&
+            !alreadyBid &&
+            !bidAccepted &&
+            !bidStatusAccepted;
       }).toList();
     });
   }

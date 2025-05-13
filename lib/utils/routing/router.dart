@@ -13,7 +13,7 @@ import 'package:junk_removal_provider/features/bids/view/widgets/bid_place_botto
 import 'package:junk_removal_provider/features/chat_module/view/screens/chat_screen.dart';
 import 'package:junk_removal_provider/features/dashboard/view/screens/dashboard_screen.dart';
 import 'package:junk_removal_provider/features/jobs/view/screens/jobs_screen.dart';
-import 'package:junk_removal_provider/features/notification/notification_screen.dart';
+import 'package:junk_removal_provider/features/notification/view/notification_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/profile_management_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/settings_screen.dart';
@@ -94,7 +94,7 @@ abstract class AppRouter {
       // binding: NavigationBinding(),
     ),
     GetPage(name: home, page: () => const DashboardScreen()),
-    GetPage(name: notification, page: () => const NotificationScreen()),
+    GetPage(name: notification, page: () =>  NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),
     GetPage(name: myJobs, page: () => const JobsScreen()),
     GetPage(

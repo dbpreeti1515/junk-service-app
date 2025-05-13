@@ -60,12 +60,13 @@ class _BidsSectionState extends State<BidsSection> {
         filteredBids.removeAt(0);
 
         int count;
-        if(filteredBids.length == 3){
+        if (filteredBids.length == 3) {
           count = 3;
-        }else{
+        } else {
           count = filteredBids.length;
         }
 
+        // print("count: $count");
         return ListView.builder(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(), // If inside a Column
