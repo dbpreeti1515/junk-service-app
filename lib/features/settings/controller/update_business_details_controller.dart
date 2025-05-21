@@ -189,8 +189,10 @@ class UpdateBusinessDetailsController extends GetxController {
         'wasteCollectionPermit': wasteCollectionPermitUrl.value,
       };
 
+      // await _providerRepository.saveBusinessInfo(
+      //     uid: uid, businessInfo: businessInfo, coordinates: coordinates);
       await _providerRepository.saveBusinessInfo(
-          uid: uid, businessInfo: businessInfo, coordinates: coordinates);
+          uid: uid, businessInfo: businessInfo);
 
       await _providerRepository.saveBusinessDoc(
           uid: uid, businessDoc: businessDoc);

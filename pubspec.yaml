@@ -84,6 +84,7 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/html/
+    - assets/json/
     # - assets/logo/
     # - assets/imgs/
     # - assets/imgs/banner/

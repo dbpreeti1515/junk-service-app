@@ -19,7 +19,7 @@ class BusinessDetailsController extends GetxController {
 
   final companyNameController = TextEditingController();
   final descriptionController = TextEditingController();
-  final radiusController = TextEditingController();
+  final addressController = TextEditingController();
   final eircodeController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final emailController = TextEditingController();
@@ -29,16 +29,15 @@ class BusinessDetailsController extends GetxController {
   var eircodeError = ''.obs;
   var phoneError = ''.obs;
   var emailError = ''.obs;
-  var radiusError = ''.obs;
 
-  /// LAT & LONG
-  var latitude = ''.obs;
-  var longitude = ''.obs;
+  // /// LAT & LONG
+  // var latitude = ''.obs;
+  // var longitude = ''.obs;
 
   // Form validation key
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  Rx<String> address = "".obs;
+  // Rx<String> address = "".obs;
 
   var logoFile = Rxn<File>();
   var isButtonEnabled = false.obs;
@@ -55,16 +54,17 @@ class BusinessDetailsController extends GetxController {
     for (var controller in [
       companyNameController,
       descriptionController,
+      descriptionController,
+      addressController,
       eircodeController,
       phoneNumberController,
       emailController,
-      radiusController
     ]) {
       controller.addListener(checkFormValidation);
     }
 
     // Listen to Rx address string changes
-    ever(address, (_) => checkFormValidation());
+    // ever(address, (_) => checkFormValidation());
   }
 
   // Check if all required fields are filled
@@ -75,7 +75,7 @@ class BusinessDetailsController extends GetxController {
     isButtonEnabled.value = validateName(companyNameController.text) &&
         logoFile.value != null &&
         validateAbout(descriptionController.text) &&
-        validateAddress(address.value.trim()) &&
+        validateAddress2(addressController.value.text) &&
         validateEir(eircodeController.text) &&
         validatePhone(phoneNumberController.text) &&
         validateEmail(emailController.text) &&
@@ -84,37 +84,37 @@ class BusinessDetailsController extends GetxController {
 
   var businessHours = <String, Map<String, dynamic>>{
     'monday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
     'tuesday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
     'wednesday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
     'thursday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
     'friday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
     'saturday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
     'sunday': {
-      'open': true,
+      'open': false,
       'openingTime': '9:00 AM',
       'closingTime': '5:00 PM'
     },
@@ -157,39 +157,37 @@ class BusinessDetailsController extends GetxController {
 
       String? logoUrl = await _uploadLogoToStorage();
 
-      // print('----logoUrl----: $logoUrl');
-      // print('----address.value.trim()----: ${address.value.trim()}');
 
       // Getting Coordinates from address
-      final location = await Utils.getAddressCordinates(address.value.trim());
-      final placemarks = await placemarkFromCoordinates(location.latitude, location.longitude);
-      final place = placemarks.first;
-
-      latitude.value = location.latitude.toString();
-      longitude.value = location.longitude.toString();
+      // final location = await Utils.getAddressCordinates(address.value.trim());
+      // final placemarks = await placemarkFromCoordinates(location.latitude, location.longitude);
+      // final place = placemarks.first;
+      //
+      // latitude.value = location.latitude.toString();
+      // longitude.value = location.longitude.toString();
 
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
-        'companyAddress': address.value.trim(),
+        'companyAddress': addressController.text.trim(),
         'eirCode': eircodeController.text.trim(),
-        'radius': double.parse(radiusController.text.trim()),
+        // 'radius': double.parse(radiusController.text.trim()),
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
         'companyLogo': logoUrl,
       };
 
-      Map<String, dynamic> coordinates = {
-        'latitude': location.latitude,
-        'longitude' : location.longitude,
-        'city' : place.locality ?? '',
-      };
+      // Map<String, dynamic> coordinates = {
+      //   'latitude': location.latitude,
+      //   'longitude' : location.longitude,
+      //   'city' : place.locality ?? '',
+      // };
 
       await _providerRepository.saveBusinessInfo(
           uid: uid,
           businessInfo: businessInfo,
-        coordinates: coordinates,
+        // coordinates: coordinates,
 
       );
 
@@ -295,24 +293,36 @@ class BusinessDetailsController extends GetxController {
   }
 
   void updateAddress(String name) {
-    address.value = name;
+    // address.value = name;
 
     // print("-----fullname--- ${addressController.text}");
-    validateAddress(address.value.trim());
-    // validateAddress2(addressController.text);
+    // validateAddress(address.value.trim());
+    validateAddress2(addressController.text);
   }
 
-  bool validateAddress(String companyName) {
+  bool validateAddress2(String companyName) {
     if (companyName.trim().isEmpty) {
       companyAddressError.value = 'Enter some data';
       return false;
-    } else if (companyName.trim().length < 3) {
+    } else if (companyName.trim().length < 5) {
       companyAddressError.value = 'Data must be at least 3 characters long';
       return false;
     }
     companyAddressError.value = '';
     return true;
   }
+
+  // bool validateAddress(String companyName) {
+  //   if (companyName.trim().isEmpty) {
+  //     companyAddressError.value = 'Enter some data';
+  //     return false;
+  //   } else if (companyName.trim().length < 3) {
+  //     companyAddressError.value = 'Data must be at least 3 characters long';
+  //     return false;
+  //   }
+  //   companyAddressError.value = '';
+  //   return true;
+  // }
 
   void updateEir(String name) {
     eircodeController.text = name;
@@ -372,43 +382,43 @@ class BusinessDetailsController extends GetxController {
     return true;
   }
 
-  void updateRadius(String name) {
-    radiusController.text = name;
+  // void updateRadius(String name) {
+  //   radiusController.text = name;
+  //
+  //   // print("-----fullname--- ${emailController.text}");
+  //   validateRadius(radiusController.text);
+  // }
 
-    // print("-----fullname--- ${emailController.text}");
-    validateRadius(radiusController.text);
-  }
-
-  bool validateRadius(String radius) {
-    if (radius.trim().isEmpty) {
-      radiusError.value = 'Enter service radius';
-      return false;
-    }
-    radiusError.value = '';
-    return true;
-  }
+  // bool validateRadius(String radius) {
+  //   if (radius.trim().isEmpty) {
+  //     radiusError.value = 'Enter service radius';
+  //     return false;
+  //   }
+  //   radiusError.value = '';
+  //   return true;
+  // }
 
   /// For Address Pick Up
 
-  final addressPickUpController = Get.put(AddressPickupController());
-
-  void setAddress(BuildContext context) {
-    final error = validateAddress(addressPickUpController.selectedAddress);
-
-    if (!error) {
-      return;
-    }
-
-    if (addressPickUpController.selectedAddress.trim().isNotEmpty) {
-      address.value = addressPickUpController.selectedAddress.trim();
-      address.refresh();
-      addressPickUpController.clearSelectedAddress();
-      ("Selected Address = ${address.value}").log("Form Address");
-    } else {
-      addressPickUpController.clearSelectedAddress();
-      MySnackBar.showWarning(
-          title: 'Oh snap!',
-          message: "Can't apply some route options. Try again");
-    }
-  }
+  // final addressPickUpController = Get.put(AddressPickupController());
+  //
+  // void setAddress(BuildContext context) {
+  //   final error = validateAddress(addressPickUpController.selectedAddress);
+  //
+  //   if (!error) {
+  //     return;
+  //   }
+  //
+  //   if (addressPickUpController.selectedAddress.trim().isNotEmpty) {
+  //     address.value = addressPickUpController.selectedAddress.trim();
+  //     address.refresh();
+  //     addressPickUpController.clearSelectedAddress();
+  //     ("Selected Address = ${address.value}").log("Form Address");
+  //   } else {
+  //     addressPickUpController.clearSelectedAddress();
+  //     MySnackBar.showWarning(
+  //         title: 'Oh snap!',
+  //         message: "Can't apply some route options. Try again");
+  //   }
+  // }
 }

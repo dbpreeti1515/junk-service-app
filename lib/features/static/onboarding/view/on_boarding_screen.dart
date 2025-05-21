@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Get.offNamed(AppRouter.signUp);
       UserPreferenceStorage.saveIsFirstTime(true);
       print(
-          'Is first time: ${UserPreferenceStorage.getIsFirstTime()}');
+          'Is first time: ${UserPreferenceStorage.getIsFirstTime}');
     }
   }
 
