@@ -204,7 +204,8 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     "Enter Valid Data",
                     _controller.updateEir,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))
+                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                      UpperCaseTextFormatter(),
                     ],
                   ),
                   // Commenting for not needing
@@ -261,6 +262,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     _controller.emailController,
                     'Email',
                     false,
+                    isEmail: true,
                     (value) {
                       // Validate full name field
                       if (_controller.emailController.value.text
@@ -328,6 +330,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     ValueChanged<String> onChanged, {
     int maxLines = 1,
     List<TextInputFormatter>? inputFormatters,
+    bool? isEmail,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
@@ -353,6 +356,9 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             keyboardType:
                 isNumeric ?? false ? TextInputType.number : TextInputType.text,
             inputFormatters: inputFormatters,
+            textCapitalization: isEmail == true
+                ? TextCapitalization.none
+                : TextCapitalization.sentences,
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(color: AppColor.grey),
@@ -476,5 +482,18 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
         ),
       );
     });
+  }
+}
+
+class UpperCaseTextFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return TextEditingValue(
+      text: newValue.text.toUpperCase(),
+      selection: newValue.selection,
+    );
   }
 }

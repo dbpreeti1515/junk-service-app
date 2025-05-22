@@ -101,17 +101,20 @@ class ProviderRepository {
           .get();
 
       if (userDoc.exists) {
-        // Old Logic
-        // String eircode = userDoc.get('businessInfo')['eirCode'] ?? '';
-        // print('------- SIGN UP EIRCODE ------- $eircode');
-        // NotificationService().subscribeToEircodeTopic(eircode);
+        final data = userDoc.data() as Map<String, dynamic>;
+        final serviceDetails = data['serviceDetails'];
+        if (serviceDetails != null && serviceDetails['routingKey'] != null) {
+          List<String> routingKeys = [];
 
-        // New Logic
-        double providerLat = userDoc.get('coordinates')['latitude'] ?? 0.0;
-        double providerLon = userDoc.get('coordinates')['longitude'] ?? 0.0;
-        double radiusInKm = userDoc.get('coordinates')['radiusInKm'] ?? 0.0;
-        NotificationService()
-            .subscribeToGeoFenceTopic(providerLat, providerLon, radiusInKm);
+          for (var rk in serviceDetails['routingKey']) {
+            final keys = List<String>.from(rk['keys'] ?? []);
+            routingKeys.addAll(keys);
+          }
+
+          NotificationService().subscribeToRoutingKeyTopics(routingKeys);
+
+          print('Subscribed to routing key topics------------------------------->: $routingKeys');
+        }
       }
     } catch (e) {
       TLoggerHelper.error('Fire-store BusinessDoc Save Error', e);

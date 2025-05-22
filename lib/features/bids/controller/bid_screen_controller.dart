@@ -27,26 +27,17 @@ class BidScreenController extends GetxController {
 
   Stream<List<BidModelClass>> fetchJunkRemovalBids(String providerId) {
     var provider = currentUserController.providerModel.value;
-    double providerLat = provider?.coordinates?.latitude ?? 0.0;
-    double providerLon = provider?.coordinates?.longitude ?? 0.0;
-    double radius = provider?.businessInfo?.radius ?? 0.0;
+    ServiceDetails? serviceDetails = provider?.serviceDetails;
 
-    // String? providerEircode = provider?.businessInfo?.eirCode;
-
-    // if (providerEircode == null || providerEircode.length < 3) {
-    //   return Stream.value([]); // Return empty stream if eircode is invalid
-    // }
-
-    if (providerLat == 0.0 || providerLon == 0.0 || radius == 0.0) {
+    if (serviceDetails == null) {
       return Stream.value([]);
     }
 
-    // String eircodePrefix = providerEircode.substring(0, 3); // Get first 3 characters
+    bool isNationwide = serviceDetails.nationwide ?? false;
+    List<RoutingKey> routingKeys = serviceDetails.routingKey ?? [];
 
     return FirebaseFirestore.instance
         .collection('junk_requests')
-        // .where('eircode', isGreaterThanOrEqualTo: eircodePrefix)
-        // .where('eircode', isLessThan: eircodePrefix + '\uf8ff')
         .snapshots()
         .map((snapshot) {
       var bids = snapshot.docs.map((doc) {
@@ -56,17 +47,17 @@ class BidScreenController extends GetxController {
 
       // ✅ Filtering logic
       return bids.where((bid) {
-        double userLat = bid.latitude ?? 0.0;
-        double userLon = bid.longitude ?? 0.0;
+        if (isNationwide) return true;
+        String? userEircode = bid.eircode;
 
-        // Calculate the distance between the provider and the user
-        double distance = Utils()
-            .calculateDistance(providerLat, providerLon, userLat, userLon);
+        if (userEircode == null || userEircode.length < 3) return false;
+        String userEircodePrefix = userEircode.substring(0, 3).toUpperCase();
+        bool matchesRoutingKey = routingKeys.any((routingKey) {
+          return routingKey.keys
+                  ?.any((key) => key.toUpperCase() == userEircodePrefix) ??
+              false;
+        });
 
-        // Check if the user's location is within the provider's radius
-        bool isWithinRadius = distance <= radius;
-
-        // Filtering logic based on the radius and other conditions
         bool alreadyBid =
             bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         bool bidAccepted = bid.acceptedBid != null &&
@@ -88,11 +79,9 @@ class BidScreenController extends GetxController {
 
         // print(" Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
 
-        /// Again Fetching Provider data
-        // currentUserController.fetchProviderData();
-        // print('!!!! Provider Fetched Again');
+        // print('--------------Fetched Bid ID: ${bid.junkRequestId}');
 
-        return isWithinRadius &&
+        return matchesRoutingKey &&
             !alreadyBid &&
             !bidAccepted &&
             !bidStatusAccepted;
@@ -103,13 +92,14 @@ class BidScreenController extends GetxController {
   /// Updating the function to match the eir-code prefix
   Stream<List<SkipModelClass>> fetchSkipRequests(String providerId) {
     var provider = currentUserController.providerModel.value;
-    double providerLat = provider?.coordinates?.latitude ?? 0.0;
-    double providerLon = provider?.coordinates?.longitude ?? 0.0;
-    double radius = provider?.businessInfo?.radius ?? 0.0;
+    ServiceDetails? serviceDetails = provider?.serviceDetails;
 
-    if (providerLat == 0.0 || providerLon == 0.0 || radius == 0.0) {
+    if (serviceDetails == null) {
       return Stream.value([]);
     }
+
+    bool isNationwide = serviceDetails.nationwide ?? false;
+    List<RoutingKey> routingKeys = serviceDetails.routingKey ?? [];
 
     return FirebaseFirestore.instance
         .collection('skipRequests')
@@ -122,15 +112,20 @@ class BidScreenController extends GetxController {
       return skipBids.where((bid) {
         print('START Bid ID: ${bid.junkRequestId}');
 
-        double userLat = bid.latitude ?? 0.0;
-        double userLon = bid.longitude ?? 0.0;
+        if (isNationwide) {
+          // Provider covers all areas
+          return !_alreadyBidOrAccepted(bid, providerId);
+        }
 
-        // Calculate the distance between the provider and the user
-        double distance = Utils()
-            .calculateDistance(providerLat, providerLon, userLat, userLon);
+        String? userEircode = bid.eircode;
+        if (userEircode == null || userEircode.length < 3) return false;
+        String userEircodePrefix = userEircode.substring(0, 3).toUpperCase();
 
-        // Check if the user's location is within the provider's radius
-        bool isWithinRadius = distance <= radius;
+        bool matchesRoutingKey = routingKeys.any((routingKey) {
+          return routingKey.keys
+                  ?.any((key) => key.toUpperCase() == userEircodePrefix) ??
+              false;
+        });
 
         bool alreadyBid =
             bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
@@ -146,12 +141,22 @@ class BidScreenController extends GetxController {
 
         print("END Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
 
-        return isWithinRadius &&
+        return matchesRoutingKey &&
             !alreadyBid &&
             !bidAccepted &&
             !bidStatusAccepted;
       }).toList();
     });
+  }
+
+  bool _alreadyBidOrAccepted(SkipModelClass bid, String providerId) {
+    bool alreadyBid =
+        bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+    bool bidAccepted = bid.acceptedBid != null &&
+        bid.acceptedBid!['providerId'] != null &&
+        bid.acceptedBid!['providerId'] != providerId;
+    bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+    return alreadyBid || bidAccepted || bidStatusAccepted;
   }
 
   Future<void> updateSkipStatus(String jobId, String userId) async {
@@ -214,64 +219,102 @@ class BidScreenController extends GetxController {
   }
 }
 
-// Widget _buildJunkRemovalList(String providerId) {
-//   return StreamBuilder<List<BidModelClass>>(
-//     stream: controller.fetchJunkRemovalBids(providerId),
-//     builder: (context, snapshot) {
-//       if (snapshot.connectionState == ConnectionState.waiting) {
-//         return ListView.builder(
-//           itemCount: 2,
-//           itemBuilder: (context, index) => Padding(
-//             padding: const EdgeInsets.all(16.0),
-//             child: CustomShimmer(
-//               height: AppSizer.height * 0.275,
-//               width: AppSizer.width * 0.95,
-//               borderRadius: 12,
-//             ),
-//           ),
-//         );
-//       }
-//       if (!snapshot.hasData || snapshot.data!.isEmpty) {
-//         return const Center(child: Text("No Junk Removal Requests Found"));
-//       }
+// Stream<List<BidModelClass>> fetchJunkRemovalBids(String providerId) {
+//   var provider = currentUserController.providerModel.value;
+//   ServiceDetails? serviceDetails = provider?.serviceDetails;
 //
-//       var filteredBids = snapshot.data!;
+//   /// GEO FENCE LOGIC
+//   // double providerLat = provider?.coordinates?.latitude ?? 0.0;
+//   // double providerLon = provider?.coordinates?.longitude ?? 0.0;
+//   // double radius = provider?.businessInfo?.radius ?? 0.0;
+//   // if (providerLat == 0.0 || providerLon == 0.0 || radius == 0.0) {
+//   //   return Stream.value([]);
+//   // }
 //
-//       return ListView.builder(
-//         padding: const EdgeInsets.all(14),
-//         itemCount: filteredBids.length,
-//         itemBuilder: (context, index) {
-//           var bid = filteredBids[index];
-//           return GestureDetector(
-//             onTap: () {
-//               Navigator.push(
-//                 context,
-//                 MaterialPageRoute(
-//                   builder: (context) => PlaceBidScreen(bid: bid),
-//                 ),
-//               );
-//             },
-//             child: BidCard(
-//               iconPath: 'assets/icons/furniture_icon.svg',
-//               title: bid.junkType?.capitalize ?? 'Unknown Junk',
-//               customerName: bid.userName?.capitalize ?? 'Unknown User',
-//               location: bid.location?.capitalize ?? 'Unknown Location',
-//               description: bid.description?.capitalize ?? 'No Description',
-//               date: bid.serviceDate ?? 'Unknown Date',
-//               primaryButtonText: 'Cancel',
-//               secondaryButtonText: 'Place Quote',
-//               secondaryButtonIconPath: 'assets/icons/place_bid.svg',
-//               onSecondaryButtonPressed: () {
-//                 Navigator.push(
-//                   context,
-//                   MaterialPageRoute(
-//                     builder: (context) => PlaceBidScreen(bid: bid),
-//                   ),
-//                 );
-//               },
-//             ),
-//           );
-//         },
-//       );
-//     },
-//   );
+//   /// OLD EIR-CODE LOGIC
+//   // String? providerEircode = provider?.businessInfo?.eirCode;
+//   // if (providerEircode == null || providerEircode.length < 3) {
+//   //   return Stream.value([]); // Return empty stream if eircode is invalid
+//   // }
+//   // String eircodePrefix = providerEircode.substring(0, 3); // Get first 3 characters
+//
+//   if (serviceDetails == null) {
+//     return Stream.value([]);
+//   }
+//
+//   bool isNationwide = serviceDetails.nationwide ?? false;
+//   List<RoutingKey> routingKeys = serviceDetails.routingKey ?? [];
+//
+//   return FirebaseFirestore.instance
+//       .collection('junk_requests')
+//   // .where('eircode', isGreaterThanOrEqualTo: eircodePrefix)
+//   // .where('eircode', isLessThan: eircodePrefix + '\uf8ff')
+//       .snapshots()
+//       .map((snapshot) {
+//     var bids = snapshot.docs.map((doc) {
+//       return BidModelClass.fromJson(
+//           doc.data() as Map<String, dynamic>, doc.id);
+//     }).toList();
+//
+//     // ✅ Filtering logic
+//     return bids.where((bid) {
+//       /// OLD EIR-CODE LOGIC
+//       // double userLat = bid.latitude ?? 0.0;
+//       // double userLon = bid.longitude ?? 0.0;
+//
+//       // Calculate the distance between the provider and the user
+//       // double distance = Utils()
+//       //     .calculateDistance(providerLat, providerLon, userLat, userLon);
+//
+//       // Check if the user's location is within the provider's radius
+//       // bool isWithinRadius = distance <= radius;
+//
+//       // Filtering logic based on the radius and other conditions
+//
+//       if (isNationwide) return true;
+//       String? userEircode = bid.eircode;
+//
+//       if (userEircode == null || userEircode.length < 3) return false;
+//       String userEircodePrefix = userEircode.substring(0, 3).toUpperCase();
+//       bool matchesRoutingKey = routingKeys.any((routingKey) {
+//         return routingKey.keys
+//             ?.any((key) => key.toUpperCase() == userEircodePrefix) ??
+//             false;
+//       });
+//
+//       bool alreadyBid =
+//           bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+//       bool bidAccepted = bid.acceptedBid != null &&
+//           bid.acceptedBid!['providerId'] != null &&
+//           bid.acceptedBid!['providerId'] != providerId;
+//       bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+//
+//       // print('Already Bid: $alreadyBid');
+//
+//       // print( 'Checking Radius: $isWithinRadius ----- Providers Location -- ${provider?.businessInfo?.companyAddress} ----- Provider Service Radius --: ${provider?.businessInfo?.radius} ----- User Location ---: ${bid.location} ----- User Eircode--: ${bid.eircode} && Provider Eircode--: ${provider?.businessInfo?.eirCode} ---- Bid Status--: ${bid.status} ----- Bid Id-- ${bid.junkRequestId}');
+//
+//       // print('Available Bid ${bid.junkRequestId}');
+//
+//       // print('Placed Bid: ${bid.placedBids[0]['providerId']}');
+//
+//       // print('Bid Accepted: $bidAccepted');
+//
+//       // print("------bidStatusAccepted ${bidStatusAccepted}");
+//
+//       // print(" Bid ID: ${bid.junkRequestId}, Status: ${bid.status}");
+//
+//       /// Again Fetching Provider data
+//       // currentUserController.fetchProviderData();
+//       // print('!!!! Provider Fetched Again');
+//
+//       // return isWithinRadius &&
+//       //     !alreadyBid &&
+//       //     !bidAccepted &&
+//       //     !bidStatusAccepted;
+//       return matchesRoutingKey &&
+//           !alreadyBid &&
+//           !bidAccepted &&
+//           !bidStatusAccepted;
+//     }).toList();
+//   });
+// }

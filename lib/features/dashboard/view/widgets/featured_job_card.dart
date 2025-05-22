@@ -192,28 +192,31 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
 
               // "Place Bid" Button
               if (!isLoading)
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Get.to(() => PlaceBidScreen(
-                        bid: bid as BidModelClass,
-                        addedNotes: null,
-                        bidedAmount: null));
-                  },
-                  icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
-                  label: Text(
-                    'Place Quote',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColor.mainColor,
-                      fontWeight: FontWeight.w600,
+                SizedBox(
+                  width: AppSizer.width * 0.38,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Get.to(() => PlaceBidScreen(
+                          bid: bid as BidModelClass,
+                          addedNotes: null,
+                          bidedAmount: null));
+                    },
+                    icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
+                    label: Text(
+                      'Place Quote',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: AppColor.mainColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    side: BorderSide(color: AppColor.mainColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
+                      side: BorderSide(color: AppColor.mainColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),

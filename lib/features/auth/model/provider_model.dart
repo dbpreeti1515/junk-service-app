@@ -9,6 +9,7 @@ class ProviderModel {
     bool? status,
     BusinessDoc? businessDoc,
     List<String>? fcmTokens,
+    ServiceDetails? serviceDetails,
   }) {
     _coordinates = coordinates;
     _isRegistered = isRegistered;
@@ -19,6 +20,7 @@ class ProviderModel {
     _businessDoc = businessDoc;
     _fcmTokens = fcmTokens;
     _reviews = reviews;
+    _serviceDetails = serviceDetails;
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -45,6 +47,9 @@ class ProviderModel {
         _reviews?.add(Reviews.fromJson(v));
       });
     }
+    _serviceDetails = json['serviceDetails'] != null
+        ? ServiceDetails.fromJson(json['serviceDetails'])
+        : null;
   }
   Coordinates? _coordinates;
   bool? _isRegistered;
@@ -55,6 +60,7 @@ class ProviderModel {
   BusinessDoc? _businessDoc;
   List<String>? _fcmTokens;
   List<Reviews>? _reviews;
+  ServiceDetails? _serviceDetails;
   ProviderModel copyWith({
     Coordinates? coordinates,
     bool? isRegistered,
@@ -65,6 +71,7 @@ class ProviderModel {
     BusinessDoc? businessDoc,
     List<String>? fcmTokens,
     List<Reviews>? reviews,
+    ServiceDetails? serviceDetails,
   }) =>
       ProviderModel(
         coordinates: coordinates ?? _coordinates,
@@ -76,6 +83,7 @@ class ProviderModel {
         status: status ?? _status,
         businessDoc: businessDoc ?? _businessDoc,
         fcmTokens: fcmTokens ?? _fcmTokens,
+        serviceDetails: serviceDetails ?? _serviceDetails,
       );
   Coordinates? get coordinates => _coordinates;
   bool? get isRegistered => _isRegistered;
@@ -86,6 +94,7 @@ class ProviderModel {
   BusinessDoc? get businessDoc => _businessDoc;
   List<String>? get fcmTokens => _fcmTokens;
   List<Reviews>? get reviews => _reviews;
+  ServiceDetails? get serviceDetails => _serviceDetails;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -110,6 +119,9 @@ class ProviderModel {
     map['fcmTokens'] = _fcmTokens;
     if (_reviews != null) {
       map['reviews'] = _reviews?.map((v) => v.toJson()).toList();
+    }
+    if (_serviceDetails != null) {
+      map['serviceDetails'] = _serviceDetails?.toJson();
     }
     return map;
   }
@@ -912,7 +924,6 @@ class BidModelClass {
   List<Map<String, dynamic>> get placedBids => _placedBids;
   Map<String, dynamic>? get acceptedBid => _acceptedBid;
 
-
   // CopyWith Method
   BidModelClass copyWith({
     double? latitude,
@@ -1482,3 +1493,81 @@ class Reviews {
     return map;
   }
 }
+
+class ServiceDetails {
+  ServiceDetails({
+    bool? nationwide,
+    List<RoutingKey>? routingKey,
+  }) {
+    _nationwide = nationwide;
+    _routingKey = routingKey;
+  }
+
+  ServiceDetails.fromJson(dynamic json) {
+    _nationwide = json['nationwide'];
+    if (json['routingKey'] != null) {
+      _routingKey = [];
+      json['routingKey'].forEach((v) {
+        _routingKey?.add(RoutingKey.fromJson(v));
+      });
+    }
+  }
+  bool? _nationwide;
+  List<RoutingKey>? _routingKey;
+  ServiceDetails copyWith({
+    bool? nationwide,
+    List<RoutingKey>? routingKey,
+  }) =>
+      ServiceDetails(
+        nationwide: nationwide ?? _nationwide,
+        routingKey: routingKey ?? _routingKey,
+      );
+  bool? get nationwide => _nationwide;
+  List<RoutingKey>? get routingKey => _routingKey;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['nationwide'] = _nationwide;
+    if (_routingKey != null) {
+      map['routingKey'] = _routingKey?.map((v) => v.toJson()).toList();
+    }
+    return map;
+  }
+}
+
+class RoutingKey {
+  RoutingKey({
+    List<String>? keys,
+    String? countyName,
+  }) {
+    _keys = keys;
+    _countyName = countyName;
+  }
+
+  RoutingKey.fromJson(dynamic json) {
+    _keys = json['keys'] != null ? json['keys'].cast<String>() : [];
+    _countyName = json['countyName'];
+  }
+  List<String>? _keys;
+  String? _countyName;
+  RoutingKey copyWith({
+    List<String>? keys,
+    String? countyName,
+  }) =>
+      RoutingKey(
+        keys: keys ?? _keys,
+        countyName: countyName ?? _countyName,
+      );
+  List<String>? get keys => _keys;
+  String? get countyName => _countyName;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['keys'] = _keys;
+    map['countyName'] = _countyName;
+    return map;
+  }
+}
+
+
+

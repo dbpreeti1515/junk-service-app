@@ -15,7 +15,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   final notificationService = NotificationService();
-  notificationService.initialize();
+  // notificationService.initialize();
   notificationService.showNotification(message.data);
   print("Background Message: ${message.data}");
   final context = navigatorKey.currentContext;
@@ -31,9 +31,9 @@ void main() async {
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  final notificationService = NotificationService();
-  notificationService.initialize();
-  notificationService.getToken();
+  // final notificationService = NotificationService();
+  // notificationService.initialize();
+  // notificationService.getToken();
 
   runApp(const MyApp());
   // runApp(
@@ -45,8 +45,26 @@ void main() async {
   // );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final NotificationService _notificationService = NotificationService();
+
+  @override
+  void initState() {
+    super.initState();
+    _initNotifications();
+  }
+
+  Future<void> _initNotifications() async {
+    await _notificationService.initialize();
+    await _notificationService.getToken();
+  }
 
   @override
   Widget build(BuildContext context) {

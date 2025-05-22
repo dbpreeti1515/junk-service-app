@@ -33,6 +33,7 @@ import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/navigation/view/navigation_menu.dart';
+import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
 abstract class AppRouter {
@@ -55,6 +56,7 @@ abstract class AppRouter {
   static const bids = '/bids';
   static const myJobs = '/my-jobs';
   static const update_services_screen = '/update_services_screen';
+  static const update_services_area = '/update_services_area';
   static const update_business_details = '/update_business_details';
   static const profile = '/profile';
   static const message = '/messages';
@@ -97,11 +99,13 @@ abstract class AppRouter {
       // binding: NavigationBinding(),
     ),
     GetPage(name: home, page: () => const DashboardScreen()),
-    GetPage(name: notification, page: () =>  NotificationScreen()),
+    GetPage(name: notification, page: () => NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),
     GetPage(name: myJobs, page: () => const JobsScreen()),
     GetPage(
         name: update_services_screen, page: () => const UpdateServicesScreen()),
+    GetPage(
+        name: update_services_area, page: () =>  UpdateServiceDetails()),
     GetPage(
         name: update_business_details,
         page: () => const UpdateBusinessDetails()),
@@ -151,7 +155,6 @@ abstract class AppRouter {
         );
       },
     ),
-
   ];
 }
 

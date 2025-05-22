@@ -104,20 +104,27 @@ class ServiceDetailController extends GetxController {
       if (isNationwide.value) {
         data = {
           'nationwide': true,
+          'routingKey': [],
         };
       } else {
         // Convert selectedRoutingKeys RxMap<String, List<String>> to Map<String, List<String>>
-        final Map<String, List<String>> routingMap =
-        selectedRoutingKeys.map((k, v) => MapEntry(k, v));
+        List<Map<String, dynamic>> routingKeyList = selectedCounties.map((county) {
+          return {
+            'countyName': county,
+            'keys': selectedRoutingKeys[county] ?? [],
+          };
+        }).toList();
+
         data = {
           'nationwide': false,
-          'counties': selectedCounties.toList(),
-          'routingKeys': routingMap,
+          'routingKey': routingKeyList,
         };
       }
 
       await repository.saveServiceDetails(uid: uid, serviceDetails: data);
+
       Get.toNamed(AppRouter.docUpload);
+
       MySnackBar.showSuccess(
           title: 'Success', message: 'Service Details Saved Successfully');
       print('Service details saved: $data');
@@ -128,3 +135,20 @@ class ServiceDetailController extends GetxController {
     }
   }
 }
+
+
+
+// Example
+// {
+// "nationwide": false,
+// "routingKey": [
+// {
+// "countyName": "Galway",
+// "keys": ["H91", "H92"]
+// },
+// {
+// "countyName": "Limerick",
+// "keys": ["V31", "V35"]
+// }
+// ]
+// }

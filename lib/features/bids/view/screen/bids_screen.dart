@@ -229,3 +229,5 @@ class _BidsScreenState extends State<BidsScreen> {
         });
   }
 }
+
+
