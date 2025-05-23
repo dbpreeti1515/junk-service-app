@@ -74,6 +74,7 @@ class AppImages {
   static const starFilledIcon = 'assets/icons/star_filled.svg';
   static const starOutlinedIcon = 'assets/icons/star_outlined.svg';
   static const successIcon = 'assets/icons/success_icon.svg';
+  static const serviceArea = 'assets/icons/service_area.svg';
   static const tickIcon = 'assets/icons/tick.svg';
   static const truckNotifyIcon = 'assets/icons/truck_notify.svg';
   static const vehicleIcon = 'assets/icons/vehicle.svg';

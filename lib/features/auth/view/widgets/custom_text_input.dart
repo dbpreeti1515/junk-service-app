@@ -84,6 +84,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
                   controller: widget.controller,
                   validator : widget.validator,
                   inputFormatters: widget.inputFormatters,
+                  textCapitalization: widget.isEmail ? TextCapitalization.none : TextCapitalization.words,
                   keyboardType: widget.isNumeric
                       ? TextInputType.number
                       : widget.isEmail

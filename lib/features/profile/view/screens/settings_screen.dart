@@ -52,32 +52,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Stack(
                       children: [
                         Container(
-                            width: AppSizer.width * 0.35,
-                            height: AppSizer.width * 0.35,
-                            decoration: BoxDecoration(
-                              border:
-                                  Border.all(color: AppColor.grey, width: 3),
-                              shape: BoxShape.circle,
-                            ),
-                            child: ClipOval(
-                              child: controller.isUpdating == RxBool(true)
-                                  ? CircularProgressIndicator(
-                                      color: AppColor.mainColor,
-                                    )
-                                  : ChatCacheImage(
-                                image: user?.businessInfo?.companyLogo ?? '',
-                                width: screenWidth * 0.35,
-                                height: screenWidth * 0.35,
-                                isNetworkImage: user?.businessInfo?.companyLogo != "",
-                                emptyWidget: ChatCacheImage(
-                                  image: AppList.dummyProfile,
-                                  width: screenWidth * 0.35,
-                                  height: screenWidth * 0.35,
-                                  isNetworkImage: true,
-                                ),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                          width: AppSizer.width * 0.35,
+                          height: AppSizer.width * 0.35,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: AppColor.grey, width: 3),
+                            shape: BoxShape.circle,
+                          ),
+                          child: ClipOval(
+                            child: controller.isUpdating == RxBool(true)
+                                ? CircularProgressIndicator(
+                                    color: AppColor.mainColor,
+                                  )
+                                : ChatCacheImage(
+                                    image:
+                                        user?.businessInfo?.companyLogo ?? '',
+                                    width: screenWidth * 0.35,
+                                    height: screenWidth * 0.35,
+                                    isNetworkImage:
+                                        user?.businessInfo?.companyLogo != "",
+                                    emptyWidget: ChatCacheImage(
+                                      image: AppList.dummyProfile,
+                                      width: screenWidth * 0.35,
+                                      height: screenWidth * 0.35,
+                                      isNetworkImage: true,
+                                    ),
+                                    fit: BoxFit.cover,
+                                  ),
+                          ),
                         ),
                         Positioned(
                           bottom: 0,
@@ -274,6 +275,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             "iconPath": AppImages.myServiceIcon,
             "label": "My Services",
             "route": AppRouter.update_services_screen
+          },
+          {
+            "iconPath": AppImages.serviceArea,
+            "label": "Services Area Details",
+            "route": AppRouter.update_services_area
           },
           {
             "iconPath": AppImages.bankIcon,

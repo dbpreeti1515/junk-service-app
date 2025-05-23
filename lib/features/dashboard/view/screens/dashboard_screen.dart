@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_images.dart';
@@ -26,6 +27,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Get.put(DashboardController());
   final CurrentUserController currentUserController =
       Get.put(CurrentUserController());
+  final NotificationController notificationController =
+      Get.put(NotificationController());
 
   @override
   void initState() {
@@ -40,6 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     // final height = MediaQuery.of(context).size.height;
 
     return Obx(() {
+      var notificationCount = notificationController.notifications.length;
       var provider = dashboardController.providerModel.value;
       // var businessHours = provider?.businessInfo?.businessHours ?? '';
       return Scaffold(
@@ -88,7 +92,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: CircleAvatar(
                     radius: 6,
                     backgroundColor: Colors.red,
-                    child: Text('2',
+                    child: Text(notificationCount.toString(),
                         style:
                             const TextStyle(fontSize: 8, color: Colors.white)),
                   ),

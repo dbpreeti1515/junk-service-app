@@ -83,6 +83,7 @@ class _PasswordInputState extends State<PasswordInput> {
                   validator : widget.validator,
                   controller: widget.controller,
                   obscureText: _isObscure,
+                  textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
                     hintText: widget.hintText,
                     hintStyle: TextStyle(color: AppColor.grey),

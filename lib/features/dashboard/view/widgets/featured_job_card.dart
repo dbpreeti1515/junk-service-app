@@ -24,9 +24,8 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
   final BidScreenController controller = Get.put(BidScreenController());
   final CurrentUserController currentUserController = Get.find();
 
-  String dummyProfile =
+  String emptyImage =
       'https://img.freepik.com/free-vector/flat-design-house-moving-concept-with-truck_23-2148665508.jpg?t=st=1744790001~exp=1744793601~hmac=6f63cd9180f2bb42239840a6c4ac67f40bd914d2482430332b6dcbf5b134c2eb&w=996';
-  // 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjqwCFW58n2LWqPt-A7VBRtAYcMPai1S91ZuxV-hJlANYNILVbk1ABfXP6hk5FRwbWYI0&usqp=CAU';
 
   @override
   Widget build(BuildContext context) {
@@ -39,30 +38,38 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
             return _buildJobCard(isLoading: true);
           }
 
+          if (!snapshot.hasData) {
+            return _buildJobCard(isLoading: true);
+          }
+
           var filteredBids = snapshot.data ?? [];
+
+          if (filteredBids.isEmpty) {
+            return _buildEmptyJobCard();
+          }
 
           // print("Snapshot Data: ${snapshot.data}");
           print("Filtered Bids Length: ${filteredBids.length}");
           print("------ filter bid length ${filteredBids.length.toString()}");
 
-          if (filteredBids.isNotEmpty) {
-            var bid = filteredBids[0];
+          // if (filteredBids.isNotEmpty) {
+          var bid = filteredBids[0];
 
-            String imageUrl = (bid.images != null && bid.images!.isNotEmpty)
-                ? bid.images![0]
-                : dummyProfile;
+          String imageUrl = (bid.images != null && bid.images!.isNotEmpty)
+              ? bid.images![0]
+              : emptyImage;
 
-            return GestureDetector(
-              onTap: () {
-                Get.to(() => PlaceBidScreen(
-                    bid: bid, addedNotes: null, bidedAmount: null));
-              },
-              child:
-                  _buildJobCard(isLoading: false, bid: bid, imageUrl: imageUrl),
-            );
-          } else {
-            return _buildEmptyJobCard();
-          }
+          return GestureDetector(
+            onTap: () {
+              Get.to(() => PlaceBidScreen(
+                  bid: bid, addedNotes: null, bidedAmount: null));
+            },
+            child:
+                _buildJobCard(isLoading: false, bid: bid, imageUrl: imageUrl),
+          );
+          // } else {
+          //   return _buildEmptyJobCard();
+          // }
         });
   }
 
@@ -120,7 +127,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                   ),
                 ),
                 Image.network(
-                  imageUrl ?? dummyProfile,
+                  imageUrl ?? emptyImage,
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: height * 0.225,
@@ -162,7 +169,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: AppSizer.width * 0.45,
+                      width: AppSizer.width * 0.44,
                       child: MyTextPoppins(
                         text: isLoading
                             ? "Loading..."
@@ -185,28 +192,31 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
 
               // "Place Bid" Button
               if (!isLoading)
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Get.to(() => PlaceBidScreen(
-                        bid: bid as BidModelClass,
-                        addedNotes: null,
-                        bidedAmount: null));
-                  },
-                  icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
-                  label: Text(
-                    'Place Quote',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColor.mainColor,
-                      fontWeight: FontWeight.w600,
+                SizedBox(
+                  width: AppSizer.width * 0.38,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Get.to(() => PlaceBidScreen(
+                          bid: bid as BidModelClass,
+                          addedNotes: null,
+                          bidedAmount: null));
+                    },
+                    icon: SvgPicture.asset('assets/icons/coin_bag.svg'),
+                    label: Text(
+                      'Place Quote',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: AppColor.mainColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    side: BorderSide(color: AppColor.mainColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
+                      side: BorderSide(color: AppColor.mainColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
@@ -266,7 +276,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                   ),
                 ),
                 Image.network(
-                  dummyProfile,
+                  emptyImage,
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: height * 0.225,

@@ -164,17 +164,22 @@ class AuthRepository {
               print('Form----Status ----- $status');
               updateFcmToken(user.uid);
 
-              // Old Logic
-              // String eircode = userDoc.get('businessInfo')['eirCode'] ?? '';
-              // NotificationService().subscribeToEircodeTopic(eircode);
+              final data = userDoc.data() as Map<String, dynamic>;
+              final serviceDetails = data['serviceDetails'];
+              if (serviceDetails != null &&
+                  serviceDetails['routingKey'] != null) {
+                List<String> routingKeys = [];
 
-              // New Logic
+                for (var rk in serviceDetails['routingKey']) {
+                  final keys = List<String>.from(rk['keys'] ?? []);
+                  routingKeys.addAll(keys);
+                }
 
-              double providerLat = userDoc.get('coordinates')['latitude'] ?? 0.0;
-              double providerLon = userDoc.get('coordinates')['longitude'] ?? 0.0;
-              double radiusInKm = userDoc.get('businessInfo')['radius'] ?? 0.0;
+                NotificationService().subscribeToRoutingKeyTopics(routingKeys);
 
-              NotificationService().subscribeToGeoFenceTopic(providerLat, providerLon, radiusInKm);
+                print(
+                    'Subscribed to routing key topics------------------------------->: $routingKeys');
+              }
 
               Get.offNamed(AppRouter.navigation);
               // Login successful
@@ -245,25 +250,6 @@ class AuthRepository {
         final bool status = userDoc['status'] ?? false;
         print('------> Existing User Status: $status');
 
-        /// Commenting the old one and testing new code
-        // if (status) {
-        //   List<String> existingTokens =
-        //       (userDoc['fcmTokens'] ?? []) as List<String>;
-        //
-        //   if (!existingTokens.contains(deviceToken)) {
-        //     existingTokens.add(deviceToken);
-        //   }
-        //
-        //   await userRef.update({'fcmTokens': existingTokens});
-        //   print('Form----Status ----- $status');
-        //   Get.offNamed(AppRouter.navigation);
-        //   // Login successful
-        //   MySnackBar.showSuccess(
-        //     title: 'Success',
-        //     message: 'Signed in successfully!',
-        //   );
-        // }
-
         List<String> existingTokens =
             List<String>.from(userDoc['fcmTokens'] ?? []);
 
@@ -272,42 +258,62 @@ class AuthRepository {
           await userRef.update({'fcmTokens': existingTokens});
         }
 
-        print("Form----Status ----- $status");
-        if (status) {
-          Get.offNamed(AppRouter.navigation);
-          MySnackBar.showSuccess(
-            title: 'Success',
-            message: 'Signed in successfully!',
-          );
+        final data = userDoc.data() as Map<String, dynamic>;
+        final serviceDetails = data['serviceDetails'];
+        if (serviceDetails != null && serviceDetails['routingKey'] != null) {
+          List<String> routingKeys = [];
+
+          for (var rk in serviceDetails['routingKey']) {
+            final keys = List<String>.from(rk['keys'] ?? []);
+            routingKeys.addAll(keys);
+          }
+
+          NotificationService().subscribeToRoutingKeyTopics(routingKeys);
+
+          print(
+              'GOOGLE LOGIN Subscribed to routing key topics------------------------------->: $routingKeys');
+
+          print("Form----Status ----- $status");
+          if (status) {
+            MySnackBar.showSuccess(
+              title: 'Success',
+              message: 'Signed in successfully!',
+            );
+            Get.offNamed(AppRouter.navigation);
+          } else {
+            MySnackBar.showSuccess(
+              title: 'Success',
+              message: 'Signed in successfully!',
+            );
+            Get.offAllNamed(AppRouter.businessDetails);
+          }
+          return userCredential; // User exists, return credential
         } else {
+          print('(((((((((((((((((((Creating new user in Firestore..');
+          String formattedCreatedAt = AppUtils.formattedCreatedAt();
+          // Create a new user in Firestore
+          await FirebaseFirestore.instance
+              .collection('providers')
+              .doc(user.uid)
+              .set({
+            'fcmTokens': [deviceToken],
+            'isRegistered': true,
+            'status': false,
+            'authInfo': {
+              'email': user.email ?? '',
+              'name': user.displayName ?? '',
+              'userId': user.uid,
+              'contact': '',
+              'profileImage': user.photoURL ?? '',
+              'userType': 'provider',
+              'createdAt': formattedCreatedAt,
+            },
+          });
+
           Get.offAllNamed(AppRouter.businessDetails);
+
+          return userCredential;
         }
-        return userCredential; // User exists, return credential
-      } else {
-        print('(((((((((((((((((((Creating new user in Firestore..');
-        String formattedCreatedAt = AppUtils.formattedCreatedAt();
-        // Create a new user in Firestore
-        await FirebaseFirestore.instance
-            .collection('providers')
-            .doc(user.uid)
-            .set({
-          'fcmTokens': [deviceToken],
-          'isRegistered': true,
-          'status': false,
-          'authInfo': {
-            'email': user.email ?? '',
-            'name': user.displayName ?? '',
-            'userId': user.uid,
-            'contact': '',
-            'profileImage': user.photoURL ?? '',
-            'userType': 'provider',
-            'createdAt': formattedCreatedAt,
-          },
-        });
-
-        Get.offAllNamed(AppRouter.businessDetails);
-
-        return userCredential; // New user created and signed in
       }
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Google Sign-In Error', e);

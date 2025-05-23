@@ -75,7 +75,7 @@ class MyServicesController extends GetxController {
       MySnackBar.showSuccess(
           title: 'Success', message: 'Services saved successfully!');
 
-      Get.toNamed(AppRouter.docUpload);
+      Get.toNamed(AppRouter.serviceDetails);
     } catch (e) {
       MySnackBar.showError(title: 'Error saving Services details: $e');
     } finally {

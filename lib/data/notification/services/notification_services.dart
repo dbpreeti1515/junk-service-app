@@ -171,45 +171,34 @@ class NotificationService {
   }
 
   /// FCM Topic Subscription For EIR-CODE
-  // void subscribeToEircodeTopic(String eircode) {
-  //   if (eircode.length >= 3) {
-  //     String topic = "eircode_${eircode.substring(0, 3)}";
-  //     FirebaseMessaging.instance.subscribeToTopic(topic);
-  //     print("Subscribed to topic: $topic");
-  //   } else {
-  //     print("Invalid Eircode: Cannot subscribe.");
-  //   }
-  // }
-  //
-  // void updateEircodeSubscription(String oldEircode, String newEircode) {
-  //   if (oldEircode.length >= 3) {
-  //     FirebaseMessaging.instance.unsubscribeFromTopic("eircode_${oldEircode.substring(0, 3)}");
-  //     print("Unsubscribed from old topic: eircode_${oldEircode.substring(0, 3)}");
-  //   }
-  //   subscribeToEircodeTopic(newEircode);
-  // }
-
-
-  /// FCM TOPIC FOR GEO LOCATION
-  void subscribeToGeoFenceTopic(double providerLat, double providerLon, double radiusInKm) {
-    String topic = "geo_${providerLat}_${providerLon}_${radiusInKm.toInt()}";
-
-    // Subscribe the provider to the geo-location topic
-    FirebaseMessaging.instance.subscribeToTopic(topic);
-    print("Subscribed to geo-location topic: $topic");
+  void subscribeToRoutingKeyTopics(List<String> routingKeys) {
+    for (final key in routingKeys) {
+      final topic = "eircode_${key.toUpperCase()}";
+      FirebaseMessaging.instance.subscribeToTopic(topic);
+      print("Subscribed to topic: $topic");
+    }
   }
 
-  void updateGeoFenceSubscription(
-      double oldLat, double oldLon, double oldRadius,
-      double newLat, double newLon, double newRadius) {
+  void updateRoutingKeySubscriptions({
+    required List<String> oldKeys,
+    required List<String> newKeys,
+  }) {
+    final oldSet = Set<String>.from(oldKeys.map((k) => k.toUpperCase()));
+    final newSet = Set<String>.from(newKeys.map((k) => k.toUpperCase()));
 
-    // Unsubscribe from the old geo-location topic
-    String oldTopic = "geo_${oldLat}_${oldLon}_${oldRadius.toInt()}";
-    FirebaseMessaging.instance.unsubscribeFromTopic(oldTopic);
-    print("Unsubscribed from old topic: $oldTopic");
+    final toUnsubscribe = oldSet.difference(newSet);
+    final toSubscribe = newSet.difference(oldSet);
 
-    // Subscribe to the new geo-location topic
-    String newTopic = "geo_${newLat}_${newLon}_${newRadius.toInt()}";
-    subscribeToGeoFenceTopic(newLat, newLon, newRadius);
+    for (final key in toUnsubscribe) {
+      FirebaseMessaging.instance.unsubscribeFromTopic("eircode_$key");
+      print("Unsubscribed from topic: eircode_$key");
+    }
+
+    for (final key in toSubscribe) {
+      FirebaseMessaging.instance.subscribeToTopic("eircode_$key");
+      print("Subscribed to topic: eircode_$key");
+    }
   }
+
+
 }

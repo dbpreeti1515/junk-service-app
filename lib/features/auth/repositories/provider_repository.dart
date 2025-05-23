@@ -56,11 +56,11 @@ class ProviderRepository {
   Future<void> saveBusinessInfo({
     required String uid,
     required Map<String, dynamic> businessInfo,
-    required Map<String, dynamic> coordinates,
+    // required Map<String, dynamic> coordinates,
   }) async {
     await _firestore.collection('providers').doc(uid).set({
       'businessInfo': businessInfo,
-      'coordinates' : coordinates,
+      // 'coordinates' : coordinates,
     }, SetOptions(merge: true));
   }
 
@@ -69,6 +69,21 @@ class ProviderRepository {
     await _firestore.collection('providers').doc(uid).set({
       'services': services,
     }, SetOptions(merge: true));
+  }
+
+  Future<void> saveServiceDetails({
+    required String uid,
+    required Map<String, dynamic> serviceDetails,
+  }) async {
+    try {
+      await _firestore.collection('providers').doc(uid).set({
+        'serviceDetails': serviceDetails,
+      }, SetOptions(merge: true));
+      print('Service details saved successfully for $uid');
+    } catch (e) {
+      print('Error saving service details: $e');
+      throw e;
+    }
   }
 
   // Function to save business documents
@@ -86,19 +101,21 @@ class ProviderRepository {
           .get();
 
       if (userDoc.exists) {
-        // Old Logic
-        // String eircode = userDoc.get('businessInfo')['eirCode'] ?? '';
-        // print('------- SIGN UP EIRCODE ------- $eircode');
-        // NotificationService().subscribeToEircodeTopic(eircode);
+        final data = userDoc.data() as Map<String, dynamic>;
+        final serviceDetails = data['serviceDetails'];
+        if (serviceDetails != null && serviceDetails['routingKey'] != null) {
+          List<String> routingKeys = [];
 
-        // New Logic
-        double providerLat = userDoc.get('coordinates')['latitude'] ?? 0.0;
-        double providerLon = userDoc.get('coordinates')['longitude'] ?? 0.0;
-        double radiusInKm = userDoc.get('coordinates')['radiusInKm'] ?? 0.0;
-        NotificationService().subscribeToGeoFenceTopic(providerLat, providerLon, radiusInKm);
+          for (var rk in serviceDetails['routingKey']) {
+            final keys = List<String>.from(rk['keys'] ?? []);
+            routingKeys.addAll(keys);
+          }
 
+          NotificationService().subscribeToRoutingKeyTopics(routingKeys);
+
+          print('Subscribed to routing key topics------------------------------->: $routingKeys');
+        }
       }
-
     } catch (e) {
       TLoggerHelper.error('Fire-store BusinessDoc Save Error', e);
     }
@@ -115,18 +132,19 @@ class ProviderRepository {
         print('Provider does not exist.');
         return null;
       }
-    } catch (e,s) {
+    } catch (e, s) {
       print('Error fetching provider data: $e ----> $s');
       return null;
     }
   }
 
-
   Future<void> syncGeoFenceFcmTokens(String userId) async {
     try {
       // Get provider tokens
-      final providerDoc = await _firestore.collection('providers').doc(userId).get();
-      final List<String> providerTokens = List<String>.from(providerDoc['fcmTokens'] ?? []);
+      final providerDoc =
+          await _firestore.collection('providers').doc(userId).get();
+      final List<String> providerTokens =
+          List<String>.from(providerDoc['fcmTokens'] ?? []);
 
       if (providerTokens.isEmpty) {
         print('[geoFenceSync] No tokens to sync.');
@@ -134,7 +152,8 @@ class ProviderRepository {
       }
 
       // Get all geoFenceNotification documents
-      final geoQuery = await _firestore.collection('geoFenceNotification').get();
+      final geoQuery =
+          await _firestore.collection('geoFenceNotification').get();
 
       for (final doc in geoQuery.docs) {
         final data = doc.data();
@@ -154,7 +173,10 @@ class ProviderRepository {
         }).toList();
 
         if (updated) {
-          await _firestore.collection('geoFenceNotification').doc(doc.id).update({
+          await _firestore
+              .collection('geoFenceNotification')
+              .doc(doc.id)
+              .update({
             'list': updatedList,
           });
           print('[geoFenceSync] Synced tokens for user: ${doc.id}');
@@ -165,5 +187,4 @@ class ProviderRepository {
       print('StackTrace: $s');
     }
   }
-
 }

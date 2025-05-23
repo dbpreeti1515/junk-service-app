@@ -61,6 +61,15 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     controller.bidAmountController.text = widget.bidedAmount ?? "";
   }
 
+  double _calculateAverageRating(List<Reviews> reviewsList) {
+    if (reviewsList.isEmpty) return 0.0;
+    double totalRating = 0;
+    for (var review in reviewsList) {
+      totalRating += review.rating ?? 0;
+    }
+    return totalRating / reviewsList.length;
+  }
+
   Future<void> placeBid(BuildContext context) async {
     try {
       final dashboardController = Get.find<DashboardController>();
@@ -97,19 +106,22 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       print('oppositeUserId ----------- $oppositeUserId');
       currentUserController.fetchUserById(oppositeUserId);
 
-      var oppData = currentUserController.userModel.value ?? UserModel();
+      var oppData = currentUserController.userModel.value as UserModel;
 
       print("------ OPP FCM TOKEN ${oppData.fcmTokens}");
 
       if (oppData.fcmTokens != null && oppData.fcmTokens!.isNotEmpty) {
+        print("-------- Notification condition met, sending notification");
         for (var token in oppData.fcmTokens!) {
           await notificationController.sendPushNotification(
             token: token,
-            title: 'New Bid Placed on ',
+            title: 'New Bid Placed on ${widget.bid.junkType}',
             body:
                 'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
           );
         }
+      }else{
+        print("-------- Notification condition not met");
       }
 
       // Provider Info
@@ -120,6 +132,11 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       String providerId = providerModel?.authInfo?.userId ?? "";
       String companyName = providerModel?.businessInfo?.companyName ?? "";
       String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
+      double ratings = _calculateAverageRating(
+          providerModel?.reviews ?? []);
+      double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0 ;
+
+      print("------ RATINGS ${ratings}");
 
       Map<String, dynamic> newBid = {
         "bidAmount": bidAmount,
@@ -129,8 +146,10 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         "providerId": providerId,
         "notes": notes,
         "junkRequestId":
-            junkRequestId, // Add junk request ID for provider tracking
+            junkRequestId,
         "timestamp": formattedTimestamp,
+        "ratings": ratings,
+        "compliments": totalRatings,
       };
 
       if (snapshot.exists) {

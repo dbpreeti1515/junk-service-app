@@ -54,7 +54,6 @@ class BusinessHoursSection extends StatelessWidget {
                         activeColor: AppColor.mainColor,
                         onChanged: (value) {
                           _controller.toggleBusinessDay(day, value);
-
                           if (value) {
                             _controller.businessHours.refresh();
                           }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -59,17 +61,13 @@ class _BidsSectionState extends State<BidsSection> {
         // Remove the 0th index
         filteredBids.removeAt(0);
 
-        int count;
-        if (filteredBids.length == 3) {
-          count = 3;
-        } else {
-          count = filteredBids.length;
-        }
+        // int count = filteredBids.length >= 3 ? 3 : filteredBids.length;
 
+        int count = min(3, filteredBids.length);
         // print("count: $count");
         return ListView.builder(
           shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(), // If inside a Column
+          physics: NeverScrollableScrollPhysics(),
           itemCount: count,
           itemBuilder: (context, index) {
             var bid = filteredBids[index];
@@ -120,7 +118,8 @@ class _BidsSectionState extends State<BidsSection> {
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        Get.toNamed(AppRouter.placeBid, arguments: bid);
+                        Get.to(() => PlaceBidScreen(
+                            bid: bid, addedNotes: null, bidedAmount: null));
                       },
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor.mainColor),

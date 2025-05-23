@@ -17,6 +17,7 @@ import 'package:junk_removal_provider/features/notification/view/notification_sc
 import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/profile_management_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/settings_screen.dart';
+import 'package:junk_removal_provider/features/service_details/view/service_detail_screen.dart';
 import 'package:junk_removal_provider/features/services/view/screens/my_services_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/bank_details.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/contact_us_screen.dart';
@@ -32,6 +33,7 @@ import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/navigation/view/navigation_menu.dart';
+import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
 abstract class AppRouter {
@@ -50,9 +52,11 @@ abstract class AppRouter {
   static const docUpload = '/doc-upload';
   static const notification = '/notification';
   static const myServices = '/myServices';
+  static const serviceDetails = '/serviceDetails';
   static const bids = '/bids';
   static const myJobs = '/my-jobs';
   static const update_services_screen = '/update_services_screen';
+  static const update_services_area = '/update_services_area';
   static const update_business_details = '/update_business_details';
   static const profile = '/profile';
   static const message = '/messages';
@@ -86,6 +90,7 @@ abstract class AppRouter {
     ),
     GetPage(name: businessDetails, page: () => BusinessDetailsScreen()),
     GetPage(name: myServices, page: () => const MyServicesScreen()),
+    GetPage(name: serviceDetails, page: () => const ServiceDetailScreen()),
     GetPage(name: docUpload, page: () => const DocumentUploadScreen()),
     GetPage(name: emailOtp, page: () => EmailOtpScreen()),
     GetPage(
@@ -94,11 +99,13 @@ abstract class AppRouter {
       // binding: NavigationBinding(),
     ),
     GetPage(name: home, page: () => const DashboardScreen()),
-    GetPage(name: notification, page: () =>  NotificationScreen()),
+    GetPage(name: notification, page: () => NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),
     GetPage(name: myJobs, page: () => const JobsScreen()),
     GetPage(
         name: update_services_screen, page: () => const UpdateServicesScreen()),
+    GetPage(
+        name: update_services_area, page: () =>  UpdateServiceDetails()),
     GetPage(
         name: update_business_details,
         page: () => const UpdateBusinessDetails()),
@@ -148,7 +155,6 @@ abstract class AppRouter {
         );
       },
     ),
-
   ];
 }
 
