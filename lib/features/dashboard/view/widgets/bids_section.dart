@@ -118,7 +118,8 @@ class _BidsSectionState extends State<BidsSection> {
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        Get.toNamed(AppRouter.placeBid, arguments: bid);
+                        Get.to(() => PlaceBidScreen(
+                            bid: bid, addedNotes: null, bidedAmount: null));
                       },
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor.mainColor),
