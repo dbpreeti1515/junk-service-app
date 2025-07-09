@@ -7,12 +7,11 @@ import '../../../main.dart';
 class NotificationService {
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
-  FlutterLocalNotificationsPlugin();
+      FlutterLocalNotificationsPlugin();
   // Flag to prevent duplicate notifications
   bool isNotificationAlreadyShown = false;
   Future<void> initialize() async {
     print("[DEBUG] Initializing Firebase...");
-    WidgetsFlutterBinding.ensureInitialized();
     await Firebase.initializeApp();
     print("[DEBUG] Firebase initialized.");
     print("[DEBUG] Requesting notification permissions...");
@@ -31,7 +30,6 @@ class NotificationService {
   }
 
   Future<void> _requestPermission() async {
-    await Future.delayed(Duration(milliseconds: 500));
     NotificationSettings settings = await _firebaseMessaging.requestPermission(
       alert: true,
       badge: true,
@@ -46,9 +44,9 @@ class NotificationService {
 
   Future<void> _initializeLocalNotifications() async {
     const AndroidInitializationSettings androidInitializationSettings =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/ic_launcher');
     const DarwinInitializationSettings iosInitializationSettings =
-    DarwinInitializationSettings(
+        DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
@@ -57,7 +55,7 @@ class NotificationService {
       defaultPresentSound: true,
     );
     const InitializationSettings initializationSettings =
-    InitializationSettings(
+        InitializationSettings(
       android: androidInitializationSettings,
       iOS: iosInitializationSettings,
     );
@@ -79,12 +77,16 @@ class NotificationService {
       RemoteNotification? notification = message.notification;
       AndroidNotification? android = message.notification?.android;
 
-      if (notification != null && android != null) {
-        showNotification(
-            {"title": notification.title, "body": notification.body});
+      if (notification != null &&
+          android != null &&
+          (notification.title?.isNotEmpty ?? false) &&
+          (notification.body?.isNotEmpty ?? false)) {
+        showNotification({
+          "title": notification.title!,
+          "body": notification.body!,
+        });
       } else {
-        print(
-            "[DEBUG] iOS will handle notification display, skipping manual notification.");
+        print("[DEBUG] Notification missing title or body, skipping display.");
       }
     });
   }
@@ -103,11 +105,21 @@ class NotificationService {
     print("[DEBUG] New Notification Received: $message");
     // Retrieve user session from local storage
 
-    String messageTitle = message['title'] ?? 'No Title';
-    String messageContent = message['body'] ?? 'No Content';
+    // Skip notification if title or body is missing or empty
+    final String? messageTitle = message['title'];
+    final String? messageContent = message['body'];
+
+    if (messageTitle == null ||
+        messageTitle.isEmpty ||
+        messageContent == null ||
+        messageContent.isEmpty) {
+      print(
+          "[DEBUG] Notification title or body empty, not showing notification.");
+      return;
+    }
 
     const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
+        AndroidNotificationDetails(
       'default_channel',
       'Default',
       channelDescription: 'Default notification channel',
@@ -164,7 +176,8 @@ class NotificationService {
         .getInitialMessage()
         .then((RemoteMessage? message) {
       if (message != null) {
-        print("[DEBUG] Notification opened from terminated state: ${message.data}");
+        print(
+            "[DEBUG] Notification opened from terminated state: ${message.data}");
         _navigateToNotificationScreen();
       }
     });
@@ -199,6 +212,4 @@ class NotificationService {
       print("Subscribed to topic: eircode_$key");
     }
   }
-
-
 }

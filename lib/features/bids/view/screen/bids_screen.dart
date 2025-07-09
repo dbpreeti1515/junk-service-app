@@ -140,7 +140,9 @@ class _BidsScreenState extends State<BidsScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => PlaceBidScreen(
-                        bid: bid, bidedAmount: null, addedNotes: null),
+                        bid: bid, bidedAmount: null,
+                        // addedNotes: null
+                    ),
                   ),
                 );
               },
@@ -159,7 +161,9 @@ class _BidsScreenState extends State<BidsScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (context) => PlaceBidScreen(
-                          bid: bid, addedNotes: null, bidedAmount: null),
+                          bid: bid,
+                          // addedNotes: null,
+                          bidedAmount: null),
                     ),
                   );
                 },
@@ -204,7 +208,9 @@ class _BidsScreenState extends State<BidsScreen> {
               return GestureDetector(
                 onTap: () {
                   Get.to(() => PlacedSkipBid(
-                      skip: skipData, addedNotes: null, bidedAmount: null));
+                      skip: skipData,
+                      // addedNotes: null,
+                      bidedAmount: null));
                 },
                 child: BidCard(
                   isSkip: true,
@@ -220,7 +226,9 @@ class _BidsScreenState extends State<BidsScreen> {
                   secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
                   onSecondaryButtonPressed: () {
                     Get.to(() => PlacedSkipBid(
-                        skip: skipData, addedNotes: null, bidedAmount: null));
+                        skip: skipData,
+                        // addedNotes: null,
+                        bidedAmount: null));
                   },
                 ),
               );

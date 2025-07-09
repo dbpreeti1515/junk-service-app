@@ -9,6 +9,7 @@ import 'package:junk_removal_provider/features/bids/controller/bid_screen_contro
 import 'package:loader_overlay/loader_overlay.dart';
 
 import '../../../controllers/current_user_controller.dart';
+import '../../../data/notification/services/notification_services.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../auth/model/provider_model.dart';
 
@@ -182,6 +183,17 @@ class UpdateServiceDetailController extends GetxController {
         if (updatedData != null) {
           final updatedProvider = ProviderModel.fromJson(updatedData);
           currentUserController.providerModel.value = updatedProvider;
+
+          // Subscribe to routing key topics
+          List<String> allRoutingKeys = [];
+          if (updatedProvider.serviceDetails != null &&
+              updatedProvider.serviceDetails!.routingKey != null) {
+            for (var rk in updatedProvider.serviceDetails!.routingKey!) {
+              allRoutingKeys.addAll(rk.keys ?? []);
+            }
+            NotificationService().subscribeToRoutingKeyTopics(allRoutingKeys);
+            print("Subscribed to routing keys: $allRoutingKeys");
+          }
         }
       }
 

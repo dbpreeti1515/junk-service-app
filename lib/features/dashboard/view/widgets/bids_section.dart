@@ -75,7 +75,9 @@ class _BidsSectionState extends State<BidsSection> {
             return GestureDetector(
               onTap: () {
                 Get.to(() => PlaceBidScreen(
-                    bid: bid, addedNotes: null, bidedAmount: null));
+                    bid: bid,
+                    // addedNotes: null,
+                    bidedAmount: null));
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(vertical: 8),
@@ -119,7 +121,9 @@ class _BidsSectionState extends State<BidsSection> {
                     ElevatedButton(
                       onPressed: () {
                         Get.to(() => PlaceBidScreen(
-                            bid: bid, addedNotes: null, bidedAmount: null));
+                            bid: bid,
+                            // addedNotes: null,
+                            bidedAmount: null));
                       },
                       style: ElevatedButton.styleFrom(
                           backgroundColor: AppColor.mainColor),

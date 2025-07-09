@@ -140,7 +140,7 @@ class _ApplyBidsState extends State<ApplyBids> {
               onTap: () {
                 Get.to(() => PlaceBidScreen(
                     bid: bidRequest,
-                    addedNotes: providerBid['notes'],
+                    // addedNotes: providerBid['notes'],
                     bidedAmount: providerBid['bidAmount']));
               },
               child: ApplyBidCard(

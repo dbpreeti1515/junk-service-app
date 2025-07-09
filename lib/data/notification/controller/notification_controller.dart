@@ -8,6 +8,14 @@ import 'dart:convert';
 import '../../../features/notification/model/notification_model.dart';
 
 class NotificationController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    fetchNotifications().then((value) {
+      notifications.assignAll(value.cast<NotificationModel>());
+    });
+  }
+
   Future<void> sendPushNotification({
     required String token,
     required String title,
@@ -32,6 +40,8 @@ class NotificationController extends GetxController {
       if (response.statusCode == 200) {
         print("------Notification sent successfully!");
         print("------Response: ${response.body}");
+        print("------Title: $title");
+        print("------BODY: $body");
         print('------Token After API Call: $token');
       } else {
         print("Failed to send notification: ${response.body}");
@@ -52,7 +62,7 @@ class NotificationController extends GetxController {
 
       final notifications = snapshot.docs.map((doc) {
         final data = doc.data();
-        log("---------Notification---->${data.toString()}");
+        // log("---------Notification---->${data.toString()}");
         return NotificationModel.fromJson(data);
       }).toList();
 
@@ -61,14 +71,5 @@ class NotificationController extends GetxController {
       print('Error fetching notifications: $e');
       return [];
     }
-  }
-
-
-  @override
-  void onInit() {
-    super.onInit();
-    fetchNotifications().then((value) {
-      notifications.assignAll(value.cast<NotificationModel>());
-    });
   }
 }

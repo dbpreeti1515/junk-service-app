@@ -17,16 +17,17 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/routing/router.dart';
+import '../../../auth/model/provider_model.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 import '../../../navigation/view/navigation_menu.dart';
 
 class PlacedSkipBid extends StatefulWidget {
   final SkipModelClass skip;
-  final String? addedNotes;
+  // final String? addedNotes;
   final String? bidedAmount;
 
   PlacedSkipBid(
-      {super.key, required this.skip, this.addedNotes, this.bidedAmount});
+      {super.key, required this.skip,   this.bidedAmount});     //this.addedNotes
   final homeScreenController = DashboardController.instance;
 
   @override
@@ -42,13 +43,22 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
   final CurrentUserController currentUserController =
       Get.put(CurrentUserController());
 
-  TextEditingController notesController = TextEditingController();
+  // TextEditingController notesController = TextEditingController();
   var isLoading = false.obs;
 
   @override
   void initState() {
-    notesController.text = widget.addedNotes ?? "";
+    // notesController.text = widget.addedNotes ?? "";
     controller.bidAmountController.text = widget.bidedAmount ?? "";
+  }
+
+  double _calculateAverageRating(List<Reviews> reviewsList) {
+    if (reviewsList.isEmpty) return 0.0;
+    double totalRating = 0;
+    for (var review in reviewsList) {
+      totalRating += review.rating ?? 0;
+    }
+    return totalRating / reviewsList.length;
   }
 
   Future<void> placeBid(BuildContext context) async {
@@ -65,12 +75,12 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
       }
 
       String bidAmount = controller.bidAmountController.text.trim();
-      String notes = notesController.text.trim();
+      // String notes = notesController.text.trim();
 
-      if (bidAmount.isEmpty || notes.isEmpty) {
+      if (bidAmount.isEmpty) {
         MySnackBar.showWarning(
           title: "Error",
-          message: "Bid amount and notes cannot be empty!",
+          message: "Bid amount cannot be empty!",
         );
         return;
       }
@@ -84,16 +94,23 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
 
       String oppositeUserId = snapshot.get('userId');
       print('oppositeUserId ----------- $oppositeUserId');
-      currentUserController.fetchUserById(oppositeUserId);
+      await currentUserController.fetchUserById(oppositeUserId);
 
-      var oppData = currentUserController.userModel.value ?? UserModel();
+      final oppData = currentUserController.userModel.value;
 
-      await notificationController.sendPushNotification(
-        token: oppData.fcmTokens![0],
-        title: 'New Bid Placed on ',
-        body:
-            'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
-      );
+      if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
+        for (var token in oppData.fcmTokens ?? []) {
+          await notificationController.sendPushNotification(
+            token: token,
+            title: 'New Bid Placed on ',
+            body:
+            'You have a new bid on your junk request from ${dashboardController
+                .providerModel.value?.businessInfo?.companyName}.',
+          );
+        }
+      } else {
+        print("-------- Notification condition not met");
+      }
 
       // Provider Info
 
@@ -102,6 +119,8 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
       String providerId = providerModel?.authInfo?.userId ?? "";
       String companyName = providerModel?.businessInfo?.companyName ?? "";
       String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
+      double ratings = _calculateAverageRating(providerModel?.reviews ?? []);
+      double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0;
 
       final String formatedTimeStamp = AppUtils.formattedCreatedAt();
 
@@ -111,10 +130,12 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
         "companyName": companyName,
         "companyLogo": companyLogo,
         "providerId": providerId,
-        "notes": notes,
+        // "notes": notes,
         "skipRequestId":
             skipRequestId, // Add junk request ID for provider tracking
         "timestamp": formatedTimeStamp,
+        "ratings": ratings,
+        "compliments": totalRatings,
       };
 
       if (snapshot.exists) {
@@ -256,11 +277,11 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
               _buildLocationField(skip.address?.capitalize ?? ''),
 
               SizedBox(height: 12),
-              _buildInputField(
-                  widget.addedNotes != null ? "Added Notes" : "Add Notes",
-                  "Add notes here...",
-                  notesController,
-                  widget.addedNotes != null),
+              // _buildInputField(
+              //     widget.addedNotes != null ? "Added Notes" : "Add Notes",
+              //     "Add notes here...",
+              //     notesController,
+              //     widget.addedNotes != null),
 
               SizedBox(height: height * 0.015),
 
@@ -288,7 +309,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
                     child: TextField(
                       controller: controller.bidAmountController,
                       keyboardType: TextInputType.number,
-                      readOnly: widget.addedNotes != null,
+                      // readOnly: widget.addedNotes != null,
                       decoration: InputDecoration(
                         hintText: "Enter your Bid",
                         hintStyle: GoogleFonts.poppins(
@@ -307,7 +328,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
               SizedBox(height: height * 0.03),
 
               // Action Buttons
-              widget.addedNotes == null
+              widget.bidedAmount == null
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

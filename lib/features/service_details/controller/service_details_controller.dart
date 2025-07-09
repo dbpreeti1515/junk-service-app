@@ -9,6 +9,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/routing/router.dart';
 
+
 class ServiceDetailController extends GetxController {
   final ProviderRepository repository = ProviderRepository();
   final String uid = FirebaseAuth.instance.currentUser!.uid;
@@ -135,7 +136,6 @@ class ServiceDetailController extends GetxController {
     }
   }
 }
-
 
 
 // Example

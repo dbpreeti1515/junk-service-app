@@ -115,7 +115,7 @@ abstract class AppRouter {
       name: placeBid,
       page: () => PlaceBidScreen(
         bid: Get.arguments['bid'] as BidModelClass,
-        addedNotes: Get.arguments['addedNotes'] as String?,
+        // addedNotes: Get.arguments['addedNotes'] as String?,
         bidedAmount: Get.arguments['bidedAmount'] as String?,
       ),
     ),
@@ -123,7 +123,7 @@ abstract class AppRouter {
       name: placedSkipBid,
       page: () => PlacedSkipBid(
         skip: Get.arguments['skip'] as SkipModelClass,
-        addedNotes: Get.arguments['addedNotes'] as String?,
+        // addedNotes: Get.arguments['addedNotes'] as String?,
         bidedAmount: Get.arguments['bidedAmount'] as String?,
       ),
     ),

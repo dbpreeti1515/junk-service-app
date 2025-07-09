@@ -236,7 +236,9 @@ class _JobsScreenState extends State<JobsScreen> {
         var bidAmount = acceptedBids[index].acceptedBid?["bidAmount"];
         return GestureDetector(
           onTap: () {
-            Get.to(() => PlacedSkipBid(skip: skipData,addedNotes: notes,bidedAmount : bidAmount ));
+            Get.to(() => PlacedSkipBid(skip: skipData,
+                // addedNotes: notes,
+                bidedAmount : bidAmount ));
           },
           child: JobCard(
             isSkip: true,

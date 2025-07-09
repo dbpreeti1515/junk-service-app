@@ -187,7 +187,7 @@ class ChatDetailController extends GetxController {
 
       final tokens = oppositeUser.value?.fcmTokens ?? [];
       for (String token in tokens) {
-        notificationController.sendPushNotification(
+       await notificationController.sendPushNotification(
           token: token,
           title: '${currentUser.value?.authInfo?.name}',
           body: "Sent you a message",

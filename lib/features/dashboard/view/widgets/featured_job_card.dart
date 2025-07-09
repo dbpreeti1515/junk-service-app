@@ -62,7 +62,9 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
           return GestureDetector(
             onTap: () {
               Get.to(() => PlaceBidScreen(
-                  bid: bid, addedNotes: null, bidedAmount: null));
+                  bid: bid,
+                  // addedNotes: null,
+                  bidedAmount: null));
             },
             child:
                 _buildJobCard(isLoading: false, bid: bid, imageUrl: imageUrl),
@@ -198,7 +200,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
                     onPressed: () {
                       Get.to(() => PlaceBidScreen(
                           bid: bid as BidModelClass,
-                          addedNotes: null,
+                          // addedNotes: null,
                           bidedAmount: null));
                     },
                     icon: SvgPicture.asset('assets/icons/coin_bag.svg'),

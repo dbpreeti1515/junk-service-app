@@ -1,13 +1,13 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'data/notification/services/notification_services.dart';
 import 'utils/constants/app_colors.dart';
 import 'utils/constants/app_sizes.dart';
 import 'utils/routing/router.dart';
-// import 'package:device_preview/device_preview.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -15,7 +15,6 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   final notificationService = NotificationService();
-  // notificationService.initialize();
   notificationService.showNotification(message.data);
   print("Background Message: ${message.data}");
   final context = navigatorKey.currentContext;
@@ -31,40 +30,23 @@ void main() async {
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // final notificationService = NotificationService();
-  // notificationService.initialize();
-  // notificationService.getToken();
+
+  final notificationService = NotificationService();
+  notificationService.initialize();
+  notificationService.getToken();
+
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
 
   runApp(const MyApp());
-  // runApp(
-  //   DevicePreview(
-  //     enabled: true,
-  //     // enabled: !kReleaseMode,
-  //     builder: (context) => const MyApp(),
-  //   ),
-  // );
+
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  final NotificationService _notificationService = NotificationService();
-
-  @override
-  void initState() {
-    super.initState();
-    _initNotifications();
-  }
-
-  Future<void> _initNotifications() async {
-    await _notificationService.initialize();
-    await _notificationService.getToken();
-  }
 
   @override
   Widget build(BuildContext context) {

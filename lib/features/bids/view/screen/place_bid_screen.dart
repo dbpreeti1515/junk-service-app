@@ -24,12 +24,12 @@ import '../../../navigation/view/navigation_menu.dart';
 
 class PlaceBidScreen extends StatefulWidget {
   final BidModelClass bid;
-  final String? addedNotes;
+  // final String? addedNotes;
   final String? bidedAmount;
 
   // ✅ Use named parameters
   PlaceBidScreen(
-      {super.key, required this.bid, this.addedNotes, this.bidedAmount});
+      {super.key, required this.bid, this.bidedAmount}); //this.addedNotes
 //
   final homeScreenController = DashboardController.instance;
 
@@ -39,7 +39,7 @@ class PlaceBidScreen extends StatefulWidget {
 
 class _PlaceBidScreenState extends State<PlaceBidScreen> {
   final PlacedBidController controller = Get.put(PlacedBidController());
-  TextEditingController notesController = TextEditingController();
+  // TextEditingController notesController = TextEditingController();
   final PageController _pageController = PageController();
   final NotificationController notificationController =
       Get.put(NotificationController());
@@ -57,8 +57,9 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
 
   @override
   void initState() {
-    notesController.text = widget.addedNotes ?? "";
+    // notesController.text = widget.addedNotes ?? "";
     controller.bidAmountController.text = widget.bidedAmount ?? "";
+    super.initState();
   }
 
   double _calculateAverageRating(List<Reviews> reviewsList) {
@@ -84,12 +85,12 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       }
 
       String bidAmount = controller.bidAmountController.text.trim();
-      String notes = notesController.text.trim();
+      // String notes = notesController.text.trim();
 
-      if (bidAmount.isEmpty || notes.isEmpty) {
+      if (bidAmount.isEmpty) {
         MySnackBar.showWarning(
           title: "Error",
-          message: "Bid amount and notes cannot be empty!",
+          message: "Bid amount cannot be empty!",
         );
         return;
       }
@@ -104,15 +105,14 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       String oppositeUserId = snapshot.get('userId');
 
       print('oppositeUserId ----------- $oppositeUserId');
-      currentUserController.fetchUserById(oppositeUserId);
+      await currentUserController.fetchUserById(oppositeUserId);
+      final oppData = currentUserController.userModel.value;
 
-      var oppData = currentUserController.userModel.value as UserModel;
+      print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
 
-      print("------ OPP FCM TOKEN ${oppData.fcmTokens}");
-
-      if (oppData.fcmTokens != null && oppData.fcmTokens!.isNotEmpty) {
+      if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
         print("-------- Notification condition met, sending notification");
-        for (var token in oppData.fcmTokens!) {
+        for (var token in oppData.fcmTokens ?? []) {
           await notificationController.sendPushNotification(
             token: token,
             title: 'New Bid Placed on ${widget.bid.junkType}',
@@ -120,7 +120,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                 'You have a new bid on your junk request from ${dashboardController.providerModel.value?.businessInfo?.companyName}.',
           );
         }
-      }else{
+      } else {
         print("-------- Notification condition not met");
       }
 
@@ -132,9 +132,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
       String providerId = providerModel?.authInfo?.userId ?? "";
       String companyName = providerModel?.businessInfo?.companyName ?? "";
       String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
-      double ratings = _calculateAverageRating(
-          providerModel?.reviews ?? []);
-      double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0 ;
+      double ratings = _calculateAverageRating(providerModel?.reviews ?? []);
+      double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0;
 
       print("------ RATINGS ${ratings}");
 
@@ -144,9 +143,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         "companyName": companyName,
         "companyLogo": companyLogo,
         "providerId": providerId,
-        "notes": notes,
-        "junkRequestId":
-            junkRequestId,
+        // "notes": notes,
+        "junkRequestId": junkRequestId,
         "timestamp": formattedTimestamp,
         "ratings": ratings,
         "compliments": totalRatings,
@@ -258,7 +256,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     final bid = widget.bid; // Get the passed bid data
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
-print('Clicked bid is ---- ${bid.junkRequestId}');
+    print('Clicked bid is ---- ${bid.junkRequestId}');
     return Stack(children: [
       Scaffold(
         backgroundColor: Colors.white,
@@ -385,48 +383,50 @@ print('Clicked bid is ---- ${bid.junkRequestId}');
                   _buildSectionTitle(
                     "Service Time :",
                   ),
-                  bid.isFlexible == true ? _buildContentText("Flexible", width * 0.9) : Row(
-                    crossAxisAlignment: CrossAxisAlignment
-                        .center, // Align items vertically at center
-                    children: [
-                      Expanded(
-                        child: _buildContentText(
-                            "${bid.serviceStartTime}", width * 0.02),
-                      ),
-                      SizedBox(width: width * 0.02),
-                      Expanded(
-                        child: _buildContentText(
-                            "${bid.startPeriod}", width * 0.01),
-                      ),
-                      SizedBox(width: width * 0.02),
-                      Container(
-                        margin: const EdgeInsets.only(right: 10),
-                        child: MyTextPoppins(
-                            text: 'To', fontSize: AppSizer.fontSize14),
-                      ),
-                      Expanded(
-                        child: _buildContentText(
-                            "${bid.serviceEndTime}", width * 0.02),
-                      ),
-                      SizedBox(width: width * 0.02),
-                      Expanded(
-                        child:
-                            _buildContentText("${bid.endPeriod}", width * 0.01),
-                      ),
-                    ],
-                  ),
+                  bid.isFlexible == true
+                      ? _buildContentText("Flexible", width * 0.9)
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment
+                              .center, // Align items vertically at center
+                          children: [
+                            Expanded(
+                              child: _buildContentText(
+                                  "${bid.serviceStartTime}", width * 0.02),
+                            ),
+                            SizedBox(width: width * 0.02),
+                            Expanded(
+                              child: _buildContentText(
+                                  "${bid.startPeriod}", width * 0.01),
+                            ),
+                            SizedBox(width: width * 0.02),
+                            Container(
+                              margin: const EdgeInsets.only(right: 10),
+                              child: MyTextPoppins(
+                                  text: 'To', fontSize: AppSizer.fontSize14),
+                            ),
+                            Expanded(
+                              child: _buildContentText(
+                                  "${bid.serviceEndTime}", width * 0.02),
+                            ),
+                            SizedBox(width: width * 0.02),
+                            Expanded(
+                              child: _buildContentText(
+                                  "${bid.endPeriod}", width * 0.01),
+                            ),
+                          ],
+                        ),
                 ],
               ),
               SizedBox(height: 12),
               _buildSectionTitle("Location :"),
               _buildLocationField(bid.location?.capitalize ?? ''),
 
-              SizedBox(height: 12),
-              _buildInputField(
-                  widget.addedNotes != null ? "Added Notes" : "Add Notes",
-                  "Add notes here...",
-                  notesController,
-                  widget.addedNotes != null),
+              // SizedBox(height: 12),
+              // _buildInputField(
+              //     widget.addedNotes != null ? "Added Notes" : "Add Notes",
+              //     "Add notes here...",
+              //     notesController,
+              //     widget.addedNotes != null),
 
               SizedBox(height: height * 0.015),
 
@@ -453,7 +453,7 @@ print('Clicked bid is ---- ${bid.junkRequestId}');
                     width: width * 0.4,
                     child: TextField(
                       controller: controller.bidAmountController,
-                      readOnly: widget.addedNotes != null,
+                      // readOnly: widget.addedNotes != null,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         hintText: "Enter your Quote",
@@ -473,7 +473,7 @@ print('Clicked bid is ---- ${bid.junkRequestId}');
               SizedBox(height: height * 0.03),
 
               // Action Buttons
-              widget.addedNotes == null
+              widget.bidedAmount == null
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -499,7 +499,7 @@ print('Clicked bid is ---- ${bid.junkRequestId}');
                         OutlinedButton.icon(
                           onPressed: () async {
                             isLoading.value = true;
-                            await placeBid(context); // Place the bid
+                            await placeBid(context);
                             isLoading.value = false;
                           },
                           icon: SvgPicture.asset('assets/icons/place_bid.svg'),
