@@ -10,7 +10,7 @@ class AppList {
     ),
     BottomBarItemModel(
       selectedIcon: AppImages.bidsSelectedIcon,
-      unselectedIcon: AppImages.bidsIcon, label: 'Bids',
+      unselectedIcon: AppImages.bidsIcon, label: 'Quotes',
       // label: 'Bids',
     ),
     BottomBarItemModel(
@@ -29,4 +29,6 @@ class AppList {
       // label: 'Profile',
     ),
   ];
+
+  static String dummyProfile = 'https://w7.pngwing.com/pngs/722/101/png-transparent-computer-icons-user-profile-circle-abstract-miscellaneous-rim-account.png';
 }

@@ -33,12 +33,16 @@ class InfoCards extends StatelessWidget {
         children: [
           Text(
             title,
-            style: GoogleFonts.poppins(fontSize: 18, color: Colors.black87, fontWeight: FontWeight.w400 ),
+            style: GoogleFonts.poppins(
+                fontSize: 18,
+                color: Colors.black87,
+                fontWeight: FontWeight.w400),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 14),
           Text(
             count,
-            style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700),
+            style:
+                GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700),
           ),
         ],
       ),

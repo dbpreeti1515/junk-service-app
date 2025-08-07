@@ -1,10 +1,21 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:junk_removal_provider/utils/components/bottom_nav/custom_bottom_nav.dart';
+import 'package:get/get.dart';
+import 'package:junk_removal_provider/controllers/current_user_controller.dart';
+import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
+import 'package:junk_removal_provider/features/bids/view/widgets/toggle_widget.dart';
+import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
-
-import '../../../../utils/constants/app_colors.dart';
-import '../../../bids/model/static_data/bid_sample_data.dart';
+import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bottom_sheet.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
+import 'package:junk_removal_provider/utils/routing/router.dart';
+import '../../../../utils/constants/app_shimmer.dart';
+import '../../../auth/model/provider_model.dart';
+import '../../../bids/model/skip_model_class.dart';
+import '../../../bids/view/screen/place_bid_screen.dart';
 import '../../../bids/view/widgets/bid_card.dart';
+import '../../../dashboard/controller/dashboard_controller.dart';
 
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
@@ -14,12 +25,12 @@ class JobsScreen extends StatefulWidget {
 }
 
 class _JobsScreenState extends State<JobsScreen> {
-  int _selectedIndex = 0;
+  final JobScreenController controller = Get.put(JobScreenController());
+  final CurrentUserController currentUserController = Get.find();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: "My Jobs",
         showBackButton: false,
@@ -32,171 +43,267 @@ class _JobsScreenState extends State<JobsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildOptionButton(
-                  context,
-                  label: 'Junk Removal',
-                  isSelected: _selectedIndex == 0,
-                  onTap: () => setState(() => _selectedIndex = 0),
-                ),
-                _buildOptionButton(
-                  context,
-                  label: 'Skip Hire',
-                  isSelected: _selectedIndex == 1,
-                  onTap: () => setState(() => _selectedIndex = 1),
-                ),
-
-                // ToggleDetails()
+            Obx(() {
+                return ToggleWidget(
+                isFirstOptionSelected: controller.showSkipDetails.value,
+                  onToggle: (value) =>
+                  controller.showSkipDetails.value = value,
+                  firstOptionText: 'Junk Removal',
+                  secondOptionText: 'Skip Hire',
+                );
+              }
+            ) ,
               ],
             ),
           ),
-          Expanded(
-            child: _selectedIndex == 0
-                ? _buildJunkRemovalList1()
-                : _buildSkipHireList1(),
-          ),
+          Obx(() {
+            return Expanded(
+              child: controller.showSkipDetails.value
+                  ? _buildJunkRemovalList()
+                  : _buildSkipHireList(),
+            );
+          })
         ],
-      ),
-      // bottomNavigationBar: CustomBottomNavBar(),
-    );
-  }
-
-  // Option Button Builder
-  Widget _buildOptionButton(BuildContext context,
-      {required String label,
-      required bool isSelected,
-      required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        width: MediaQuery.of(context).size.width * 0.4,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColor.mainColor : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              spreadRadius: 2,
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
       ),
     );
   }
 
   // Junk Removal List
-  Widget _buildJunkRemovalList1() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(14),
-      itemCount: junkRemovalBids.length,
-      itemBuilder: (context, index) {
-        final bid = junkRemovalBids[index];
-        return JobCard(
-          iconPath:
-              'assets/icons/furniture_icon.svg', // Update with actual SVG path
-          title: bid['title']!,
-          customerName: bid['customerName']!,
-          location: bid['location']!,
-          description: bid['description']!,
-          date: bid['date']!,
-          primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Job Complete',
-          secondaryButtonIconPath:
-              'assets/icons/place_bid.svg', // SVG for secondary button
+  Widget _buildJunkRemovalList() {
+    final dashboardController = Get.find<DashboardController>();
+    String providerId =
+        dashboardController.providerModel.value?.authInfo?.userId ?? "";
+
+    return StreamBuilder<QuerySnapshot>(
+      stream:
+          FirebaseFirestore.instance.collection('junk_requests').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return ListView.builder(
+            itemCount: 2,
+            itemBuilder: (context, index) => Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: CustomShimmer(
+                height: AppSizer.height * 0.275,
+                width: AppSizer.width * 0.95,
+                borderRadius: 12,
+              ),
+            ),
+          );
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(child: Text("No Junk Removal Requests Found"));
+        }
+
+        List<MyJobsModel> junkRequests = snapshot.data!.docs
+            .map((doc) {
+              final Map<String, dynamic>? data =
+                  doc.data() as Map<String, dynamic>?;
+
+              if (data == null) return null;
+              return MyJobsModel.fromJson(data);
+            })
+            .whereType<MyJobsModel>()
+            .toList();
+
+        // ✅ Filter only accepted bids where the logged-in provider is assigned
+        List<MyJobsModel> acceptedBids = junkRequests.where((junkRequest) {
+          if (junkRequest.acceptedBid != null) {
+            String? acceptedProviderId = junkRequest
+                .acceptedBid!.providerId; // Accessing property correctly
+            return acceptedProviderId == providerId;
+          }
+          return false;
+        }).toList();
+
+        if (acceptedBids.isEmpty) {
+          return const Center(
+            child: MyTextPoppins(
+                text: "No Accepted Requests Found",
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(14),
+          itemCount: acceptedBids.length,
+          itemBuilder: (context, index) {
+            var job = acceptedBids[index];
+
+            // // ✅ Extracting provider's specific bid
+            // var providerBid = job.placedBids.firstWhere(
+            //       (bid) => bid['providerId'] == providerId,
+            //   orElse: () => {}, // If no bid is found, return an empty map
+            // );
+            //
+            // if (providerBid.isEmpty) {
+            //   return SizedBox(); // No bid found for this provider
+            // }
+
+            return JobCard(
+              iconPath: 'assets/icons/furniture_icon.svg',
+              title: job.junkType?.capitalize ?? 'Unknown Junk',
+              customerName: job.userName?.capitalize ?? 'Unknown User',
+              location: job.location?.capitalize ?? 'Unknown Location',
+              description: job.description?.capitalizeFirst ?? 'No Description',
+              date: job.serviceDate ?? 'Unknown Date',
+              price: "€${job.acceptedBid?.bidAmount}",
+              primaryButtonText: 'Cancel',
+              secondaryButtonText: 'Job Complete',
+              secondaryButtonIconPath: 'assets/icons/place_bid.svg',
+              onComplete: () {
+                print(
+                    '....in my jobs JOB COMPLETED button pressed');
+                showModalBottomSheet(
+                  context: context,
+                  builder: (contextt) => CustomBottomSheet(
+                    title:
+                    "You are about to mark complete on ${job.userName}'s request for €${job.acceptedBid?.bidAmount}. Do you want to proceed?",
+                    showButton: true,
+                    otherButtonText: "Cancel",
+                    buttonText: "Accept",
+                    onButtonPressed: () async {
+                      Navigator.pop(contextt);
+                      print('.....job bottom sheet button pressed for accept');
+
+
+                    },
+                    showCrossButton: true,
+                    height: AppSizer.height * 0.33,
+                    autoClose: false,
+                  ),
+                );
+              },
+            );
+          },
         );
       },
     );
   }
 
   // Skip Hire List
-  Widget _buildSkipHireList1() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: skipHireBids.length,
-      itemBuilder: (context, index) {
-        final bid = skipHireBids[index];
-        return JobCard(
-          iconPath: ('assets/icons/shed.svg'),
-          title: bid['title']!,
-          customerName: bid['customerName']!,
-          location: bid['location']!,
-          description: bid['description']!,
-          date: bid['date']!,
-          primaryButtonText: 'Cancel',
-          secondaryButtonText: 'Accept Skip',
-          secondaryButtonIconPath:
-              'assets/icons/accept_bid.svg', // SVG for secondary button
-        );
-      },
-    );
-  }
-}
+  Widget _buildSkipHireList() {
+    // final skipRequests =
+    //     currentUserController.providerModel.value?.skipRequests ?? [];
+    // return skipRequests.isEmpty
 
+    final dashboardController = Get.find<DashboardController>();
+    String providerId =
+        dashboardController.providerModel.value?.authInfo?.userId ?? "";
 
-
-
-
-class ToggleDetails extends StatelessWidget {
-  // final FlatPersonalProfileController controller;
-
-  const ToggleDetails({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-
-
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          GestureDetector(
-            // onTap: () => controller.showFlatDetails.value = true ,
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: screenWidth * 0.08),
-              decoration: BoxDecoration(
-                color:  Colors.white, //controller.showFlatDetails.value ? Theme.of(context).primaryColor :
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(2), bottomLeft: Radius.circular(2)),
-                border: Border.all(color: Theme.of(context).primaryColor),
-              ),
-              child: Text(
-                "Flat Details",
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: screenWidth * 0.041,
-                  color:  Theme.of(context).primaryColor,  //controller.showFlatDetails.value ? Colors.white :
+    return StreamBuilder<QuerySnapshot>(
+        stream:
+            FirebaseFirestore.instance.collection('skipRequests').snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return ListView.builder(
+              itemCount: 2,
+              itemBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: CustomShimmer(
+                  height: AppSizer.height * 0.275,
+                  width: AppSizer.width * 0.95,
+                  borderRadius: 12,
                 ),
               ),
-            ),
-          ),
-          GestureDetector(
-            // onTap: () => controller.showFlatDetails.value = false,
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: screenWidth * 0.08),
-              decoration: BoxDecoration(
-                color:  Colors.white , // Theme.of(context).primaryColor,   // controller.showFlatDetails.value ?
-                borderRadius: BorderRadius.only(topRight: Radius.circular(2), bottomRight: Radius.circular(2)),
-                border: Border.all(color: Theme.of(context).primaryColor),
-              ),
-              child: Text(
-                "Personal Details",
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: screenWidth * 0.041,
-                  color: Theme.of(context).primaryColor   //  controller.showFlatDetails.value ? Theme.of(context).primaryColor : Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
+            );
+          }
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text("No Junk Removal Requests Found"));
+          }
 
+          List<SkipModelClass> junkRequests = snapshot.data!.docs
+              .map((doc) {
+                final Map<String, dynamic>? data =
+                    doc.data() as Map<String, dynamic>?;
+
+                if (data == null) return null;
+                return SkipModelClass.fromJson(data, doc.id);
+              })
+              .whereType<SkipModelClass>()
+              .toList();
+
+          // ✅ Filter only accepted bids where the logged-in provider is assigned
+          List<SkipModelClass> acceptedBids = junkRequests.where((junkRequest) {
+            if (junkRequest.acceptedBid != null) {
+              var acceptedProviderId = junkRequest.acceptedBid!["providerId"];
+
+              return acceptedProviderId == providerId;
+            }
+            return false;
+          }).toList();
+
+          if (acceptedBids.isEmpty) {
+            return const Center(
+              child: MyTextPoppins(
+                  text: "No Accepted Requests Found",
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey),
+            );
+          }
+
+          return acceptedBids.isEmpty
+              ? const Center(
+                  child: MyTextPoppins(
+                      text: "No Accepted Skip Found",
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(10),
+                  itemCount: acceptedBids.length,
+                  itemBuilder: (context, index) {
+                    final skipData = acceptedBids[index];
+
+                    var notes = acceptedBids[index].acceptedBid?["notes"];
+                    var bidAmount =
+                        acceptedBids[index].acceptedBid?["bidAmount"];
+                    return GestureDetector(
+                      onTap: () {
+                        Get.to(() => PlacedSkipBid(
+                            skip: skipData,
+                            // addedNotes: notes,
+                            bidedAmount: bidAmount));
+                      },
+                      child: JobCard(
+                        isSkip: true,
+                        iconPath: ('assets/icons/shed.svg'),
+                        title: skipData.skipSize?.capitalize ?? 'Unknown Skip',
+                        customerName:
+                            skipData.name?.capitalize ?? 'Unknown Skip',
+                        location:
+                            skipData.address?.capitalizeFirst ?? 'Unknown Skip',
+                        date: skipData.serviceDate ?? 'Unknown Skip',
+                        // price: skipData.bidamount ?? 'Unknown Skip',
+                        price: "€$bidAmount",
+                        primaryButtonText: 'Cancel',
+                        secondaryButtonText: 'Job Completed',
+                        secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
+                        onComplete: () {
+                          showModalBottomSheet(
+                              context: context,
+                              builder: (context) {
+                                return CustomBottomSheet(
+                                  title:
+                                      "You are about to accept ${skipData.name}'s skip hire request for ${skipData.bidamount}.\n Do you want to proceed?",
+                                  showButton: true,
+                                  otherButtonText: "Cancel",
+                                  buttonText: "Accept",
+                                  onButtonPressed: () {},
+                                  showCrossButton: true,
+                                  height: AppSizer.height * 0.3,
+                                  autoClose: false,
+                                );
+                              });
+                        },
+                      ),
+                    );
+                  },
+                );
+        });
   }
 }

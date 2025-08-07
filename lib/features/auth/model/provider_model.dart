@@ -1,26 +1,39 @@
 class ProviderModel {
   ProviderModel({
+    Coordinates? coordinates,
+    List<Reviews>? reviews,
     bool? isRegistered,
     Services? services,
     AuthInfo? authInfo,
     BusinessInfo? businessInfo,
     bool? status,
     BusinessDoc? businessDoc,
+    List<String>? fcmTokens,
+    ServiceDetails? serviceDetails,
+    num? totalEarn,
   }) {
+    _coordinates = coordinates;
     _isRegistered = isRegistered;
     _services = services;
     _authInfo = authInfo;
     _businessInfo = businessInfo;
     _status = status;
     _businessDoc = businessDoc;
+    _fcmTokens = fcmTokens;
+    _reviews = reviews;
+    _serviceDetails = serviceDetails;
+    _totalEarn = totalEarn;
   }
 
   ProviderModel.fromJson(dynamic json) {
+    _coordinates = json['coordinates'] != null
+        ? Coordinates.fromJson(json['coordinates'])
+        : null;
     _isRegistered = json['isRegistered'] ?? false;
     _services =
-    json['services'] != null ? Services.fromJson(json['services']) : null;
+        json['services'] != null ? Services.fromJson(json['services']) : null;
     _authInfo =
-    json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
+        json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
     _businessInfo = json['businessInfo'] != null
         ? BusinessInfo.fromJson(json['businessInfo'])
         : null;
@@ -28,38 +41,73 @@ class ProviderModel {
     _businessDoc = json['businessDoc'] != null
         ? BusinessDoc.fromJson(json['businessDoc'])
         : null;
+    _fcmTokens =
+        json['fcmTokens'] != null ? json['fcmTokens'].cast<String>() : [];
+    if (json['reviews'] != null) {
+      _reviews = [];
+      json['reviews'].forEach((v) {
+        _reviews?.add(Reviews.fromJson(v));
+      });
+    }
+    _serviceDetails = json['serviceDetails'] != null
+        ? ServiceDetails.fromJson(json['serviceDetails'])
+        : null;
+    _totalEarn = json['totalEarn'];
   }
+  Coordinates? _coordinates;
   bool? _isRegistered;
   Services? _services;
   AuthInfo? _authInfo;
   BusinessInfo? _businessInfo;
   bool? _status;
   BusinessDoc? _businessDoc;
+  List<String>? _fcmTokens;
+  List<Reviews>? _reviews;
+  ServiceDetails? _serviceDetails;
+  num? _totalEarn;
   ProviderModel copyWith({
+    Coordinates? coordinates,
     bool? isRegistered,
     Services? services,
     AuthInfo? authInfo,
     BusinessInfo? businessInfo,
     bool? status,
     BusinessDoc? businessDoc,
+    List<String>? fcmTokens,
+    List<Reviews>? reviews,
+    ServiceDetails? serviceDetails,
+    num? totalEarn,
   }) =>
       ProviderModel(
+        coordinates: coordinates ?? _coordinates,
+        reviews: reviews ?? _reviews,
         isRegistered: isRegistered ?? _isRegistered,
         services: services ?? _services,
         authInfo: authInfo ?? _authInfo,
         businessInfo: businessInfo ?? _businessInfo,
         status: status ?? _status,
         businessDoc: businessDoc ?? _businessDoc,
+        fcmTokens: fcmTokens ?? _fcmTokens,
+        serviceDetails: serviceDetails ?? _serviceDetails,
+        totalEarn: totalEarn ?? _totalEarn,
       );
+  Coordinates? get coordinates => _coordinates;
   bool? get isRegistered => _isRegistered;
   Services? get services => _services;
   AuthInfo? get authInfo => _authInfo;
   BusinessInfo? get businessInfo => _businessInfo;
   bool? get status => _status;
   BusinessDoc? get businessDoc => _businessDoc;
+  List<String>? get fcmTokens => _fcmTokens;
+  List<Reviews>? get reviews => _reviews;
+  ServiceDetails? get serviceDetails => _serviceDetails;
+  num? get totalEarn => _totalEarn;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
+    if (_coordinates != null) {
+      map['coordinates'] = _coordinates?.toJson();
+    }
     map['isRegistered'] = _isRegistered;
     if (_services != null) {
       map['services'] = _services?.toJson();
@@ -74,6 +122,65 @@ class ProviderModel {
     if (_businessDoc != null) {
       map['businessDoc'] = _businessDoc?.toJson();
     }
+
+    map['fcmTokens'] = _fcmTokens;
+    if (_reviews != null) {
+      map['reviews'] = _reviews?.map((v) => v.toJson()).toList();
+    }
+    if (_serviceDetails != null) {
+      map['serviceDetails'] = _serviceDetails?.toJson();
+    }
+    map['totalEarn'] = _totalEarn;
+    return map;
+  }
+}
+
+class Coordinates {
+  Coordinates({
+    String? city,
+    double? latitude,
+    String? locality,
+    double? longitude,
+  }) {
+    _city = city;
+    _latitude = latitude;
+    _locality = locality;
+    _longitude = longitude;
+  }
+
+  Coordinates.fromJson(dynamic json) {
+    _city = json['city'];
+    _latitude = json['latitude'];
+    _locality = json['locality'];
+    _longitude = json['longitude'];
+  }
+  String? _city;
+  double? _latitude;
+  String? _locality;
+  double? _longitude;
+  Coordinates copyWith({
+    String? city,
+    double? latitude,
+    String? locality,
+    double? longitude,
+  }) =>
+      Coordinates(
+        city: city ?? _city,
+        latitude: latitude ?? _latitude,
+        locality: locality ?? _locality,
+        longitude: longitude ?? _longitude,
+      );
+  String? get city => _city;
+  double? get latitude => _latitude;
+  String? get locality => _locality;
+  double? get longitude => _longitude;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['city'] = _city;
+    map['latitude'] = _latitude;
+    map['locality'] = _locality;
+    map['longitude'] = _longitude;
     return map;
   }
 }
@@ -130,6 +237,7 @@ class BusinessInfo {
     String? companyName,
     String? companyDescription,
     BusinessHours? businessHours,
+    double? radius,
   }) {
     _businessEmail = businessEmail;
     _eirCode = eirCode;
@@ -139,12 +247,14 @@ class BusinessInfo {
     _companyName = companyName;
     _companyDescription = companyDescription;
     _businessHours = businessHours;
+    _radius = radius;
   }
 
   BusinessInfo.fromJson(dynamic json) {
     _businessEmail = json['businessEmail'];
     _eirCode = json['eirCode'] != null ? json['eirCode'].toString() : '';
-    _phoneNumber = json['phoneNumber'] != null ? json['phoneNumber'].toString() : '';
+    _phoneNumber =
+        json['phoneNumber'] != null ? json['phoneNumber'].toString() : '';
 
     _companyLogo = json['companyLogo'];
     _companyAddress = json['companyAddress'];
@@ -153,6 +263,7 @@ class BusinessInfo {
     _businessHours = json['businessHours'] != null
         ? BusinessHours.fromJson(json['businessHours'])
         : null;
+    _radius = json['radius'];
   }
   String? _businessEmail;
   String? _eirCode;
@@ -162,6 +273,7 @@ class BusinessInfo {
   String? _companyName;
   String? _companyDescription;
   BusinessHours? _businessHours;
+  double? _radius;
   BusinessInfo copyWith({
     String? businessEmail,
     String? eirCode,
@@ -171,6 +283,7 @@ class BusinessInfo {
     String? companyName,
     String? companyDescription,
     BusinessHours? businessHours,
+    double? radius,
   }) =>
       BusinessInfo(
         businessEmail: businessEmail ?? _businessEmail,
@@ -181,6 +294,7 @@ class BusinessInfo {
         companyName: companyName ?? _companyName,
         companyDescription: companyDescription ?? _companyDescription,
         businessHours: businessHours ?? _businessHours,
+        radius: radius ?? _radius,
       );
   String? get businessEmail => _businessEmail;
   String? get eirCode => _eirCode;
@@ -190,6 +304,7 @@ class BusinessInfo {
   String? get companyName => _companyName;
   String? get companyDescription => _companyDescription;
   BusinessHours? get businessHours => _businessHours;
+  double? get radius => _radius;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -203,6 +318,7 @@ class BusinessInfo {
     if (_businessHours != null) {
       map['businessHours'] = _businessHours?.toJson();
     }
+    map['radius'] = _radius;
     return map;
   }
 }
@@ -596,13 +712,13 @@ class Sunday {
 
 class AuthInfo {
   AuthInfo({
-    // String? createdAt,
+    String? createdAt,
     String? contact,
     String? name,
     String? userId,
     String? email,
   }) {
-    // _createdAt = createdAt;
+    _createdAt = createdAt;
     _contact = contact;
     _name = name;
     _userId = userId;
@@ -610,13 +726,13 @@ class AuthInfo {
   }
 
   AuthInfo.fromJson(dynamic json) {
-    // _createdAt = json['createdAt'];
+    _createdAt = json['createdAt'];
     _contact = json['contact'];
     _name = json['name'];
     _userId = json['userId'];
     _email = json['email'];
   }
-  // String? _createdAt;
+  String? _createdAt;
   String? _contact;
   String? _name;
   String? _userId;
@@ -629,13 +745,13 @@ class AuthInfo {
     String? email,
   }) =>
       AuthInfo(
-        // createdAt: createdAt ?? _createdAt,
+        createdAt: createdAt ?? _createdAt,
         contact: contact ?? _contact,
         name: name ?? _name,
         userId: userId ?? _userId,
         email: email ?? _email,
       );
-  // String? get createdAt => _createdAt;
+  String? get createdAt => _createdAt;
   String? get contact => _contact;
   String? get name => _name;
   String? get userId => _userId;
@@ -643,7 +759,7 @@ class AuthInfo {
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
-    // map['createdAt'] = _createdAt;
+    map['createdAt'] = _createdAt;
     map['contact'] = _contact;
     map['name'] = _name;
     map['userId'] = _userId;
@@ -667,7 +783,8 @@ class Services {
         : [];
 
     _skipServices = json['skipServices'] != null
-        ? List<String>.from(json['skipServices'].map((e) => e.toString())) // ✅ Convert mixed types to String
+        ? List<String>.from(json['skipServices']
+            .map((e) => e.toString())) // ✅ Convert mixed types to String
         : [];
   }
 
@@ -695,8 +812,11 @@ class Services {
 }
 
 class BidModelClass {
-  String? _junkRequestId;  // Define the private field for junkRequestId
-
+  double? _latitude;
+  double? _longitude;
+  String? _bidamount;
+  String? _bidstatus;
+  String? _junkRequestId;
   String? _instructions;
   String? _serviceEndTime;
   List<String>? _images;
@@ -714,9 +834,16 @@ class BidModelClass {
   String? _location;
   String? _status;
   String? _userName;
+  String? _eircode;
+  List<Map<String, dynamic>> _placedBids = []; // Placed Bids
+  Map<String, dynamic>? _acceptedBid; // ✅ Added acceptedBid
 
-  // Constructor to initialize the class fields
+  // Constructor
   BidModelClass({
+    double? latitude,
+    double? longitude,
+    String? bidamount,
+    String? bidstatus,
     String? junkRequestId,
     String? instructions,
     String? serviceEndTime,
@@ -735,8 +862,15 @@ class BidModelClass {
     String? location,
     String? status,
     String? userName,
+    String? eircode,
+    List<Map<String, dynamic>>? placedBids,
+    Map<String, dynamic>? acceptedBid, // ✅ Added this field
   }) {
-    _junkRequestId = junkRequestId; // Initialize the junkRequestId
+    _latitude = latitude;
+    _longitude = longitude;
+    _bidamount = bidamount;
+    _bidstatus = bidstatus;
+    _junkRequestId = junkRequestId;
     _instructions = instructions;
     _serviceEndTime = serviceEndTime;
     _images = images;
@@ -753,13 +887,18 @@ class BidModelClass {
     _serviceStartTime = serviceStartTime;
     _location = location;
     _status = status;
-    _userName = userName;
+    _eircode = eircode;
+    _placedBids = placedBids ?? [];
+    _acceptedBid = acceptedBid ?? {};
   }
 
-  // Constructor to initialize the class from JSON, also taking documentId as input
+  // JSON Constructor
   BidModelClass.fromJson(dynamic json, String documentId) {
-    _junkRequestId = documentId;  // Store document ID (the junkRequestId)
-
+    _latitude = json['latitude'];
+    _longitude = json['longitude'];
+    _bidamount = json['bidAmount'];
+    _bidstatus = json['bidstatus'];
+    _junkRequestId = documentId;
     _instructions = json['instructions'];
     _serviceEndTime = json['serviceEndTime'];
     _images = json['images'] != null ? json['images'].cast<String>() : [];
@@ -779,13 +918,26 @@ class BidModelClass {
     _location = json['location'];
     _status = json['status'];
     _userName = json['userName'];
+    _eircode = json['eircode'];
+    _placedBids = json['placedBids'] != null
+        ? List<Map<String, dynamic>>.from(json['placedBids'])
+        : [];
+    _acceptedBid = json['acceptedBid'] != null
+        ? Map<String, dynamic>.from(json['acceptedBid'])
+        : {}; // ✅ Ensure correct conversion
   }
 
-  // Getter for junkRequestId
+  // Getters
   String? get junkRequestId => _junkRequestId;
+  List<Map<String, dynamic>> get placedBids => _placedBids;
+  Map<String, dynamic>? get acceptedBid => _acceptedBid;
 
-  // CopyWith method to allow copying with updated values
+  // CopyWith Method
   BidModelClass copyWith({
+    double? latitude,
+    double? longitude,
+    String? bidamount,
+    String? bidstatus,
     String? instructions,
     String? serviceEndTime,
     List<String>? images,
@@ -803,8 +955,15 @@ class BidModelClass {
     String? location,
     String? status,
     String? userName,
+    String? eircode,
+    List<Map<String, dynamic>>? placedBids,
+    Map<String, dynamic>? acceptedBid, // ✅ Added this field
   }) =>
       BidModelClass(
+        latitude: latitude ?? _latitude,
+        longitude: longitude ?? _longitude,
+        bidamount: bidamount ?? _bidamount,
+        bidstatus: bidstatus ?? _bidstatus,
         instructions: instructions ?? _instructions,
         serviceEndTime: serviceEndTime ?? _serviceEndTime,
         images: images ?? _images,
@@ -822,9 +981,17 @@ class BidModelClass {
         location: location ?? _location,
         status: status ?? _status,
         userName: userName ?? _userName,
+        eircode: eircode ?? _eircode,
+        placedBids: placedBids ?? _placedBids,
+        acceptedBid: acceptedBid ?? _acceptedBid, // ✅ Ensure correct assignment
       );
 
-  // Getters for the other fields
+  // Getters for Other Fields
+
+  double? get latitude => _latitude;
+  double? get longitude => _longitude;
+  String? get bidamount => _bidamount;
+  String? get bidstatus => _bidstatus;
   String? get instructions => _instructions;
   String? get serviceEndTime => _serviceEndTime;
   List<String>? get images => _images;
@@ -842,10 +1009,15 @@ class BidModelClass {
   String? get location => _location;
   String? get status => _status;
   String? get userName => _userName;
+  String? get eircode => _eircode;
 
-  // toJson method to convert the class to JSON
+  // toJson Method
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
+    map['latitude'] = _latitude;
+    map['longitude'] = _longitude;
+    map['bidAmount'] = _bidamount;
+    map['bidstatus'] = _bidstatus;
     map['instructions'] = _instructions;
     map['serviceEndTime'] = _serviceEndTime;
     map['images'] = _images;
@@ -863,6 +1035,547 @@ class BidModelClass {
     map['location'] = _location;
     map['status'] = _status;
     map['userName'] = _userName;
+    map['eircode'] = _eircode;
+    map['placedBids'] = _placedBids;
+    map['acceptedBid'] = _acceptedBid; // ✅ Ensure correct serialization
     return map;
   }
 }
+
+class MyJobsModel {
+  MyJobsModel({
+    String? instructions,
+    List<String>? images,
+    String? serviceDate,
+    String? description,
+    List<String>? selectedServices,
+    String? userName,
+    String? userId,
+    String? volume,
+    String? size,
+    String? startPeriod,
+    AcceptedBid? acceptedBid,
+    String? junkType,
+    String? serviceStartTime,
+    String? junkRequestId,
+    String? location,
+    String? status,
+    String? timestamp,
+  }) {
+    _instructions = instructions;
+    _images = images;
+    _serviceDate = serviceDate;
+    _description = description;
+    _selectedServices = selectedServices;
+    _userName = userName;
+    _userId = userId;
+    _volume = volume;
+    _size = size;
+    _startPeriod = startPeriod;
+    _acceptedBid = acceptedBid;
+    _junkType = junkType;
+    _serviceStartTime = serviceStartTime;
+    _junkRequestId = junkRequestId;
+    _location = location;
+    _status = status;
+    _timestamp = timestamp;
+  }
+
+  MyJobsModel.fromJson(dynamic json) {
+    _instructions = json['instructions'];
+    _images = json['images'] != null ? json['images'].cast<String>() : [];
+    _serviceDate = json['serviceDate'];
+    _description = json['description'];
+    _selectedServices = json['selectedServices'] != null
+        ? json['selectedServices'].cast<String>()
+        : [];
+    _userName = json['userName'];
+    _userId = json['userId'];
+    _volume = json['volume'];
+    _size = json['size'];
+    _startPeriod = json['startPeriod'];
+    _acceptedBid = json['acceptedBid'] != null
+        ? AcceptedBid.fromJson(json['acceptedBid'])
+        : null;
+    _junkType = json['junkType'];
+    _serviceStartTime = json['serviceStartTime'];
+    _junkRequestId = json['junkRequestId'];
+    _location = json['location'];
+    _status = json['status'];
+    _timestamp = json['timestamp'];
+  }
+  String? _instructions;
+  List<String>? _images;
+  String? _serviceDate;
+  String? _description;
+  List<String>? _selectedServices;
+  String? _userName;
+  String? _userId;
+  String? _volume;
+  String? _size;
+  String? _startPeriod;
+  AcceptedBid? _acceptedBid;
+  String? _junkType;
+  String? _serviceStartTime;
+  String? _junkRequestId;
+  String? _location;
+  String? _status;
+  String? _timestamp;
+  MyJobsModel copyWith({
+    String? instructions,
+    List<String>? images,
+    String? serviceDate,
+    String? description,
+    List<String>? selectedServices,
+    String? userName,
+    String? userId,
+    String? volume,
+    String? size,
+    String? startPeriod,
+    AcceptedBid? acceptedBid,
+    String? junkType,
+    String? serviceStartTime,
+    String? junkRequestId,
+    String? location,
+    String? status,
+    String? timestamp,
+  }) =>
+      MyJobsModel(
+        instructions: instructions ?? _instructions,
+        images: images ?? _images,
+        serviceDate: serviceDate ?? _serviceDate,
+        description: description ?? _description,
+        selectedServices: selectedServices ?? _selectedServices,
+        userName: userName ?? _userName,
+        userId: userId ?? _userId,
+        volume: volume ?? _volume,
+        size: size ?? _size,
+        startPeriod: startPeriod ?? _startPeriod,
+        acceptedBid: acceptedBid ?? _acceptedBid,
+        junkType: junkType ?? _junkType,
+        serviceStartTime: serviceStartTime ?? _serviceStartTime,
+        junkRequestId: junkRequestId ?? _junkRequestId,
+        location: location ?? _location,
+        status: status ?? _status,
+        timestamp: timestamp ?? _timestamp,
+      );
+  String? get instructions => _instructions;
+  List<String>? get images => _images;
+  String? get serviceDate => _serviceDate;
+  String? get description => _description;
+  List<String>? get selectedServices => _selectedServices;
+  String? get userName => _userName;
+  String? get userId => _userId;
+  String? get volume => _volume;
+  String? get size => _size;
+  String? get startPeriod => _startPeriod;
+  AcceptedBid? get acceptedBid => _acceptedBid;
+  String? get junkType => _junkType;
+  String? get serviceStartTime => _serviceStartTime;
+  String? get junkRequestId => _junkRequestId;
+  String? get location => _location;
+  String? get status => _status;
+  String? get timestamp => _timestamp;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['instructions'] = _instructions;
+    map['images'] = _images;
+    map['serviceDate'] = _serviceDate;
+    map['description'] = _description;
+    map['selectedServices'] = _selectedServices;
+    map['userName'] = _userName;
+    map['userId'] = _userId;
+    map['volume'] = _volume;
+    map['size'] = _size;
+    map['startPeriod'] = _startPeriod;
+    if (_acceptedBid != null) {
+      map['acceptedBid'] = _acceptedBid?.toJson();
+    }
+    map['junkType'] = _junkType;
+    map['serviceStartTime'] = _serviceStartTime;
+    map['junkRequestId'] = _junkRequestId;
+    map['location'] = _location;
+    map['status'] = _status;
+    map['timestamp'] = _timestamp;
+    return map;
+  }
+}
+
+class AcceptedBid {
+  AcceptedBid({
+    String? bidStatus,
+    String? notes,
+    String? providerId,
+    String? companyName,
+    String? bidAmount,
+  }) {
+    _bidStatus = bidStatus;
+    _notes = notes;
+    _providerId = providerId;
+    _companyName = companyName;
+    _bidAmount = bidAmount;
+  }
+
+  AcceptedBid.fromJson(dynamic json) {
+    _bidStatus = json['bidStatus'];
+    _notes = json['notes'];
+    _providerId = json['providerId'];
+    _companyName = json['companyName'];
+    _bidAmount = json['bidAmount'];
+  }
+  String? _bidStatus;
+  String? _notes;
+  String? _providerId;
+  String? _companyName;
+  String? _bidAmount;
+  AcceptedBid copyWith({
+    String? bidStatus,
+    String? notes,
+    String? providerId,
+    String? companyName,
+    String? bidAmount,
+  }) =>
+      AcceptedBid(
+        bidStatus: bidStatus ?? _bidStatus,
+        notes: notes ?? _notes,
+        providerId: providerId ?? _providerId,
+        companyName: companyName ?? _companyName,
+        bidAmount: bidAmount ?? _bidAmount,
+      );
+  String? get bidStatus => _bidStatus;
+  String? get notes => _notes;
+  String? get providerId => _providerId;
+  String? get companyName => _companyName;
+  String? get bidAmount => _bidAmount;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['bidStatus'] = _bidStatus;
+    map['notes'] = _notes;
+    map['providerId'] = _providerId;
+    map['companyName'] = _companyName;
+    map['bidAmount'] = _bidAmount;
+    return map;
+  }
+}
+
+// class SkipRequests {
+//   SkipRequests({
+//     String? skipSize,
+//     String? skipRequestId,
+//     String? phoneNumber,
+//     String? address,
+//     String? serviceDate,
+//     String? price,
+//     String? companyName,
+//     String? name,
+//     String? eircode,
+//     String? email,
+//     String? status,
+//     String? userId,
+//     // Timestamp? timestamp,
+//   }) {
+//     _skipSize = skipSize;
+//     _skipRequestId = skipRequestId;
+//     _phoneNumber = phoneNumber;
+//     _address = address;
+//     _serviceDate = serviceDate;
+//     _price = price;
+//     _companyName = companyName;
+//     _name = name;
+//     _eircode = eircode;
+//     _email = email;
+//     _status = status;
+//     _userId = userId;
+//     // _timestamp = timestamp;
+//   }
+//
+//   SkipRequests.fromJson(dynamic json) {
+//     _skipSize = json['skipSize'];
+//     _skipRequestId = json['skipRequestId'];
+//     _phoneNumber = json['phoneNumber'];
+//     _address = json['address'];
+//     _serviceDate = json['serviceDate'];
+//     _price = json['price'];
+//     _companyName = json['companyName'];
+//     _name = json['name'];
+//     _eircode = json['eircode'];
+//     _email = json['email'];
+//     _status = json['status'];
+//     _userId = json['userId'];
+//     // _timestamp = json['timestamp'] != null
+//     //     ? Timestamp.fromJson(json['timestamp'])
+//     //     : null;
+//   }
+//   String? _skipSize;
+//   String? _skipRequestId;
+//   String? _phoneNumber;
+//   String? _address;
+//   String? _serviceDate;
+//   String? _price;
+//   String? _companyName;
+//   String? _name;
+//   String? _eircode;
+//   String? _email;
+//   String? _status;
+//   String? _userId;
+//   // Timestamp? _timestamp;
+//   SkipRequests copyWith({
+//     String? skipSize,
+//     String? skipRequestId,
+//     String? phoneNumber,
+//     String? address,
+//     String? serviceDate,
+//     String? price,
+//     String? companyName,
+//     String? name,
+//     String? eircode,
+//     String? email,
+//     String? status,
+//     String? userId,
+//     // Timestamp? timestamp,
+//   }) =>
+//       SkipRequests(
+//         skipSize: skipSize ?? _skipSize,
+//         skipRequestId: skipRequestId ?? _skipRequestId,
+//         phoneNumber: phoneNumber ?? _phoneNumber,
+//         address: address ?? _address,
+//         serviceDate: serviceDate ?? _serviceDate,
+//         price: price ?? _price,
+//         companyName: companyName ?? _companyName,
+//         name: name ?? _name,
+//         eircode: eircode ?? _eircode,
+//         email: email ?? _email,
+//         status: status ?? _status,
+//         userId: userId ?? _userId,
+//         // timestamp: timestamp ?? _timestamp,
+//       );
+//   String? get skipSize => _skipSize;
+//   String? get skipRequestId => _skipRequestId;
+//   String? get phoneNumber => _phoneNumber;
+//   String? get address => _address;
+//   String? get serviceDate => _serviceDate;
+//   String? get price => _price;
+//   String? get companyName => _companyName;
+//   String? get name => _name;
+//   String? get eircode => _eircode;
+//   String? get email => _email;
+//   String? get status => _status;
+//   String? get userId => _userId;
+//   // Timestamp? get timestamp => _timestamp;
+//
+//   Map<String, dynamic> toJson() {
+//     final map = <String, dynamic>{};
+//     map['skipSize'] = _skipSize;
+//     map['skipRequestId'] = _skipRequestId;
+//     map['phoneNumber'] = _phoneNumber;
+//     map['address'] = _address;
+//     map['serviceDate'] = _serviceDate;
+//     map['price'] = _price;
+//     map['companyName'] = _companyName;
+//     map['name'] = _name;
+//     map['eircode'] = _eircode;
+//     map['email'] = _email;
+//     map['status'] = _status;
+//     map['userId'] = _userId;
+//     // if (_timestamp != null) {
+//     //   map['timestamp'] = _timestamp?.toJson();
+//     // }
+//     return map;
+//   }
+// }
+
+// class Timestamp {
+//   Timestamp({
+//     double? seconds,
+//     double? nanoseconds,
+//   }) {
+//     _seconds = seconds;
+//     _nanoseconds = nanoseconds;
+//   }
+//
+//   Timestamp.fromJson(dynamic json) {
+//     _seconds = json['seconds'];
+//     _nanoseconds = json['nanoseconds'];
+//   }
+//   double? _seconds;
+//   double? _nanoseconds;
+//   Timestamp copyWith({
+//     double? seconds,
+//     double? nanoseconds,
+//   }) =>
+//       Timestamp(
+//         seconds: seconds ?? _seconds,
+//         nanoseconds: nanoseconds ?? _nanoseconds,
+//       );
+//   double? get seconds => _seconds;
+//   double? get nanoseconds => _nanoseconds;
+//
+//   Map<String, dynamic> toJson() {
+//     final map = <String, dynamic>{};
+//     map['seconds'] = _seconds;
+//     map['nanoseconds'] = _nanoseconds;
+//     return map;
+//   }
+// }
+
+class Reviews {
+  Reviews({
+    String? createdAt,
+    String? junkType,
+    String? junkRequestId,
+    String? review,
+    String? profilePic,
+    String? name,
+    double? rating,
+    String? userId,
+  }) {
+    _createdAt = createdAt;
+    _junkType = junkType;
+    _junkRequestId = junkRequestId;
+    _review = review;
+    _profilePic = profilePic;
+    _name = name;
+    _rating = rating;
+    _userId = userId;
+  }
+
+  Reviews.fromJson(dynamic json) {
+    _createdAt = json['createdAt'];
+    _junkType = json['junkType'];
+    _junkRequestId = json['junkRequestId'];
+    _review = json['review'];
+    _profilePic = json['profilePic'];
+    _name = json['name'];
+    _rating = json['rating'];
+    _userId = json['userId'];
+  }
+  String? _createdAt;
+  String? _junkType;
+  String? _junkRequestId;
+  String? _review;
+  String? _profilePic;
+  String? _name;
+  double? _rating;
+  String? _userId;
+  Reviews copyWith({
+    String? createdAt,
+    String? junkType,
+    String? junkRequestId,
+    String? review,
+    String? profilePic,
+    String? name,
+    double? rating,
+    String? userId,
+  }) =>
+      Reviews(
+        createdAt: createdAt ?? _createdAt,
+        junkType: junkType ?? _junkType,
+        junkRequestId: junkRequestId ?? _junkRequestId,
+        review: review ?? _review,
+        profilePic: profilePic ?? _profilePic,
+        name: name ?? _name,
+        rating: rating ?? _rating,
+        userId: userId ?? _userId,
+      );
+  String? get createdAt => _createdAt;
+  String? get junkType => _junkType;
+  String? get junkRequestId => _junkRequestId;
+  String? get review => _review;
+  String? get profilePic => _profilePic;
+  String? get name => _name;
+  double? get rating => _rating;
+  String? get userId => _userId;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['createdAt'] = _createdAt;
+    map['junkType'] = _junkType;
+    map['junkRequestId'] = _junkRequestId;
+    map['review'] = _review;
+    map['profilePic'] = _profilePic;
+    map['name'] = _name;
+    map['rating'] = _rating;
+    map['userId'] = _userId;
+    return map;
+  }
+}
+
+class ServiceDetails {
+  ServiceDetails({
+    bool? nationwide,
+    List<RoutingKey>? routingKey,
+  }) {
+    _nationwide = nationwide;
+    _routingKey = routingKey;
+  }
+
+  ServiceDetails.fromJson(dynamic json) {
+    _nationwide = json['nationwide'];
+    if (json['routingKey'] != null) {
+      _routingKey = [];
+      json['routingKey'].forEach((v) {
+        _routingKey?.add(RoutingKey.fromJson(v));
+      });
+    }
+  }
+  bool? _nationwide;
+  List<RoutingKey>? _routingKey;
+  ServiceDetails copyWith({
+    bool? nationwide,
+    List<RoutingKey>? routingKey,
+  }) =>
+      ServiceDetails(
+        nationwide: nationwide ?? _nationwide,
+        routingKey: routingKey ?? _routingKey,
+      );
+  bool? get nationwide => _nationwide;
+  List<RoutingKey>? get routingKey => _routingKey;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['nationwide'] = _nationwide;
+    if (_routingKey != null) {
+      map['routingKey'] = _routingKey?.map((v) => v.toJson()).toList();
+    }
+    return map;
+  }
+}
+
+class RoutingKey {
+  RoutingKey({
+    List<String>? keys,
+    String? countyName,
+  }) {
+    _keys = keys;
+    _countyName = countyName;
+  }
+
+  RoutingKey.fromJson(dynamic json) {
+    _keys = json['keys'] != null ? json['keys'].cast<String>() : [];
+    _countyName = json['countyName'];
+  }
+  List<String>? _keys;
+  String? _countyName;
+  RoutingKey copyWith({
+    List<String>? keys,
+    String? countyName,
+  }) =>
+      RoutingKey(
+        keys: keys ?? _keys,
+        countyName: countyName ?? _countyName,
+      );
+  List<String>? get keys => _keys;
+  String? get countyName => _countyName;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    map['keys'] = _keys;
+    map['countyName'] = _countyName;
+    return map;
+  }
+}
+
+
+

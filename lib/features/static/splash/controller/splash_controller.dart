@@ -1,16 +1,20 @@
 import 'dart:developer';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/utils/logging/logger.dart';
-
 import '../../../../data/datasources/local/user_prefrence.dart';
+import '../../../../data/notification/services/notification_services.dart';
 import '../../../../utils/routing/router.dart';
 import '../../../auth/repositories/auth_repository.dart';
 
 class SplashController extends GetxController {
-  Future<bool> _isRegistered() async {
+
+
+  String deviceToken = '';
+
+  Future<bool> statusCheck() async {
     try {
       var user = FirebaseAuth.instance.currentUser;
       if (user != null) {
@@ -22,16 +26,24 @@ class SplashController extends GetxController {
             .doc(user.uid)
             .get();
 
+        // QuerySnapshot subCollection = await FirebaseFirestore.instance
+        //     .collection('providers')
+        //     .doc(user.uid)
+        //     .collection('payment_history')
+        //     .get();
+
         // log('User document: ${userDoc.data()}');
 
         // print('Provider doc exists: ${userDoc.data()}');
 
         if (userDoc.exists) {
-          // print('Provider doc exists: ${userDoc.data()}');
+          log('Provider doc exists: ${userDoc.data()}');
+          // log('Printing the subcollection data: ${subCollection.docs.map((e) => e.data()).toList()}');
+          print("----- USER ID ---- ${userDoc.id}");
           // Check if the profileComplete field exists in Firestore
-          bool isRegistered = userDoc['isRegistered'] ?? false;
-          print('Is profile complete: $isRegistered');
-          return isRegistered;
+          bool status = userDoc['status'] ?? false;
+          print('Is profile complete: $status');
+          return status;
         } else {
           print('User document does not exist');
           return false;
@@ -56,14 +68,14 @@ class SplashController extends GetxController {
         Get.offNamed(AppRouter.onBoarding);
       } else {
         bool isloggedIn = await AuthRepository().isUserLoggedIn();
-        print("isloggedIn $isloggedIn");
+        print("~~~~~~~~isloggedIn $isloggedIn");
         if (isloggedIn) {
-          bool isRegistered = await _isRegistered();
-          if (isRegistered) {
+          bool status = await statusCheck();
+          if (status) {
             // Get.offNamed(AppRouter.home);
             Get.offNamed(AppRouter.navigation);
           } else {
-            Get.offNamed(AppRouter.signUp);
+            Get.offNamed(AppRouter.signIn);
           }
         } else {
           Get.offNamed(AppRouter.signUp);
@@ -72,9 +84,28 @@ class SplashController extends GetxController {
     });
   }
 
+  Future<void> initializeNotifications(BuildContext context) async {
+    try {
+      deviceToken = await NotificationService().getToken() ?? '';
+      print(
+          "____________________________________DEVICE TOKEN____________________________________");
+      print(deviceToken);
+      if (kDebugMode) {
+        print("Device Token: $deviceToken");
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print("Error getting device token: $e");
+      }
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
     startingPoint();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     initializeNotifications(Get.context!);
+  //   });
   }
 }

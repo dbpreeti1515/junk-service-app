@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       Get.offNamed(AppRouter.signUp);
       UserPreferenceStorage.saveIsFirstTime(true);
       print(
-          'Is first time: ${UserPreferenceStorage.getIsFirstTime().toString()}');
+          'Is first time: ${UserPreferenceStorage.getIsFirstTime}');
     }
   }
 
@@ -195,7 +195,7 @@ class OnboardingPage extends StatelessWidget {
                         subtitle,
                         textAlign: TextAlign.start,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           color: Colors.white,
                           height: 1.6,
                         ),
@@ -283,7 +283,7 @@ class OnboardingPageSecond extends StatelessWidget {
                         subtitle,
                         textAlign: TextAlign.start,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           color: Colors.white,
                           height: 1.6,
                         ),

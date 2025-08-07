@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/business_management/contoller/business_details_controller.dart';
-import 'package:junk_removal_provider/features/business_management/contoller/doc_upload_controller.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
-import 'package:junk_removal_provider/utils/file_picker/file_picker_controller.dart';
-import 'package:junk_removal_provider/utils/routing/router.dart';
-
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/file_picker/upload_options.dart';
+import '../../../auth/view/widgets/auth_button.dart';
+import '../../contoller/doc_upload_controller.dart';
 
 class DocumentUploadScreen extends StatefulWidget {
   const DocumentUploadScreen({super.key});
@@ -17,78 +17,103 @@ class DocumentUploadScreen extends StatefulWidget {
 }
 
 class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
-  final BusinessDetailsController businessDetailsController =
-      Get.put(BusinessDetailsController());
-  // final DocumentUploadController documentUploadController = Get.put(DocumentUploadController());  // Later on I have to use this controller
-  final filePickerController = Get.put(FilePickerController());
-  final Map<String, String> selectedFiles = {
-    'Business ID': '',
-    'Insurance Documents': '',
-    'Waste Collection Permit': '',
-  };
+  final DocumentUploadController documentUploadController =
+      Get.put(DocumentUploadController());
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: 'Upload Business Documents',
-        showBackButton: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Spacer(),
-            DocumentUploadField(
-              title: 'Business ID',
-              fileName: selectedFiles['Business ID']!,
-              onUploadTap: () {
-                showUploadOptions(context, (fileName) {
-                  setState(() {
-                    selectedFiles['Business ID'] = fileName;
-                  });
-                });
-              },
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: CustomAppBar(
+            title: 'Upload Business Documents',
+            showBackButton: true,
+          ),
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Spacer(),
+                MyTextPoppins(
+                text:
+                "Make sure to upload the correct documents otherwise you can lose your account access at d'clutter mega leads.",
+                maxLines: 3,
+              ),
+                SizedBox(height: AppSizer.vertical10,),
+                Obx(() {
+                  return DocumentUploadField(
+                    title: 'Business ID',
+                    fileName: documentUploadController
+                            .businessIdFile.value?.path
+                            .split('/')
+                            .last ??
+                        '',
+                    onUploadTap: () {
+                      showUploadOptions(context, 'Business ID');
+                    },
+                  );
+                }),
+                Obx(() {
+                  return DocumentUploadField(
+                    title: 'Insurance Documents',
+                    fileName: documentUploadController
+                            .insuranceIdFile.value?.path
+                            .split('/')
+                            .last ??
+                        '',
+                    onUploadTap: () {
+                      showUploadOptions(context, 'Insurance Documents');
+                    },
+                  );
+                }),
+                Obx(() {
+                  return DocumentUploadField(
+                    title: 'Waste Collection Permit',
+                    fileName: documentUploadController
+                            .wasteCollectionPermitFile.value?.path
+                            .split('/')
+                            .last ??
+                        '',
+                    onUploadTap: () {
+                      showUploadOptions(context, 'Waste Collection Permit');
+                    },
+                  );
+                }),
+                const SizedBox(height: 50),
+                Obx(() {
+                  return AuthButton(
+                    text: 'Save',
+                    onPressed: documentUploadController.isButtonEnabled.value
+                        ? () async {
+                            await documentUploadController.saveDocuments();
+                          }
+                        : null,
+                    buttonColor: documentUploadController.isButtonEnabled.value
+                        ? AppColor.mainColor
+                        : AppColor.greyColor,
+                  );
+                }),
+
+                const Spacer(),
+              ],
             ),
-            DocumentUploadField(
-              title: 'Insurance Documents',
-              fileName: selectedFiles['Insurance Documents']!,
-              onUploadTap: () {
-                showUploadOptions(context, (fileName) {
-                  setState(() {
-                    selectedFiles['Insurance Documents'] = fileName;
-                  });
-                });
-              },
-            ),
-            DocumentUploadField(
-              title: 'Waste Collection Permit',
-              fileName: selectedFiles['Waste Collection Permit']!,
-              onUploadTap: () {
-                showUploadOptions(context, (fileName) {
-                  setState(() {
-                    selectedFiles['Waste Collection Permit'] = fileName;
-                  });
-                });
-              },
-            ),
-            const SizedBox(height: 50),
-            AuthButton(
-              text: 'Save',
-              onPressed: () async {
-                // Add your save functionality here
-                businessDetailsController.isLoading.value
-                    ? const CircularProgressIndicator(
-                        color: AppColor.white,
-                      )
-                    : await businessDetailsController.saveDocTemp();
-              },
-            ),
-            const Spacer(),
-          ],
+          ),
         ),
-      ),
+        Obx(() => documentUploadController.isLoading.value
+            ? Container(
+                width: AppSizer.width,
+                height: AppSizer.height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.mainColor,
+                    // strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
+            : const SizedBox()),
+      ],
     );
   }
 }
@@ -123,7 +148,7 @@ class DocumentUploadField extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -134,51 +159,19 @@ class DocumentUploadField extends StatelessWidget {
                 color: Colors.grey.shade200,
                 borderRadius: BorderRadius.circular(4.0),
               ),
-              child: Text(
-                fileName.isNotEmpty ? fileName : 'Upload file',
-                style: const TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
+              child: SizedBox(
+                width: 115,
+                child: Text(
+                  fileName.isNotEmpty ? fileName : 'Upload file',
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class AuthButton extends StatelessWidget {
-  final String text;
-  final VoidCallback onPressed;
-
-  const AuthButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14.0),
-          backgroundColor: AppColor.mainColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.0),
-          ),
-        ),
-        onPressed: onPressed,
-        child: Text(
-          text,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
         ),
       ),
     );

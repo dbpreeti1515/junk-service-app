@@ -2,29 +2,36 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:junk_removal_provider/data/notification/services/notification_services.dart';
+import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 import '../../../data/exceptions/app_exception.dart';
 import '../../../data/exceptions/firebase_auth_exception.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/constants/app_utils.dart';
 import '../../../utils/logging/logger.dart';
 import '../../../utils/routing/router.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
 
+  final providerRepository = ProviderRepository();
 
   User? get currentUser => _auth.currentUser;
 
-  // String deviceToken = '';
-  //
-  // AuthRepository(){
-  //   getDeviceToken();
-  // }
+  String deviceToken = '';
 
-  // Future getDeviceToken() async {
-  //   deviceToken = await NotificationServices().getDeviceToken();
-  // }
+  AuthRepository() {
+    getDeviceToken();
+  }
+
+  Future getDeviceToken() async {
+    deviceToken = await NotificationService().getToken();
+  }
 
   Future<bool> isUserLoggedIn() async {
     try {
@@ -42,6 +49,9 @@ class AuthRepository {
   // Email and Password Sign-Up
   Future<UserCredential> registerWithEmailAndPassword(
       String email, String password) async {
+    if (!isValidEmail(email)) {
+      throw AppExceptions('The email address is not valid.');
+    }
     try {
       return await _auth.createUserWithEmailAndPassword(
           email: email, password: password);
@@ -91,36 +101,102 @@ class AuthRepository {
     }
   }
 
+  Future<void> updateFcmToken(String userId) async {
+    await getDeviceToken();
+    try {
+      // Reference to the user document in Firestore
+      DocumentReference userRef =
+          _firestore.collection('providers').doc(userId);
+      DocumentSnapshot userDoc = await userRef.get();
+
+      List<String> existingTokens =
+          List<String>.from(userDoc['fcmTokens'] ?? []);
+
+      // Update the FCM token field in the document
+      if (!existingTokens.contains(deviceToken)) {
+        existingTokens.add(deviceToken);
+      }
+
+      await userRef.update({'fcmTokens': existingTokens});
+      await providerRepository.syncGeoFenceFcmTokens(userId);
+
+      print('FCM token updated successfully!');
+      print('IN AUTH REPO FUNCTION FCM TOKEN: $deviceToken');
+    } catch (e) {
+      print('Error updating FCM token: $e');
+    }
+  }
+
   // Email and Password Sign-In
-  Future<void> signInWithEmailAndPassword(String email, String password) async {
+  Future<User?> signInWithEmailAndPassword(
+      String email, String password) async {
     if (!isValidEmail(email)) {
       throw AppExceptions('The email address is not valid.');
     }
+
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
           email: email, password: password);
+
       User? user = userCredential.user;
       if (user != null) {
         sendEmailVerificationAndCheck().then((value) async {
+          // Get.offAllNamed(AppRouter.businessDetails);
+          // MySnackBar.showSuccess(
+          //     title: 'Success', message: 'Email Verification Completed');
+
           DocumentSnapshot userDoc = await FirebaseFirestore.instance
               .collection('providers')
               .doc(user.uid)
               .get();
-          if (userDoc.exists) {
-            bool isRegistered = userDoc['isRegistered'] ?? false;
 
-            print('isRegistered ----- $isRegistered');
-            if (isRegistered) {
-              // updateFcmToken(user.uid);
-              print('isRegistered ----- $isRegistered');
-              // Get.offAllNamed(AppRouter.home);
+          await FirebaseFirestore.instance
+              .collection('providers')
+              .doc(user.uid)
+              .update({
+            'isRegistered': true,
+          });
+
+          if (userDoc.exists) {
+            bool status = userDoc['status'] ?? false;
+            print('Status ----- $status');
+            if (status) {
+              print('Form----Status ----- $status');
+              updateFcmToken(user.uid);
+
+              final data = userDoc.data() as Map<String, dynamic>;
+              final serviceDetails = data['serviceDetails'];
+              if (serviceDetails != null &&
+                  serviceDetails['routingKey'] != null) {
+                List<String> routingKeys = [];
+
+                for (var rk in serviceDetails['routingKey']) {
+                  final keys = List<String>.from(rk['keys'] ?? []);
+                  routingKeys.addAll(keys);
+                }
+
+                NotificationService().subscribeToRoutingKeyTopics(routingKeys);
+
+                print(
+                    'Subscribed to routing key topics------------------------------->: $routingKeys');
+              }
+
               Get.offNamed(AppRouter.navigation);
+              // Login successful
+              MySnackBar.showSuccess(
+                title: 'Success',
+                message: 'Signed in successfully!',
+              );
             } else {
               Get.offAllNamed(AppRouter.businessDetails);
+              return user;
             }
           }
         });
+      } else {
+        throw Exception("Authentication failed. User not found.");
       }
+      return user;
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Email Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -130,20 +206,115 @@ class AuthRepository {
     }
   }
 
-  // Google Sign-In
   Future<UserCredential?> signInWithGoogle() async {
-    try {
-      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) return null;
+    await getDeviceToken();
+    print("SIGN IN WITH GOOGLE --- Device Token: $deviceToken");
 
+    try {
+
+      await _googleSignIn.signOut();
+      await _auth.signOut();
+
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+
+      if (googleUser == null) {
+        print('Google sign-in was cancelled by user.');
+        return null; // User canceled sign-in
+      }
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
+      if (googleAuth.accessToken == null || googleAuth.idToken == null) {
+        throw 'Google token retrieval failed. Please try again.';
+      }
+
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      return await _auth.signInWithCredential(credential);
+      // Sign in with Firebase
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
+      final User? user = userCredential.user;
+
+      if (user == null) {
+        print("user is null-----------------");
+        return null;
+      }
+
+      print("********Google********** USer ID: ${user.uid}");
+
+      DocumentReference userRef = FirebaseFirestore.instance.collection('providers').doc(user.uid);
+      DocumentSnapshot userDoc = await userRef.get();
+
+      if (userDoc.exists) {
+        final bool status = userDoc['status'] ?? false;
+        print('------> Existing User Status: $status');
+
+        List<String> existingTokens = List<String>.from(
+            userDoc['fcmTokens'] ?? []);
+
+        if (!existingTokens.contains(deviceToken)) {
+          existingTokens.add(deviceToken);
+          await userRef.update({'fcmTokens': existingTokens});
+        }
+
+        final data = userDoc.data() as Map<String, dynamic>;
+        final serviceDetails = data['serviceDetails'];
+        if (serviceDetails != null && serviceDetails['routingKey'] != null) {
+          List<String> routingKeys = [];
+
+          for (var rk in serviceDetails['routingKey']) {
+            final keys = List<String>.from(rk['keys'] ?? []);
+            routingKeys.addAll(keys);
+          }
+
+          NotificationService().subscribeToRoutingKeyTopics(routingKeys);
+
+          print(
+              'GOOGLE LOGIN Subscribed to routing key topics------------------------------->: $routingKeys');
+
+          print("Form----Status ----- $status");
+          if (status) {
+            MySnackBar.showSuccess(
+              title: 'Success',
+              message: 'Signed in successfully!',
+            );
+            Get.offNamed(AppRouter.navigation);
+          } else {
+            MySnackBar.showSuccess(
+              title: 'Success',
+              message: 'Signed in successfully!',
+            );
+            Get.offAllNamed(AppRouter.businessDetails);
+          }
+          return userCredential; // User exists, return credential
+        }
+      } else {
+          print('(((((((((((((((((((Creating new user in Firestore..');
+          String formattedCreatedAt = AppUtils.formattedCreatedAt();
+          // Create a new user in Firestore
+          await FirebaseFirestore.instance
+              .collection('providers')
+              .doc(user.uid)
+              .set({
+            'fcmTokens': [deviceToken],
+            'isRegistered': true,
+            'status': false,
+            'authInfo': {
+              'email': user.email ?? '',
+              'name': user.displayName ?? '',
+              'userId': user.uid,
+              'contact': '',
+              'profileImage': user.photoURL ?? '',
+              'userType': 'provider',
+              'createdAt': formattedCreatedAt,
+            },
+          });
+
+          Get.offAllNamed(AppRouter.businessDetails);
+
+          return userCredential;
+        }
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Google Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -151,11 +322,37 @@ class AuthRepository {
       TLoggerHelper.error('Unknown Error during Google Sign-In', e);
       throw 'An unknown error occurred: $e';
     }
+    return null;
+  }
+
+  /// Deleting the fcm token
+  Future<void> removeFcmToken(String userId) async {
+    try {
+      // Delete token from FCM
+      await FirebaseMessaging.instance.deleteToken();
+
+      // Remove from Firestore
+      DocumentReference userRef =
+          _firestore.collection('providers').doc(userId);
+      DocumentSnapshot userDoc = await userRef.get();
+
+      List<String> existingTokens =
+          List<String>.from(userDoc['fcmTokens'] ?? []);
+      existingTokens.remove(deviceToken);
+
+      await userRef.update({'fcmTokens': existingTokens});
+      await providerRepository.syncGeoFenceFcmTokens(userId);
+
+      print('FCM token removed successfully!');
+    } catch (e) {
+      print('Error updating FCM token: $e');
+    }
   }
 
   // Logout
   Future<void> logout() async {
     try {
+      await removeFcmToken(currentUser!.uid);
       await GoogleSignIn().signOut();
       await _auth.signOut();
     } catch (e) {

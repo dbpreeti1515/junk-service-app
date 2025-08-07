@@ -12,14 +12,14 @@ class AppImages {
   // -- Background Decorations
   static const one = 'assets/images/one.svg';
   static const two = 'assets/images/two.svg';
-  static const three = 'assets/images/three.svg'; 
-  
+  static const three = 'assets/images/three.svg';
+
   static const arrowIcon = 'assets/icons/arrow.svg';
 
   // -- Logo
   static const logo = 'assets/images/logo.png';
 
-  // -- other images 
+  // -- other images
   static const chatProfile = 'assets/images/chat_profile.png';
   static const contactUs = 'assets/images/contact_us.png';
   static const crossIcon = 'assets/images/cross.png';
@@ -33,6 +33,8 @@ class AppImages {
   static const bellIcon = 'assets/icons/bell_icon.svg';
   static const bidsIcon = 'assets/icons/bids_icon.svg';
   static const bidsSelectedIcon = 'assets/icons/bids_selected.svg';
+
+  static const crossIconBS = 'assets/icons/cross.svg';
   static const cameraIcon = 'assets/icons/camera.svg';
   static const cancelIcon = 'assets/icons/cancle_icon.svg';
   static const coinBagIcon = 'assets/icons/coin_bag.svg';
@@ -72,6 +74,7 @@ class AppImages {
   static const starFilledIcon = 'assets/icons/star_filled.svg';
   static const starOutlinedIcon = 'assets/icons/star_outlined.svg';
   static const successIcon = 'assets/icons/success_icon.svg';
+  static const serviceArea = 'assets/icons/service_area.svg';
   static const tickIcon = 'assets/icons/tick.svg';
   static const truckNotifyIcon = 'assets/icons/truck_notify.svg';
   static const vehicleIcon = 'assets/icons/vehicle.svg';
@@ -87,5 +90,7 @@ class AppImages {
   static const privacyPIcon = 'assets/icons/privacy_policy.svg';
   static const ratingIcon = 'assets/icons/rating_icon.svg';
   static const tAndCIcon = 'assets/icons/t&c_icon.svg';
-  static const faqIcon = 'assets/icons/faq_icon.svg'; 
+  static const faqIcon = 'assets/icons/faq_icon.svg';
+  static const editIcon = 'assets/icons/edit.svg';
+  static const rightTick = 'assets/icons/right_tick.svg';
 }

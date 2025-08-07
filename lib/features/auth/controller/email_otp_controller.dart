@@ -12,6 +12,7 @@ class EmailOtpController extends GetxController {
   var isLoading = false.obs;
 
   Future<void> resetPassword() async {
+    if (!emailFormKey.currentState!.validate()) return;
     isLoading.value = true;
     try {
       _authRepository

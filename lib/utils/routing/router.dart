@@ -1,6 +1,9 @@
 import 'package:get/get.dart';
+import 'package:junk_removal_provider/features/auth/view/screen/address_pickup_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_otp_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_verification_screen.dart';
+import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
+import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
 import 'package:junk_removal_provider/features/business_management/view/screens/business_details_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/sign_in_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/sign_up_screen.dart';
@@ -8,25 +11,31 @@ import 'package:junk_removal_provider/features/bids/view/screen/bids_screen.dart
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/features/bids/view/widgets/bid_place_bottom_sheet.dart';
 import 'package:junk_removal_provider/features/chat_module/view/screens/chat_screen.dart';
-import 'package:junk_removal_provider/features/chat_module/view/screens/messages_screen.dart';
 import 'package:junk_removal_provider/features/dashboard/view/screens/dashboard_screen.dart';
 import 'package:junk_removal_provider/features/jobs/view/screens/jobs_screen.dart';
-import 'package:junk_removal_provider/features/notification/notification_screen.dart';
+import 'package:junk_removal_provider/features/notification/view/notification_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/profile_management_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/settings_screen.dart';
+import 'package:junk_removal_provider/features/service_details/view/service_detail_screen.dart';
 import 'package:junk_removal_provider/features/services/view/screens/my_services_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/bank_details.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/contact_us_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/feedback_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/notification_management.dart';
-import 'package:junk_removal_provider/features/settings/view/screens/privacy_policy.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/rating_review_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/update_business_details.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/update_services_screen.dart';
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
+import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/navigation/view/navigation_menu.dart';
+import '../../features/profile/view/screens/faq_screen.dart';
+import '../../features/profile/view/screens/privacy_policy.dart';
+import '../../features/profile/view/screens/terms_conditions_screen.dart';
+import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
 abstract class AppRouter {
@@ -45,14 +54,20 @@ abstract class AppRouter {
   static const docUpload = '/doc-upload';
   static const notification = '/notification';
   static const myServices = '/myServices';
+  static const serviceDetails = '/serviceDetails';
   static const bids = '/bids';
   static const myJobs = '/my-jobs';
+  static const update_services_screen = '/update_services_screen';
+  static const update_services_area = '/update_services_area';
+  static const update_business_details = '/update_business_details';
   static const profile = '/profile';
   static const message = '/messages';
   static const placeBid = '/place-bid';
+  static const placedSkipBid = '/place-skip-bid';
   static const settings = '/settings';
   static const bidsheet = '/bidsheet';
   static const privacyPolicy = '/privacy-policy';
+  static const termsConditions = '/terms-conditions';
   static const aboutUs = '/about-us';
   static const contactUs = '/contact-us';
   static const faq = '/faq';
@@ -64,6 +79,7 @@ abstract class AppRouter {
   static const chatScreen = "/chat-screen";
   static const rating = "/rating-review";
   static const feedback = "/feedback";
+  static const addressPickUp = "/address-pickup";
 
 // GetX Route Configuration
   static final List<GetPage> routes = [
@@ -77,6 +93,7 @@ abstract class AppRouter {
     ),
     GetPage(name: businessDetails, page: () => BusinessDetailsScreen()),
     GetPage(name: myServices, page: () => const MyServicesScreen()),
+    GetPage(name: serviceDetails, page: () => const ServiceDetailScreen()),
     GetPage(name: docUpload, page: () => const DocumentUploadScreen()),
     GetPage(name: emailOtp, page: () => EmailOtpScreen()),
     GetPage(
@@ -85,31 +102,57 @@ abstract class AppRouter {
       // binding: NavigationBinding(),
     ),
     GetPage(name: home, page: () => const DashboardScreen()),
-    GetPage(name: notification, page: () => const NotificationScreen()),
+    GetPage(name: notification, page: () => NotificationScreen()),
     GetPage(name: bids, page: () => const BidsScreen()),
     GetPage(name: myJobs, page: () => const JobsScreen()),
-    GetPage(name: message, page: () => const MessagesScreen()),
+    GetPage(
+        name: update_services_screen, page: () => const UpdateServicesScreen()),
+    GetPage(
+        name: update_services_area, page: () =>  UpdateServiceDetails()),
+    GetPage(
+        name: update_business_details,
+        page: () => const UpdateBusinessDetails()),
+    GetPage(name: message, page: () => const ChatScreen()),
     GetPage(name: profile, page: () => const ProfileManagementScreen()),
     GetPage(
       name: placeBid,
-      page: () => PlaceBidScreen(bid: Get.arguments as BidModelClass),
-    ),    GetPage(name: settings, page: () => const SettingsScreen()),
+      page: () => PlaceBidScreen(
+        bid: Get.arguments['bid'] as BidModelClass,
+        // addedNotes: Get.arguments['addedNotes'] as String?,
+        bidedAmount: Get.arguments['bidedAmount'] as String?,
+      ),
+    ),
+    GetPage(
+      name: placedSkipBid,
+      page: () => PlacedSkipBid(
+        skip: Get.arguments['skip'] as SkipModelClass,
+        // addedNotes: Get.arguments['addedNotes'] as String?,
+        bidedAmount: Get.arguments['bidedAmount'] as String?,
+      ),
+    ),
+    GetPage(name: settings, page: () => const SettingsScreen()),
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
     GetPage(name: bankDetails, page: () => const BankDetailsScreen()),
     GetPage(name: notifyManagement, page: () => const NotificationManagement()),
     GetPage(name: chatScreen, page: () => const ChatScreen()),
     GetPage(
-        name: transactionhistory, page: () => const TransactionHistoryScreen()),
+        name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
-    GetPage(name: feedback, page: () => const FeedbackScreen()),
+    GetPage(name: feedback, page: () => FeedbackScreen()),
+    GetPage(name: AppRouter.privacyPolicy, page: () => PrivacyPolicy()),
+    GetPage(name: AppRouter.termsConditions, page: () => TermsAndConditions()),
+    GetPage(name: AppRouter.faq, page: () => FaqScreen()),
     GetPage(
-      name: privacyPolicy,
-      page: () => PrivacyPolicy(
-        title: Get.parameters['title'] ?? 'Details',
-        filePath: Get.parameters['filePath'] ?? '',
-      ),
+      name: AppRouter.addressPickUp,
+      page: () {
+        final args = Get.arguments as PickAddressArgumentModel;
+        return AddressPickupScreen(
+          onTap: args.onTap,
+          selectedAddress: args.selectedAddress,
+        );
+      },
     ),
   ];
 }

@@ -2,96 +2,79 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/routing/router.dart';
 import '../../auth/repositories/provider_repository.dart';
 
 class DocumentUploadController extends GetxController {
   final ProviderRepository _providerRepository = ProviderRepository();
-  final ImagePicker _picker = ImagePicker();
 
-  // File management variables
-  var selectedFiles = <String, XFile?>{
-    'Business ID': null,
-    'Insurance Documents': null,
-    'Waste Collection Permit': null,
-  }.obs;
+  // Observables to manage file selections
+  var businessIdFile = Rxn<File>();
+  var insuranceIdFile = Rxn<File>();
+  var wasteCollectionPermitFile = Rxn<File>();
 
-  var isLoading = false.obs;
+  var isButtonEnabled = false.obs; // For button logic
+  var isLoading = false.obs; // Loading indicator for file upload
 
-  // Pick a single document (Image/Document)
-  Future<void> pickDocument(String documentType) async {
-    try {
-      final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
-
-      if (pickedFile != null) {
-        selectedFiles[documentType] = pickedFile;
-        MySnackBar.showSuccess(title: '$documentType uploaded successfully!');
-        update();
-      }
-    } catch (e) {
-      MySnackBar.showError(title: 'Error picking $documentType: $e');
-    }
+  // Check if all required files are selected
+  void checkDocFormValidation() {
+    isButtonEnabled.value = businessIdFile.value != null &&
+        insuranceIdFile.value != null &&
+        wasteCollectionPermitFile.value != null;
   }
 
-  // Clear all files
-  void clearAll() {
-    for (var key in selectedFiles.keys) {
-      selectedFiles[key] = null;
-    }
-    update();
-  }
-
-  // Upload selected files to Firebase Storage
-  Future<Map<String, String>> _uploadDocuments() async {
-    Map<String, String> uploadedUrls = {};
-    String uid = FirebaseAuth.instance.currentUser!.uid;
-
-    for (String docName in selectedFiles.keys) {
-      final XFile? file = selectedFiles[docName];
-      if (file != null) {
-        try {
-          String filePath =
-              'providers/$uid/documents/$docName-${DateTime.now().millisecondsSinceEpoch}.jpg';
-          Reference storageRef = FirebaseStorage.instance.ref().child(filePath);
-
-          await storageRef.putFile(File(file.path));
-          String downloadUrl = await storageRef.getDownloadURL();
-          uploadedUrls[docName] = downloadUrl;
-        } catch (e) {
-          throw 'Error uploading $docName: $e';
-        }
-      }
-    }
-    return uploadedUrls;
-  }
-
-  // Save document URLs to Firestore
   Future<void> saveDocuments() async {
     isLoading.value = true;
-
     try {
-      // Validate if all required documents are uploaded
-      if (selectedFiles.values.any((file) => file == null)) {
-        MySnackBar.showError(title: 'Please upload all required documents.');
+      String userId = FirebaseAuth.instance.currentUser!.uid;
+
+      String? businessIdUrl =
+          await uploadFile(businessIdFile.value, 'businessId');
+      String? insuranceIdUrl =
+          await uploadFile(insuranceIdFile.value, 'insuranceId');
+      String? wasteCollectionPermitUrl = await uploadFile(
+          wasteCollectionPermitFile.value, 'wasteCollectionPermit');
+
+      if (businessIdUrl == null ||
+          insuranceIdUrl == null ||
+          wasteCollectionPermitUrl == null) {
+        MySnackBar.showError(
+            title: 'Error uploading documents. Please try again.');
         return;
       }
 
-      // Upload documents to Firebase Storage
-      Map<String, String> uploadedUrls = await _uploadDocuments();
-      String uid = FirebaseAuth.instance.currentUser!.uid;
+      Map<String, dynamic> docs = {
+        'businessId': businessIdUrl,
+        'insuranceId': insuranceIdUrl,
+        'wasteCollectionPermit': wasteCollectionPermitUrl,
+      };
 
-      // Save URLs to Firestore
-      await _providerRepository.saveBusinessDoc(uid: uid, businessDoc: uploadedUrls);
+      await _providerRepository.saveBusinessDoc(uid: userId, businessDoc: docs);
 
-      MySnackBar.showSuccess(title: 'Documents uploaded successfully!');
-      // Get.offNamed(AppRouter.home); // Navigate to Home screen
-      Get.offNamed(AppRouter.navigation); // Navigate to Home screen
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Business Document saved successfully!');
+      Get.offAllNamed(AppRouter.navigation); // Navigate to next screen
     } catch (e) {
-      MySnackBar.showError(title: 'Error saving documents: $e');
+      MySnackBar.showError(title: 'Error saving business details');
+      print('Error saving business details: $e');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<String?> uploadFile(File? file, String docType) async {
+    if (file == null) return null;
+    try {
+      String fileName =
+          'providers/${FirebaseAuth.instance.currentUser!.uid}/businessDoc/$docType';
+      Reference storageRef = FirebaseStorage.instance.ref().child(fileName);
+      UploadTask uploadTask = storageRef.putFile(file);
+      TaskSnapshot snapshot = await uploadTask;
+      return await snapshot.ref.getDownloadURL();
+    } catch (e) {
+      MySnackBar.showError(title: 'Error uploading file: $e');
+      return null;
     }
   }
 }

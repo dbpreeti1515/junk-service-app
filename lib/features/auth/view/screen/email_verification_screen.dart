@@ -6,16 +6,15 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/validators/validators.dart';
-import '../../../business_management/view/screens/document_upload_screen.dart';
 import '../../controller/email_verification_controller.dart';
+import '../widgets/auth_button.dart';
 import '../widgets/custom_text_input.dart';
 
 class EmailVerificationScreen extends StatelessWidget {
   final EamilVerifactionScreenController controller =
-  Get.put(EamilVerifactionScreenController());
+      Get.put(EamilVerifactionScreenController());
 
   EmailVerificationScreen({super.key});
-
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +42,7 @@ class EmailVerificationScreen extends StatelessWidget {
                   SizedBox(height: AppSizer.vertical5),
                   MyTextPoppins(
                     text:
-                    "Please check your email for the verification link.\nClick on the link to verify your email address.",
+                        "Please check your email for the verification link.\nClick on the link to verify your email address.",
                     fontWeight: FontWeight.w500,
                   ),
                   SizedBox(height: height * 0.07),
@@ -67,16 +66,16 @@ class EmailVerificationScreen extends StatelessWidget {
         ),
         Obx(() => controller.isLoading.value
             ? Container(
-          width: width,
-          height: height,
-          color: Colors.black.withOpacity(0.5),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: AppColor.mainColor,
-              // strokeWidth: width * 0.0025,
-            ),
-          ),
-        )
+                width: width,
+                height: height,
+                color: Colors.black.withOpacity(0.5),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColor.mainColor,
+                    // strokeWidth: width * 0.0025,
+                  ),
+                ),
+              )
             : const SizedBox()),
       ],
     );

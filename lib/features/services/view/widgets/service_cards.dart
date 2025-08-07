@@ -7,6 +7,7 @@ class ServiceCard extends StatelessWidget {
   final String iconPath;
   final bool isSelected;
   final VoidCallback onTap;
+  final bool? isProfile ;
 
   const ServiceCard({
     super.key,
@@ -14,6 +15,7 @@ class ServiceCard extends StatelessWidget {
     required this.iconPath,
     required this.isSelected,
     required this.onTap,
+    this.isProfile = true,
   });
 
   @override
@@ -21,7 +23,7 @@ class ServiceCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: isSelected ? Colors.teal.withOpacity(0.1) : Colors.white,
           borderRadius: BorderRadius.circular(8),
@@ -50,16 +52,17 @@ class ServiceCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (isSelected)
-              Positioned(
-                top: 4,
-                right: 4,
-                child: SvgPicture.asset(
-                  'assets/icons/tick.svg', // Use tick icon from assets
-                  height: 20,
-                  // color: Colors.teal,
-                ),
-              ),
+            isSelected && isProfile == true
+                ? Positioned(
+                    top: 4,
+                    right: 4,
+                    child: SvgPicture.asset(
+                      'assets/icons/tick.svg', // Use tick icon from assets
+                      height: 20,
+                      // color: Colors.teal,
+                    ),
+                  )
+                : SizedBox()
           ],
         ),
       ),

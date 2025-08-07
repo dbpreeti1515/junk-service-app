@@ -33,9 +33,9 @@ class SignupController extends GetxController {
     isSigningUp.value = true;
 
     try {
-
       // Registering user
-      UserCredential userCredential = await _authRepo.registerWithEmailAndPassword(
+      UserCredential userCredential =
+          await _authRepo.registerWithEmailAndPassword(
         emailController.text.trim(),
         passwordController.text.trim(),
       );
@@ -61,32 +61,24 @@ class SignupController extends GetxController {
         // Get.offNamed(AppRouter.signIn);
         Get.offNamed(AppRouter.businessDetails);
 
-        // await FirebaseFirestore.instance
-        //     .collection('providers')
-        //     .doc(FirebaseAuth.instance.currentUser!.uid)
-        //     .update({
-        //   'isRegistered': true,
-        // });
+        MySnackBar.showSuccess(
+          title: 'Success',
+          message: 'Email Verification Completed',
+        );
+
+        await FirebaseFirestore.instance
+            .collection('providers')
+            .doc(FirebaseAuth.instance.currentUser!.uid)
+            .update({
+          'isRegistered': true,
+        });
       });
-
-
-      // MySnackBar.showSuccess(
-      //   title: 'Success',
-      //   message: 'Account created successfully!',
-      // );
-
-      MySnackBar.showSuccess(
-        title: 'Success',
-        message: 'Email Verification Completed',
-      );
-
-
     } catch (e) {
+      TLoggerHelper.error('Sign-Up Error', e);
       MySnackBar.showError(
         title: 'Error',
         message: e.toString(),
       );
-      TLoggerHelper.error('Sign-Up Error', e);
     } finally {
       isSigningUp.value = false;
     }
@@ -97,14 +89,19 @@ class SignupController extends GetxController {
     isGoogleSigningIn.value = true; // Start loading
 
     try {
-      await _authRepo.signInWithGoogle();
+      final userCredential = await _authRepo.signInWithGoogle();
 
-      MySnackBar.showSuccess(
-        title: 'Success',
-        message: 'Signed in with Google!',
-      );
+      if (userCredential == null) {
+        // User canceled sign-in; do nothing
+        return;
+      }
 
-      Get.offAllNamed(AppRouter.businessDetails);
+      // MySnackBar.showSuccess(
+      //   title: 'Success',
+      //   message: 'Signed in with Google!',
+      // );
+
+      // Get.offAllNamed(AppRouter.businessDetails);
     } catch (e) {
       MySnackBar.showError(
         title: 'Error',
@@ -115,6 +112,4 @@ class SignupController extends GetxController {
       isGoogleSigningIn.value = false;
     }
   }
-
-
 }

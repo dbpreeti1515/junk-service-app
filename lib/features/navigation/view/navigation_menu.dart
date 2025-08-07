@@ -19,11 +19,10 @@ class NavigationMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     // final width = MediaQuery.sizeOf(context).width;
     // final height = MediaQuery.sizeOf(context).height;
-    final controller =
-        Get.put(NavigationMenuController(preferredIndex: selectedIndex));
+    final controller =  Get.put(NavigationMenuController(preferredIndex: selectedIndex));
 
     return PopScope(
-      canPop: false,
+      canPop: true,
       child: Scaffold(
         // backgroundColor: AppColor.background,
         body: PageView(
@@ -100,5 +99,3 @@ class NavigationMenu extends StatelessWidget {
     );
   }
 }
-
-

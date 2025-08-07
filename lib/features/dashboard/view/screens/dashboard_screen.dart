@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
 import 'package:junk_removal_provider/features/dashboard/controller/dashboard_controller.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/constants/app_images.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
-// import '../../../../utils/components/bottom_nav/custom_bottom_nav.dart';
+import '../../../../controllers/current_user_controller.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../../bids/view/screen/applybids.dart';
 import '../widgets/bids_section.dart';
 import '../widgets/featured_job_card.dart';
 import '../widgets/info_cards.dart';
-import '../widgets/profile_completion_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -21,19 +25,24 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final DashboardController dashboardController =
       Get.put(DashboardController());
+  final CurrentUserController currentUserController =
+      Get.put(CurrentUserController());
+  final NotificationController notificationController =
+      Get.put(NotificationController());
 
   @override
   void initState() {
     super.initState();
-    dashboardController.fetchProvider(FirebaseAuth.instance.currentUser!.uid);
+    dashboardController.fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
   }
+
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    // final height = MediaQuery.of(context).size.height;
 
     return Obx(() {
+      var notificationCount = notificationController.notifications.length;
       var provider = dashboardController.providerModel.value;
       return Scaffold(
         backgroundColor: Colors.white,
@@ -44,24 +53,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                 provider?.businessInfo?.companyAddress ?? '123 Main Street',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
+              MyTextPoppins(
+                text: "${provider?.businessInfo?.companyName?.capitalize}",
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
               ),
               Row(
                 children: [
                   Text(
-                    'Dublin, Ireland',
+                    provider?.businessInfo?.companyAddress?.capitalize ??
+                        '123 Main Street',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       color: Colors.grey,
                     ),
                   ),
-                  Icon(Icons.arrow_drop_down, color: Colors.grey),
+                  // Icon(Icons.arrow_drop_down, color: Colors.grey),
                 ],
               ),
             ],
@@ -70,7 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Stack(
               children: [
                 IconButton(
-                  icon: SvgPicture.asset("assets/icons/bell_icon.svg"),
+                  icon: SvgPicture.asset(AppImages.bellIcon),
                   onPressed: () {
                     Get.toNamed(AppRouter.notification);
                   },
@@ -81,7 +89,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: CircleAvatar(
                     radius: 6,
                     backgroundColor: Colors.red,
-                    child: Text('2',
+                    child: Text(notificationCount.toString(),
                         style:
                             const TextStyle(fontSize: 8, color: Colors.white)),
                   ),
@@ -100,20 +108,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: InfoCards(
-                      title: 'Pending Bids\n',
-                      count: '0',
-                      color: Colors.orange.shade50,
-                      height: 120,
+                    child: InkWell(
+                      onTap: () {
+                        Get.to(ApplyBids());
+                      },
+                      child: InfoCards(
+                        title: 'Pending\nQuotes',
+                        count:
+                            dashboardController.pendingBidsCount.toString() ??  "",
+                        color: Colors.orange.shade50,
+                        height: 120,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: InfoCards(
-                      title: 'Jobs in Progress',
-                      count: '1',
-                      color: Colors.purple.shade50,
-                      height: 120,
+                    child: InkWell(
+                      onTap: () => Get.toNamed(AppRouter.myJobs),
+                      child: InfoCards(
+                        title: 'Jobs in\nProgress',
+                        count: (dashboardController.jobsInProgressCount).toString() ?? "",
+                        color: Colors.purple.shade50,
+                        height: 120,
+                      ),
                     ),
                   ),
                 ],
@@ -121,29 +138,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 16),
               InfoCards(
                 title: 'Total Earnings',
-                count: '\$1000',
+                count: '\$ ${provider?.totalEarn}',
                 color: Colors.lightBlue.shade50,
                 width: width,
               ),
 
               // Featured Job Card
               const SizedBox(height: 20),
-              GestureDetector(
-                onTap: () {
-                  Get.toNamed(AppRouter.placeBid);
-                },
-                child: const FeaturedJobCard(),
-              ),
-
+               FeaturedJobCard(),
               // Complete Profile Card
-              const ProfileCompletionCard(),
-
+              // const ProfileCompletionCard(),
               const SizedBox(height: 20),
-              const BidsSection(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Quotes',
+                      style: GoogleFonts.poppins(
+                          fontSize: 16, fontWeight: FontWeight.bold)),
+                  TextButton(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.bids);
+                    },
+                    child: Text("View All",
+                        style: TextStyle(
+                          color: AppColor.black,
+                          decoration: TextDecoration.underline,
+                        )),
+                  ),
+                ],
+              ),
+               BidsSection(),
             ],
           ),
         ),
-        // bottomNavigationBar: CustomBottomNavBar(),
       );
     });
   }
