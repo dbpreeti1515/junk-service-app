@@ -211,6 +211,7 @@ class AuthRepository {
     print("SIGN IN WITH GOOGLE --- Device Token: $deviceToken");
 
     try {
+
       await _googleSignIn.signOut();
       await _auth.signOut();
 
@@ -232,26 +233,25 @@ class AuthRepository {
       );
 
       // Sign in with Firebase
-      final UserCredential userCredential =
-          await _auth.signInWithCredential(credential);
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
       final User? user = userCredential.user;
 
       if (user == null) {
         print("user is null-----------------");
         return null;
       }
-      print("****************** USer ID: ${user.uid}");
 
-      DocumentReference userRef =
-          FirebaseFirestore.instance.collection('providers').doc(user.uid);
+      print("********Google********** USer ID: ${user.uid}");
+
+      DocumentReference userRef = FirebaseFirestore.instance.collection('providers').doc(user.uid);
       DocumentSnapshot userDoc = await userRef.get();
 
       if (userDoc.exists) {
         final bool status = userDoc['status'] ?? false;
         print('------> Existing User Status: $status');
 
-        List<String> existingTokens =
-            List<String>.from(userDoc['fcmTokens'] ?? []);
+        List<String> existingTokens = List<String>.from(
+            userDoc['fcmTokens'] ?? []);
 
         if (!existingTokens.contains(deviceToken)) {
           existingTokens.add(deviceToken);
@@ -288,7 +288,8 @@ class AuthRepository {
             Get.offAllNamed(AppRouter.businessDetails);
           }
           return userCredential; // User exists, return credential
-        } else {
+        }
+      } else {
           print('(((((((((((((((((((Creating new user in Firestore..');
           String formattedCreatedAt = AppUtils.formattedCreatedAt();
           // Create a new user in Firestore
@@ -314,7 +315,6 @@ class AuthRepository {
 
           return userCredential;
         }
-      }
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Google Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;
@@ -322,6 +322,7 @@ class AuthRepository {
       TLoggerHelper.error('Unknown Error during Google Sign-In', e);
       throw 'An unknown error occurred: $e';
     }
+    return null;
   }
 
   /// Deleting the fcm token

@@ -35,27 +35,33 @@ class AppUtils {
     return DateFormat('dd/MM/yyyy HH:mm:ss').format(DateTime.now());
   }
 
-
-  // Function to format Date from Timestamp
-  static String formatDateFromTimestamp(int timestamp, {String pattern = 'dd MMM yyyy'}) {
-    final DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    return DateFormat(pattern).format(date);
-  }
-
   // Function to format Time from Timestamp
-  static String formatTimeFromTimestamp(int timestamp, {String pattern = 'hh:mm a'}) {
-    final DateTime time = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    return DateFormat(pattern).format(time);
+  static String formatCustomTimestamp(String timestamp) {
+    try {
+      final inputFormat = DateFormat('dd/MM/yyyy HH:mm:ss');
+      final dateTime = inputFormat.parse(timestamp);
+
+      final outputFormat = DateFormat('MMMM dd, yyyy \'at\' hh:mm a');
+      return outputFormat.format(dateTime);
+    } catch (e) {
+      print('Error formatting date: $e');
+      return timestamp;
+    }
   }
 
   // Function to capitalize the first letter of a name (with or without surname)
   static String capitalizeName(String name, {String? surname}) {
     String formattedName = name.trim();
     if (formattedName.isNotEmpty) {
-      formattedName = '${formattedName[0].toUpperCase()}${formattedName.substring(1).toLowerCase()}';
+      formattedName =
+      '${formattedName[0].toUpperCase()}${formattedName.substring(1)
+          .toLowerCase()}';
     }
-    if (surname != null && surname.trim().isNotEmpty) {
-      final formattedSurname = '${surname.trim()[0].toUpperCase()}${surname.trim().substring(1).toLowerCase()}';
+    if (surname != null && surname
+        .trim()
+        .isNotEmpty) {
+      final formattedSurname = '${surname.trim()[0].toUpperCase()}${surname
+          .trim().substring(1).toLowerCase()}';
       return '$formattedName $formattedSurname';
     }
     return formattedName;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/business_management/contoller/business_details_controller.dart';
+import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
@@ -34,6 +35,12 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Spacer(),
+                MyTextPoppins(
+                text:
+                "Make sure to upload the correct documents otherwise you can lose your account access at d'clutter mega leads.",
+                maxLines: 3,
+              ),
+                SizedBox(height: AppSizer.vertical10,),
                 Obx(() {
                   return DocumentUploadField(
                     title: 'Business ID',
@@ -87,6 +94,7 @@ class _DocumentUploadScreenState extends State<DocumentUploadScreen> {
                         : AppColor.greyColor,
                   );
                 }),
+
                 const Spacer(),
               ],
             ),

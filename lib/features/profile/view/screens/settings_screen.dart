@@ -281,11 +281,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             "label": "Services Area Details",
             "route": AppRouter.update_services_area
           },
-          {
-            "iconPath": AppImages.bankIcon,
-            "label": "Bank Details",
-            "route": AppRouter.bankDetails
-          },
+          // Need to be discussed
+          // {
+          //   "iconPath": AppImages.bankIcon,
+          //   "label": "Bank Details",
+          //   "route": AppRouter.bankDetails
+          // },
           {
             "iconPath": AppImages.businessIcon,
             "label": "Transaction History",
@@ -329,26 +330,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           {
             "iconPath": AppImages.privacyPIcon,
             "label": "Privacy Policy",
-            "route": {
-              "title": "Privacy Policy",
-              "filePath": "assets/html/privacy_policy.html",
-            }
+            "route": AppRouter.privacyPolicy
           },
           {
             "iconPath": AppImages.tAndCIcon,
             "label": "Terms of Service",
-            "route": {
-              "title": "Terms and Conditions",
-              "filePath": "assets/html/terms_and_conditions.html",
-            }
+            "route": AppRouter.termsConditions
           },
           {
             "iconPath": AppImages.faqIcon,
             "label": "FAQs",
-            "route": {
-              "title": "FAQs",
-              "filePath": "assets/html/faq.html",
-            }
+            "route": AppRouter.faq
           },
         ],
       },

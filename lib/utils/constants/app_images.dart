@@ -92,4 +92,5 @@ class AppImages {
   static const tAndCIcon = 'assets/icons/t&c_icon.svg';
   static const faqIcon = 'assets/icons/faq_icon.svg';
   static const editIcon = 'assets/icons/edit.svg';
+  static const rightTick = 'assets/icons/right_tick.svg';
 }

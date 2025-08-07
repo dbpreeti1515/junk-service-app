@@ -25,12 +25,20 @@ class SplashController extends GetxController {
             .collection('providers')
             .doc(user.uid)
             .get();
+
+        // QuerySnapshot subCollection = await FirebaseFirestore.instance
+        //     .collection('providers')
+        //     .doc(user.uid)
+        //     .collection('payment_history')
+        //     .get();
+
         // log('User document: ${userDoc.data()}');
 
         // print('Provider doc exists: ${userDoc.data()}');
 
         if (userDoc.exists) {
-          // log('Provider doc exists: ${userDoc.data()}');
+          log('Provider doc exists: ${userDoc.data()}');
+          // log('Printing the subcollection data: ${subCollection.docs.map((e) => e.data()).toList()}');
           print("----- USER ID ---- ${userDoc.id}");
           // Check if the profileComplete field exists in Firestore
           bool status = userDoc['status'] ?? false;

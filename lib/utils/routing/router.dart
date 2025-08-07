@@ -23,7 +23,6 @@ import 'package:junk_removal_provider/features/settings/view/screens/bank_detail
 import 'package:junk_removal_provider/features/settings/view/screens/contact_us_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/feedback_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/notification_management.dart';
-import 'package:junk_removal_provider/features/settings/view/screens/privacy_policy.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/rating_review_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/transaction_history_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/update_business_details.dart';
@@ -33,6 +32,9 @@ import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
 import '../../features/navigation/view/navigation_menu.dart';
+import '../../features/profile/view/screens/faq_screen.dart';
+import '../../features/profile/view/screens/privacy_policy.dart';
+import '../../features/profile/view/screens/terms_conditions_screen.dart';
 import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
@@ -65,6 +67,7 @@ abstract class AppRouter {
   static const settings = '/settings';
   static const bidsheet = '/bidsheet';
   static const privacyPolicy = '/privacy-policy';
+  static const termsConditions = '/terms-conditions';
   static const aboutUs = '/about-us';
   static const contactUs = '/contact-us';
   static const faq = '/faq';
@@ -134,17 +137,13 @@ abstract class AppRouter {
     GetPage(name: notifyManagement, page: () => const NotificationManagement()),
     GetPage(name: chatScreen, page: () => const ChatScreen()),
     GetPage(
-        name: transactionhistory, page: () => const TransactionHistoryScreen()),
+        name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
     GetPage(name: feedback, page: () => FeedbackScreen()),
-    GetPage(
-      name: privacyPolicy,
-      page: () => PrivacyPolicy(
-        title: Get.parameters['title'] ?? 'Details',
-        filePath: Get.parameters['filePath'] ?? '',
-      ),
-    ),
+    GetPage(name: AppRouter.privacyPolicy, page: () => PrivacyPolicy()),
+    GetPage(name: AppRouter.termsConditions, page: () => TermsAndConditions()),
+    GetPage(name: AppRouter.faq, page: () => FaqScreen()),
     GetPage(
       name: AppRouter.addressPickUp,
       page: () {

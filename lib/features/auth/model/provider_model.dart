@@ -10,6 +10,7 @@ class ProviderModel {
     BusinessDoc? businessDoc,
     List<String>? fcmTokens,
     ServiceDetails? serviceDetails,
+    num? totalEarn,
   }) {
     _coordinates = coordinates;
     _isRegistered = isRegistered;
@@ -21,6 +22,7 @@ class ProviderModel {
     _fcmTokens = fcmTokens;
     _reviews = reviews;
     _serviceDetails = serviceDetails;
+    _totalEarn = totalEarn;
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -50,6 +52,7 @@ class ProviderModel {
     _serviceDetails = json['serviceDetails'] != null
         ? ServiceDetails.fromJson(json['serviceDetails'])
         : null;
+    _totalEarn = json['totalEarn'];
   }
   Coordinates? _coordinates;
   bool? _isRegistered;
@@ -61,6 +64,7 @@ class ProviderModel {
   List<String>? _fcmTokens;
   List<Reviews>? _reviews;
   ServiceDetails? _serviceDetails;
+  num? _totalEarn;
   ProviderModel copyWith({
     Coordinates? coordinates,
     bool? isRegistered,
@@ -72,6 +76,7 @@ class ProviderModel {
     List<String>? fcmTokens,
     List<Reviews>? reviews,
     ServiceDetails? serviceDetails,
+    num? totalEarn,
   }) =>
       ProviderModel(
         coordinates: coordinates ?? _coordinates,
@@ -84,6 +89,7 @@ class ProviderModel {
         businessDoc: businessDoc ?? _businessDoc,
         fcmTokens: fcmTokens ?? _fcmTokens,
         serviceDetails: serviceDetails ?? _serviceDetails,
+        totalEarn: totalEarn ?? _totalEarn,
       );
   Coordinates? get coordinates => _coordinates;
   bool? get isRegistered => _isRegistered;
@@ -95,6 +101,7 @@ class ProviderModel {
   List<String>? get fcmTokens => _fcmTokens;
   List<Reviews>? get reviews => _reviews;
   ServiceDetails? get serviceDetails => _serviceDetails;
+  num? get totalEarn => _totalEarn;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -123,6 +130,7 @@ class ProviderModel {
     if (_serviceDetails != null) {
       map['serviceDetails'] = _serviceDetails?.toJson();
     }
+    map['totalEarn'] = _totalEarn;
     return map;
   }
 }
@@ -704,13 +712,13 @@ class Sunday {
 
 class AuthInfo {
   AuthInfo({
-    // String? createdAt,
+    String? createdAt,
     String? contact,
     String? name,
     String? userId,
     String? email,
   }) {
-    // _createdAt = createdAt;
+    _createdAt = createdAt;
     _contact = contact;
     _name = name;
     _userId = userId;
@@ -718,13 +726,13 @@ class AuthInfo {
   }
 
   AuthInfo.fromJson(dynamic json) {
-    // _createdAt = json['createdAt'];
+    _createdAt = json['createdAt'];
     _contact = json['contact'];
     _name = json['name'];
     _userId = json['userId'];
     _email = json['email'];
   }
-  // String? _createdAt;
+  String? _createdAt;
   String? _contact;
   String? _name;
   String? _userId;
@@ -737,13 +745,13 @@ class AuthInfo {
     String? email,
   }) =>
       AuthInfo(
-        // createdAt: createdAt ?? _createdAt,
+        createdAt: createdAt ?? _createdAt,
         contact: contact ?? _contact,
         name: name ?? _name,
         userId: userId ?? _userId,
         email: email ?? _email,
       );
-  // String? get createdAt => _createdAt;
+  String? get createdAt => _createdAt;
   String? get contact => _contact;
   String? get name => _name;
   String? get userId => _userId;
@@ -751,7 +759,7 @@ class AuthInfo {
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
-    // map['createdAt'] = _createdAt;
+    map['createdAt'] = _createdAt;
     map['contact'] = _contact;
     map['name'] = _name;
     map['userId'] = _userId;

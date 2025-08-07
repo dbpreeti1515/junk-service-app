@@ -186,12 +186,16 @@ class ChatDetailController extends GetxController {
       );
 
       final tokens = oppositeUser.value?.fcmTokens ?? [];
+
+      if (tokens.isNotEmpty ) {
       for (String token in tokens) {
        await notificationController.sendPushNotification(
           token: token,
           title: '${currentUser.value?.authInfo?.name}',
           body: "Sent you a message",
+          isChat: true,
         );
+      }
       }
 
       if (result.isFailure) {

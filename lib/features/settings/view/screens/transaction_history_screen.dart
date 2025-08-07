@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bottom_sheet.dart';
+import '../../../../controllers/current_user_controller.dart';
+import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_sizes.dart';
+import '../../../../utils/constants/app_utils.dart';
+import '../../../auth/view/widgets/auth_button.dart';
+import '../../../bids/view/widgets/toggle_widget.dart';
+import '../../controller/transaction_history_controller.dart';
 
-class TransactionHistoryScreen extends StatefulWidget {
-  const TransactionHistoryScreen({super.key});
+class TransactionHistoryScreen extends StatelessWidget {
+  TransactionHistoryScreen({super.key});
+
+  final TransactionHistoryController controller =
+  Get.put(TransactionHistoryController());
+  final CurrentUserController currentUserController = Get.find();
 
   @override
-  State<TransactionHistoryScreen> createState() =>
-      _TransactionHistoryScreenState();
-}
-
-class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
-  int _selectedIndex = 0;
-
-  @override
-  Widget build(BuildContext context) { 
-    final width = MediaQuery.of(context).size.width;
-    // final height = MediaQuery.of(context).size.height;
-    return Scaffold( 
+  Widget build(BuildContext context) {
+    var user = currentUserController.providerModel.value;
+    return Scaffold(
       appBar: CustomAppBar(
         title: 'Transaction History',
         showBackButton: true,
@@ -28,24 +31,24 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         children: [
           // Custom Tab Bar Replacement
           Container(
-            margin: const EdgeInsets.all(16),
+            margin: const EdgeInsets.all(8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildOptionButton(
-                  context,
-                  label: 'Junk Removal',
-                  isSelected: _selectedIndex == 0,
-                  onTap: () => setState(() => _selectedIndex = 0),
-                ),
-                _buildOptionButton(
-                  context,
-                  label: 'Skip Hire',
-                  isSelected: _selectedIndex == 1,
-                  onTap: () => setState(() => _selectedIndex = 1),
-                ),
+                Obx(() {
+                  return ToggleWidget(
+                    isFirstOptionSelected: controller.showSkipDetails.value,
+                    onToggle: (value) =>
+                    controller.showSkipDetails.value = value,
+                    firstOptionText: 'Junk Removal',
+                    secondOptionText: 'Skip Hire',
+                  );
+                }),
               ],
             ),
+          ),
+          SizedBox(
+            height: 8,
           ),
           Column(
             children: [
@@ -53,18 +56,18 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: 'Total Earning: ',
-                      style: const TextStyle(
+                      text: 'Total Spent: ',
+                      style: GoogleFonts.poppins(
                         fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: AppColor.mainColor,
                       ),
                     ),
                     TextSpan(
-                      text: '€ 1200',
+                      text: '€ ${user?.totalEarn?.toStringAsFixed(2)}',
                       style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.normal,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                         color: Colors.black87,
                       ),
                     ),
@@ -73,105 +76,79 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               ),
             ],
           ),
-          Expanded(
-            child: _selectedIndex == 0
-                ? _buildJunkRemovalList()
-                : _buildSkipHireList(),
+          SizedBox(
+            height: 8,
           ),
-          ElevatedButton(
-            onPressed: () {
-              showModalBottomSheet(
+          Obx(() {
+            return Expanded(
+              child: controller.showSkipDetails.value
+                  ? _buildJunkRemovalList()
+                  : _buildSkipHireList(),
+            );
+          }),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: AuthButton(
+              text: 'Download PDF',
+              onPressed: () async {
+                showModalBottomSheet(
                   context: context,
-                  builder: (context) => CustomBottomSheet(
-                        title:
-                            'Your transaction history downloaded successfully!',
-                        autoClose: true,
-                      ));
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColor.mainColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(
-              'Download PDF',
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+                  builder: (contextt) => CustomBottomSheet(
+                    title: "Are you sure you want to download the PDF?",
+                    showButton: true,
+                    otherButtonText: "Cancel",
+                    buttonText: "Accept",
+                    onButtonPressed: () async {
+                      Navigator.pop(contextt);
+                      await controller.generatePDF();
+                    },
+                    showCrossButton: true,
+                    height: AppSizer.height * 0.25,
+                    autoClose: false,
+                  ),
+                );
+              },
             ),
           ),
+
           const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  // Option Button Builder
-  Widget _buildOptionButton(
-    BuildContext context, {
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        width: MediaQuery.of(context).size.width * 0.4,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColor.mainColor : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              spreadRadius: 2,
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: GoogleFonts.poppins(
-            color: isSelected ? Colors.white : Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-
   // Junk Removal List
   Widget _buildJunkRemovalList() {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: 10,
+    return controller.isLoading.value
+        ? const Center(child: CircularProgressIndicator())
+        : ListView.separated(
+      itemCount: controller.paymentHistory.length,
       itemBuilder: (context, index) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
-          child: ListTile(
-            title: Text(
-              "Household Junk Removal",
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              "September 21, 2024  at  08:45 PM",
-              style: GoogleFonts.poppins(color: Colors.grey, fontSize: 12),
-            ),
-            trailing: Text(
-              "€ 150",
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
+        var paymentInfo = controller.paymentHistory[index];
+        return ListTile(
+          title: MyTextPoppins(
+              text: paymentInfo.requestName ?? '',
+              fontSize: AppSizer.fontSize16,
+              fontWeight: FontWeight.w600),
+          subtitle: MyTextPoppins(
+              text: AppUtils.formatCustomTimestamp(
+                  paymentInfo.timestamp ?? ''),
+              color: Colors.grey,
+              fontSize: 12),
+          trailing: MyTextPoppins(
+            text: "€ ${paymentInfo.amountPaid}",
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
           ),
         );
       },
+      separatorBuilder: (_, __) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Divider(
+          color: AppColor.containerGreyBorder,
+          thickness: 0.5,
+        ),
+      ),
     );
   }
 

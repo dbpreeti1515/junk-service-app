@@ -103,9 +103,10 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
           await notificationController.sendPushNotification(
             token: token,
             title: 'New Bid Placed on ',
-            body:
-            'You have a new bid on your junk request from ${dashboardController
-                .providerModel.value?.businessInfo?.companyName}.',
+            body: 'You have a new bid on your junk request from a company.',
+            senderId: currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            sentBy: 'provider',
           );
         }
       } else {
@@ -131,8 +132,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
         "companyLogo": companyLogo,
         "providerId": providerId,
         // "notes": notes,
-        "skipRequestId":
-            skipRequestId, // Add junk request ID for provider tracking
+        "skipRequestId":  skipRequestId, // Add junk request ID for provider tracking
         "timestamp": formatedTimeStamp,
         "ratings": ratings,
         "compliments": totalRatings,

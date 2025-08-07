@@ -40,12 +40,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    // final height = MediaQuery.of(context).size.height;
 
     return Obx(() {
       var notificationCount = notificationController.notifications.length;
       var provider = dashboardController.providerModel.value;
-      // var businessHours = provider?.businessInfo?.businessHours ?? '';
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -56,8 +54,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               MyTextPoppins(
-                text: "${provider?.businessInfo?.companyName?.capitalize}" ??
-                    'Company Name',
+                text: "${provider?.businessInfo?.companyName?.capitalize}",
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: Colors.black,
@@ -141,7 +138,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 16),
               InfoCards(
                 title: 'Total Earnings',
-                count: '\$1000',
+                count: '\$ ${provider?.totalEarn}',
                 color: Colors.lightBlue.shade50,
                 width: width,
               ),

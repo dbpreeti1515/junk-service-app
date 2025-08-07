@@ -40,7 +40,12 @@ class _ApplyBidsState extends State<ApplyBids> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                ToggleWidget(controller: controller),
+                ToggleWidget( isFirstOptionSelected: controller.showSkipDetails.value,
+                  onToggle: (value) =>
+                  controller.showSkipDetails.value = value,
+                  firstOptionText: 'Junk Removal',
+                  secondOptionText: 'Skip Hire',
+                ),
               ],
             ),
           ),

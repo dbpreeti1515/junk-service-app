@@ -46,7 +46,15 @@ class _BidsScreenState extends State<BidsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                ToggleWidget(controller: controller),
+                Obx(() {
+                  return ToggleWidget(
+                    isFirstOptionSelected: controller.showSkipDetails.value,
+                    onToggle: (value) =>
+                        controller.showSkipDetails.value = value,
+                    firstOptionText: 'Junk Removal',
+                    secondOptionText: 'Skip Hire',
+                  );
+                }),
               ],
             ),
           ),
@@ -140,8 +148,8 @@ class _BidsScreenState extends State<BidsScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => PlaceBidScreen(
-                        bid: bid, bidedAmount: null,
-                        // addedNotes: null
+                      bid: bid, bidedAmount: null,
+                      // addedNotes: null
                     ),
                   ),
                 );
@@ -237,5 +245,3 @@ class _BidsScreenState extends State<BidsScreen> {
         });
   }
 }
-
-

@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:math' as math;
 import 'package:geocoding/geocoding.dart';
+import 'package:intl/intl.dart';
 
 class Utils {
   // Singleton
@@ -32,6 +33,25 @@ class Utils {
         c(lat1 * p) * c(lat2 * p) * (1 - c((lon2 - lon1) * p)) / 2;
 
     return 12742 * math.asin(math.sqrt(a));
+  }
+
+  String timeAgo(String isoDateString) {
+    final dateTime = DateTime.parse(isoDateString);
+    final now = DateTime.now();
+    final difference = now.difference(dateTime);
+
+    if (difference.inSeconds < 60) {
+      return 'Just now';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes} min ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours} hour${difference.inHours > 1 ? 's' : ''} ago';
+    } else if (difference.inDays == 1) {
+      return 'Yesterday';
+    } else {
+      // Show date if older than yesterday
+      return DateFormat('dd/MM/yyyy').format(dateTime);
+    }
   }
 
 }

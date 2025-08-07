@@ -587,43 +587,48 @@ class JobCard extends StatelessWidget {
             _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: SvgPicture.asset(AppImages.cancelIcon),
-                  label: Text(
-                    primaryButtonText,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColor.mainColor,
-                      fontWeight: FontWeight.w600,
+                // OutlinedButton.icon(
+                //   onPressed: () {
+                //
+                //   },
+                //   icon: SvgPicture.asset(AppImages.cancelIcon),
+                //   label: Text(
+                //     primaryButtonText,
+                //     style: GoogleFonts.poppins(
+                //       fontSize: 14,
+                //       color: AppColor.mainColor,
+                //       fontWeight: FontWeight.w600,
+                //     ),
+                //   ),
+                //   style: OutlinedButton.styleFrom(
+                //     side: BorderSide(color: AppColor.mainColor),
+                //     shape: RoundedRectangleBorder(
+                //       borderRadius: BorderRadius.circular(8),
+                //     ),
+                //   ),
+                // ),
+                // const Spacer(),
+                SizedBox(
+                  width: AppSizer.width * 0.86,
+                  height: 40,
+                  child: OutlinedButton.icon(
+                    onPressed: onComplete,
+                    icon: SvgPicture.asset(AppImages.tickIcon),
+                    label: Text(
+                      secondaryButtonText,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: AppColor.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppColor.mainColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton.icon(
-                  onPressed: onComplete,
-                  icon: SvgPicture.asset(AppImages.placeBidIcon),
-                  label: Text(
-                    secondaryButtonText,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColor.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColor.mainColor,
-                    side: BorderSide(color: AppColor.mainColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColor.mainColor,
+                      side: BorderSide(color: AppColor.mainColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
