@@ -30,6 +30,7 @@ class AppImages {
   static const acceptBidIcon = 'assets/icons/accept_bid.svg';
   static const attachmentIcon = 'assets/icons/attachment_icon.svg';
   static const atticIcon = 'assets/icons/attic.svg';
+  static const accountSettingsIcon = 'assets/icons/account_settings.svg';
   static const bellIcon = 'assets/icons/bell_icon.svg';
   static const bidsIcon = 'assets/icons/bids_icon.svg';
   static const bidsSelectedIcon = 'assets/icons/bids_selected.svg';
@@ -75,7 +76,7 @@ class AppImages {
   static const starOutlinedIcon = 'assets/icons/star_outlined.svg';
   static const successIcon = 'assets/icons/success_icon.svg';
   static const serviceArea = 'assets/icons/service_area.svg';
-  static const tickIcon = 'assets/icons/tick.svg';
+  static const tickIcon = 'assets/icons/tick_bg.svg';
   static const truckNotifyIcon = 'assets/icons/truck_notify.svg';
   static const vehicleIcon = 'assets/icons/vehicle.svg';
 
@@ -92,5 +93,5 @@ class AppImages {
   static const tAndCIcon = 'assets/icons/t&c_icon.svg';
   static const faqIcon = 'assets/icons/faq_icon.svg';
   static const editIcon = 'assets/icons/edit.svg';
-  static const rightTick = 'assets/icons/right_tick.svg';
+  static const rightTick = 'assets/icons/tick.svg';
 }

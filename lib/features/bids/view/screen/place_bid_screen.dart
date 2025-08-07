@@ -674,7 +674,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
         children: [
           MyTextPoppins(text: "$title :", fontSize: 14),
           Text(
-            "\$${value.toStringAsFixed(2)}",
+            "€${value.toStringAsFixed(2)}",
             style: TextStyle(
                 fontSize: 14,
                 fontWeight: isBold ? FontWeight.bold : FontWeight.normal),

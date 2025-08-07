@@ -614,7 +614,7 @@ class JobCard extends StatelessWidget {
                   height: 40,
                   child: OutlinedButton.icon(
                     onPressed: onComplete,
-                    icon: SvgPicture.asset(AppImages.tickIcon),
+                    icon: SvgPicture.asset(AppImages.rightTick),
                     label: Text(
                       secondaryButtonText,
                       style: GoogleFonts.poppins(

@@ -19,6 +19,7 @@ import 'package:junk_removal_provider/features/profile/view/screens/profile_mana
 import 'package:junk_removal_provider/features/profile/view/screens/settings_screen.dart';
 import 'package:junk_removal_provider/features/service_details/view/service_detail_screen.dart';
 import 'package:junk_removal_provider/features/services/view/screens/my_services_screen.dart';
+import 'package:junk_removal_provider/features/settings/view/screens/account_settings_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/bank_details.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/contact_us_screen.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/feedback_screen.dart';
@@ -80,6 +81,7 @@ abstract class AppRouter {
   static const rating = "/rating-review";
   static const feedback = "/feedback";
   static const addressPickUp = "/address-pickup";
+  static const accountSettings = "/account-settings";
 
 // GetX Route Configuration
   static final List<GetPage> routes = [
@@ -144,6 +146,7 @@ abstract class AppRouter {
     GetPage(name: AppRouter.privacyPolicy, page: () => PrivacyPolicy()),
     GetPage(name: AppRouter.termsConditions, page: () => TermsAndConditions()),
     GetPage(name: AppRouter.faq, page: () => FaqScreen()),
+    GetPage(name: AppRouter.accountSettings, page: () => const AccountSettingsScreen()),
     GetPage(
       name: AppRouter.addressPickUp,
       page: () {
