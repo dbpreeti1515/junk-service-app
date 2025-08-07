@@ -464,6 +464,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                           color: Colors.grey,
                         ),
                         prefixText: "€ ",
+                        prefixStyle: TextStyle(color: Colors.black),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -632,39 +633,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 
-  Widget _buildInputField(String label, String hintText,
-      TextEditingController controller, bool readOnly) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "$label :",
-            style:
-                GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          SizedBox(height: 8),
-          TextField(
-            controller: controller,
-            readOnly: readOnly,
-            maxLines: 3,
-            decoration: InputDecoration(
-              hintText: hintText,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizer.inputFieldRadius),
-                borderSide: BorderSide(color: AppColor.containerGreyBorder),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColor.mainColor),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget buildInfoTile(String title, double value, {bool isBold = false}) {
     return Padding(
