@@ -138,7 +138,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 16),
               InfoCards(
                 title: 'Total Earnings',
-                count: '\$ ${provider?.totalEarn}',
+                count: '€ ${provider?.totalEarn}',
                 color: Colors.lightBlue.shade50,
                 width: width,
               ),

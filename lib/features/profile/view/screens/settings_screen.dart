@@ -322,6 +322,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             "label": "Give us feedback",
             "route": AppRouter.feedback
           },
+          {
+            "iconPath": AppImages.accountSettingsIcon,
+            "label": "Account Settings",
+            "route": AppRouter.accountSettings
+          },
         ],
       },
       {
