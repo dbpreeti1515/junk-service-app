@@ -318,3 +318,5 @@ class BidScreenController extends GetxController {
 //     }).toList();
 //   });
 // }
+
+

@@ -12,6 +12,7 @@ import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen
 import 'package:junk_removal_provider/features/bids/view/widgets/bid_place_bottom_sheet.dart';
 import 'package:junk_removal_provider/features/chat_module/view/screens/chat_screen.dart';
 import 'package:junk_removal_provider/features/dashboard/view/screens/dashboard_screen.dart';
+import 'package:junk_removal_provider/features/jobs/view/screens/edit_bid_price_screen.dart';
 import 'package:junk_removal_provider/features/jobs/view/screens/jobs_screen.dart';
 import 'package:junk_removal_provider/features/notification/view/notification_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
@@ -65,6 +66,7 @@ abstract class AppRouter {
   static const message = '/messages';
   static const placeBid = '/place-bid';
   static const placedSkipBid = '/place-skip-bid';
+  static const editBid = '/edit-bid';
   static const settings = '/settings';
   static const bidsheet = '/bidsheet';
   static const privacyPolicy = '/privacy-policy';
@@ -129,6 +131,13 @@ abstract class AppRouter {
       page: () => PlacedSkipBid(
         skip: Get.arguments['skip'] as SkipModelClass,
         // addedNotes: Get.arguments['addedNotes'] as String?,
+        bidedAmount: Get.arguments['bidedAmount'] as String?,
+      ),
+    ),
+    GetPage(
+      name: editBid,
+      page: () => EditBidPriceScreen(
+        jobs: Get.arguments['jobs'] as MyJobsModel,
         bidedAmount: Get.arguments['bidedAmount'] as String?,
       ),
     ),

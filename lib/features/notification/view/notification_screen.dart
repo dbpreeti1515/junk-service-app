@@ -87,7 +87,7 @@ class NotificationItem extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.only(bottom: height * 0.02),
-      padding: EdgeInsets.all(width * 0.04),
+      padding: EdgeInsets.fromLTRB(width * 0.035, height * 0.015, width * 0.02, height * 0.015),
       decoration: BoxDecoration(
         color: Colors.blue.shade50,
         borderRadius: BorderRadius.circular(10),

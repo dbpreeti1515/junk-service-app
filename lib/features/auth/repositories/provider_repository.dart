@@ -43,6 +43,7 @@ class ProviderRepository {
           'isRegistered': false,
           'status': false,
           'fcmTokens': [deviceToken],
+          'totalEarn': 0.0,
         }, SetOptions(merge: true));
       }
       print('!!! Provider Auth Info Saved');

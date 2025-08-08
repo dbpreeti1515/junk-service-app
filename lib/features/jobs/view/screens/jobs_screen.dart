@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
 import 'package:junk_removal_provider/features/bids/view/widgets/toggle_widget.dart';
 import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
+import 'package:junk_removal_provider/features/jobs/view/screens/edit_bid_price_screen.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bottom_sheet.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
@@ -117,12 +119,23 @@ class _JobsScreenState extends State<JobsScreen> {
         }).toList();
 
         if (acceptedBids.isEmpty) {
-          return const Center(
-            child: MyTextPoppins(
-                text: "No Accepted Requests Found",
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey),
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.trash_circle_fill,
+                  size: 50,
+                  color: Colors.grey,
+                ),
+                MyTextPoppins(
+                  text: "No Accepted Requests Found",
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
           );
         }
 
@@ -150,12 +163,11 @@ class _JobsScreenState extends State<JobsScreen> {
               description: job.description?.capitalizeFirst ?? 'No Description',
               date: job.serviceDate ?? 'Unknown Date',
               price: "€${job.acceptedBid?.bidAmount}",
-              primaryButtonText: 'Cancel',
+              primaryButtonText: 'Edit Price',
               secondaryButtonText: 'Job Complete',
               secondaryButtonIconPath: 'assets/icons/place_bid.svg',
               onComplete: () {
-                print(
-                    '....in my jobs JOB COMPLETED button pressed');
+                print(  '....in my jobs JOB COMPLETED button pressed');
                 showModalBottomSheet(
                   context: context,
                   builder: (contextt) => CustomBottomSheet(
@@ -167,8 +179,6 @@ class _JobsScreenState extends State<JobsScreen> {
                     onButtonPressed: () async {
                       Navigator.pop(contextt);
                       print('.....job bottom sheet button pressed for accept');
-
-
                     },
                     showCrossButton: true,
                     height: AppSizer.height * 0.33,
@@ -176,6 +186,19 @@ class _JobsScreenState extends State<JobsScreen> {
                   ),
                 );
               },
+
+              // On Edit press
+                onSecondButtonPress: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => EditBidPriceScreen(
+                        jobs: job, bidedAmount: job.acceptedBid?.bidAmount,
+                        // addedNotes: null
+                      ),
+                    ),
+                  );
+                }
             );
           },
         );
@@ -236,12 +259,23 @@ class _JobsScreenState extends State<JobsScreen> {
           }).toList();
 
           if (acceptedBids.isEmpty) {
-            return const Center(
-              child: MyTextPoppins(
-                  text: "No Accepted Requests Found",
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey),
+            return  Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    CupertinoIcons.trash_circle_fill,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                  MyTextPoppins(
+                    text: "No Accepted Requests Found",
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
             );
           }
 
@@ -259,7 +293,7 @@ class _JobsScreenState extends State<JobsScreen> {
                   itemBuilder: (context, index) {
                     final skipData = acceptedBids[index];
 
-                    var notes = acceptedBids[index].acceptedBid?["notes"];
+                    // var notes = acceptedBids[index].acceptedBid?["notes"];
                     var bidAmount =
                         acceptedBids[index].acceptedBid?["bidAmount"];
                     return GestureDetector(
@@ -300,6 +334,7 @@ class _JobsScreenState extends State<JobsScreen> {
                                 );
                               });
                         },
+                        onSecondButtonPress: (){},
                       ),
                     );
                   },

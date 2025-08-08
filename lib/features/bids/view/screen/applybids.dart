@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
@@ -30,7 +31,7 @@ class _ApplyBidsState extends State<ApplyBids> {
     return Scaffold(
       appBar: CustomAppBar(
         title: "Applied Quotes",
-        showBackButton: false,
+        showBackButton: true,
       ),
       body: Column(
         children: [
@@ -40,11 +41,14 @@ class _ApplyBidsState extends State<ApplyBids> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                ToggleWidget( isFirstOptionSelected: controller.showSkipDetails.value,
-                  onToggle: (value) =>
-                  controller.showSkipDetails.value = value,
-                  firstOptionText: 'Junk Removal',
-                  secondOptionText: 'Skip Hire',
+                Obx(() {
+                    return ToggleWidget(
+                      isFirstOptionSelected: controller.showSkipDetails.value,
+                      onToggle: (value) => controller.showSkipDetails.value = value,
+                      firstOptionText: 'Junk Removal',
+                      secondOptionText: 'Skip Hire',
+                    );
+                  }
                 ),
               ],
             ),
@@ -75,7 +79,24 @@ class _ApplyBidsState extends State<ApplyBids> {
           return const Center(child: CircularProgressIndicator());
         }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Center(child: Text("No Junk Removal Requests Found"));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.trash_circle_fill,
+                  size: 50,
+                  color: Colors.grey,
+                ),
+                MyTextPoppins(
+                  text: "No Quotes Placed Yet",
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          );
         }
 
         List<BidModelClass> junkRequests = snapshot.data!.docs
@@ -113,7 +134,24 @@ class _ApplyBidsState extends State<ApplyBids> {
         }).toList();
 
         if (providerBids.isEmpty) {
-          return const Center(child: Text("No bids placed yet."));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.trash_circle_fill,
+                  size: 50,
+                  color: Colors.grey,
+                ),
+                MyTextPoppins(
+                  text: "No Quotes Placed Yet",
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          );
         }
 
         return ListView.builder(
@@ -220,10 +258,23 @@ class _ApplyBidsState extends State<ApplyBids> {
 
           if (providerBids.isEmpty) {
             return Center(
-                child: MyTextPoppins(
-              text: "No bids placed yet.",
-              fontSize: AppSizer.fontSize14,
-            ));
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    CupertinoIcons.trash_circle_fill,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                  MyTextPoppins(
+                    text: "No Skip Quotes Placed Yet",
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
+            );
           }
 
           return ListView.builder(

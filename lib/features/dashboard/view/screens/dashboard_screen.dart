@@ -11,6 +11,8 @@ import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../bids/view/screen/applybids.dart';
+import '../../../navigation/controller/navigation_controller.dart';
+import '../../../navigation/view/navigation_menu.dart';
 import '../widgets/bids_section.dart';
 import '../widgets/featured_job_card.dart';
 import '../widgets/info_cards.dart';
@@ -33,9 +35,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    dashboardController.fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
+    dashboardController
+        .fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +117,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: InfoCards(
                         title: 'Pending\nQuotes',
                         count:
-                            dashboardController.pendingBidsCount.toString() ??  "",
+                            dashboardController.pendingBidsCount.toString() ??
+                                "",
                         color: Colors.orange.shade50,
                         height: 120,
                       ),
@@ -124,10 +127,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: InkWell(
-                      onTap: () => Get.toNamed(AppRouter.myJobs),
+                      onTap: () {
+                        Get.delete<NavigationMenuController>();
+                        Get.to(() => NavigationMenu(selectedIndex: 2));
+                      },
                       child: InfoCards(
                         title: 'Jobs in\nProgress',
-                        count: (dashboardController.jobsInProgressCount).toString() ?? "",
+                        count: (dashboardController.jobsInProgressCount)
+                                .toString() ??
+                            "",
                         color: Colors.purple.shade50,
                         height: 120,
                       ),
@@ -145,9 +153,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               // Featured Job Card
               const SizedBox(height: 20),
-               FeaturedJobCard(),
-              // Complete Profile Card
-              // const ProfileCompletionCard(),
+              FeaturedJobCard(),
+
               const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -157,7 +164,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           fontSize: 16, fontWeight: FontWeight.bold)),
                   TextButton(
                     onPressed: () {
-                      Get.toNamed(AppRouter.bids);
+                      Get.delete<NavigationMenuController>();
+                      Get.to(() => NavigationMenu(selectedIndex: 1));
                     },
                     child: Text("View All",
                         style: TextStyle(
@@ -167,7 +175,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ],
               ),
-               BidsSection(),
+              BidsSection(),
             ],
           ),
         ),

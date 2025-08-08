@@ -28,8 +28,7 @@ class PlaceBidScreen extends StatefulWidget {
   final String? bidedAmount;
 
   // ✅ Use named parameters
-  PlaceBidScreen(
-      {super.key, required this.bid, this.bidedAmount}); //this.addedNotes
+  PlaceBidScreen({super.key, required this.bid, this.bidedAmount}); //this.addedNotes
 //
   final homeScreenController = DashboardController.instance;
 
@@ -58,7 +57,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
   @override
   void initState() {
     // notesController.text = widget.addedNotes ?? "";
-    controller.bidAmountController.text = widget.bidedAmount ?? "";
+    // controller.bidAmountController.text = widget.bidedAmount ?? "";
+    controller.setInitialBidAmount(widget.bidedAmount ?? "");
     super.initState();
   }
 
@@ -439,9 +439,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // _buildText("Your share :", "€96.65"),
-                      // _buildText("D-Clutter share :", "€25.57"),
-                      // _buildText("Credit card fees :", "€2.78"),
                       Obx(() => buildInfoTile(
                           "Company Share", controller.companyShare.value)),
                       Obx(() => buildInfoTile(
@@ -652,3 +649,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 }
+
+
+

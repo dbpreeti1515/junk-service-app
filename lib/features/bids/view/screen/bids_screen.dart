@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
@@ -132,7 +133,24 @@ class _BidsScreenState extends State<BidsScreen> {
           );
         }
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text("No Junk Removal Requests Found"));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.trash_circle_fill,
+                  size: 50,
+                  color: Colors.grey,
+                ),
+                MyTextPoppins(
+                  text: "No Junk requests available",
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          );
         }
 
         var filteredBids = snapshot.data ?? [];
@@ -175,6 +193,8 @@ class _BidsScreenState extends State<BidsScreen> {
                     ),
                   );
                 },
+
+                onPressCancel: (){},
               ),
             );
           },
@@ -202,7 +222,24 @@ class _BidsScreenState extends State<BidsScreen> {
             );
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text("No Skip Hire Requests Found"));
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    CupertinoIcons.trash_circle_fill,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                  MyTextPoppins(
+                    text: "No Skip requests available",
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
+            );
           }
 
           var filteredBids = snapshot.data ?? [];
@@ -238,6 +275,9 @@ class _BidsScreenState extends State<BidsScreen> {
                         // addedNotes: null,
                         bidedAmount: null));
                   },
+
+                  // on pressing cancel button
+                    onPressCancel: () {}
                 ),
               );
             },
