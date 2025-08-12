@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:junk_removal_provider/utils/constants/app_images.dart';
 
 class ServiceCard extends StatelessWidget {
   final String title;
@@ -57,7 +58,7 @@ class ServiceCard extends StatelessWidget {
                     top: 4,
                     right: 4,
                     child: SvgPicture.asset(
-                      'assets/icons/tick.svg', // Use tick icon from assets
+                      AppImages.tickIcon, // Use tick icon from assets
                       height: 20,
                       // color: Colors.teal,
                     ),

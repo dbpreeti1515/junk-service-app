@@ -25,8 +25,9 @@ import '../../../navigation/view/navigation_menu.dart';
 class EditBidPriceScreen extends StatefulWidget {
   final MyJobsModel jobs;
   final String? bidedAmount;
+  final bool? isFromCompleted;
 
-  EditBidPriceScreen({super.key, required this.jobs, this.bidedAmount});
+  EditBidPriceScreen({super.key, required this.jobs, this.bidedAmount, this.isFromCompleted});
   final homeScreenController = DashboardController.instance;
 
   @override
@@ -38,6 +39,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
   final PageController _pageController = PageController();
   final CurrentUserController currentUserController =
       Get.put(CurrentUserController());
+  final NotificationController notificationController = Get.put(NotificationController());
 
   var isLoading = false.obs;
 
@@ -63,7 +65,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
     return totalRating / reviewsList.length;
   }
 
-  Future<void> placeBid(BuildContext context) async {
+  Future<void> editBidPrice(BuildContext context) async {
     try {
       final dashboardController = Get.find<DashboardController>();
 
@@ -82,11 +84,35 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
           .collection("junk_requests")
           .doc(junkRequestId);
 
-      DocumentReference myJobsRef =
-          FirebaseFirestore.instance.collection("my_jobs").doc(junkRequestId);
 
       DocumentSnapshot snapshot = await junkRequestRef.get();
-      DocumentSnapshot jobSnapshot = await myJobsRef.get();
+
+      // TO SEND NOTIFICATION OF EDIT PRICE ----
+      String oppositeUserId = snapshot.get('userId');
+
+      print('oppositeUserId ----------- $oppositeUserId');
+      await currentUserController.fetchUserById(oppositeUserId);
+      final oppData = currentUserController.userModel.value;
+
+      print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
+
+      if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
+        print("-------- Notification condition met, sending notification");
+        for (var token in oppData.fcmTokens ?? []) {
+          await notificationController.sendPushNotification(
+            token: token,
+            title: 'Quote Amount Changed!',
+            body: 'Have a look at the quote amount changed by provider on ${widget.jobs.junkType}',
+            senderId: currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            sentBy: 'provider',
+          );
+        }
+      } else {
+        print("-------- Notification condition not met");
+      }
+
+      // ----------------------------
 
       // Provider Info
       var providerModel = dashboardController.providerModel.value;
@@ -100,9 +126,9 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
       double ratings = _calculateAverageRating(providerModel?.reviews ?? []);
       double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0;
 
-      print("------ RATINGS ${ratings}");
+      print("------ RATINGS $ratings");
 
-      Map<String, dynamic> newBid = {
+      Map<String, dynamic> updatedBidData  = {
         "bidAmount": bidAmount,
         "bidStatus": "Pending",
         "companyName": companyName,
@@ -115,54 +141,37 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
         "compliments": totalRatings,
       };
 
-      if (snapshot.exists && jobSnapshot.exists) {
+      if (snapshot.exists) {
         await junkRequestRef.update({
           "acceptedBid.bidAmount": bidAmount,
           "acceptedBid.timestamp": formattedTimestamp,
         });
 
-        await myJobsRef.update({
-          "acceptedBid.bidAmount": bidAmount,
-          "acceptedBid.timestamp": formattedTimestamp,
-        });
-
         // Start to change logic from here
-        DocumentReference providerRef = FirebaseFirestore.instance.collection("providers").doc(providerId);
+        DocumentReference providerAcceptedBidRef = FirebaseFirestore.instance
+            .collection("providers")
+            .doc(providerId)
+            .collection("acceptedBids")
+            .doc(junkRequestId);
 
-        DocumentSnapshot providerSnapshot = await providerRef.get();
-        List<dynamic> acceptedBids = [];
+        DocumentSnapshot providerBidSnapshot = await providerAcceptedBidRef.get();
 
-        if (providerSnapshot.exists) {
-          var providerData =
-              providerSnapshot.data() as Map<String, dynamic>? ?? {};
-          if (providerData.containsKey('acceptedBids')) {
-            print("yes condition is working -<<<<< providerData.containsKey('acceptedBids') >>>>---");
-            acceptedBids = List.from(providerData['acceptedBids']);
-          }
-        }
 
-        // Check if bid already exists in provider's document
-        int existingProviderBidIndex = acceptedBids.indexWhere(
-          (bid) => bid['junkRequestId'] == junkRequestId,
-        );
-
-        if (existingProviderBidIndex != -1) {
-          acceptedBids[existingProviderBidIndex]['bidAmount'] = bidAmount;
-          acceptedBids[existingProviderBidIndex]['timestamp'] =
-              formattedTimestamp;
+        if (providerBidSnapshot.exists) {
+          // Just update bidAmount and timestamp
+          await providerAcceptedBidRef.update({
+            "bidAmount": bidAmount,
+            "timestamp": formattedTimestamp,
+          });
         } else {
-          acceptedBids.add(newBid);
+          // Create if it doesn't exist
+          await providerAcceptedBidRef.set(updatedBidData);
         }
 
-        // Update provider's document with applied bids
-        await providerRef.update({
-          "acceptedBids": acceptedBids,
-        });
-
-      // till here
         MySnackBar.showSuccess(
-            title: "Success",
-            message: "Your bid has been updated successfully.");
+          title: "Success",
+          message: "Your bid has been updated successfully.",
+        );
       } else {
         MySnackBar.showError(
           title: "Error",
@@ -171,10 +180,6 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
         return;
       }
 
-
-      // Future.delayed(Duration(seconds: 1), () {
-      //   Get.back();
-      // });
     } catch (e, stack) {
       MySnackBar.showError(
         title: "Error",
@@ -193,7 +198,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
       Scaffold(
         backgroundColor: Colors.white,
         appBar: CustomAppBar(
-          title: 'Edit Quote Price',
+          title: widget.isFromCompleted == true ? "${bid.junkType}" :  'Edit Quote Price',
           showBackButton: true,
         ),
         body: SingleChildScrollView(
@@ -314,7 +319,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
               SizedBox(height: height * 0.015),
 
               // Bid Amount
-              Row(
+              widget.isFromCompleted == true ? SizedBox.shrink() : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(
@@ -351,10 +356,10 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: height * 0.03),
+              widget.isFromCompleted == true ? SizedBox.shrink() :   SizedBox(height: height * 0.03),
 
               // Action Buttons
-              Row(
+              widget.isFromCompleted == true ? SizedBox.shrink() :   Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   OutlinedButton.icon(
@@ -379,7 +384,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
                   OutlinedButton.icon(
                     onPressed: () async {
                       isLoading.value = true;
-                      await placeBid(context);
+                      await editBidPrice(context);
                       isLoading.value = false;
                     },
                     icon: SvgPicture.asset('assets/icons/place_bid.svg'),

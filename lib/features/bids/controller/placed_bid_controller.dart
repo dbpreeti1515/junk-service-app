@@ -2,12 +2,26 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../controllers/current_user_controller.dart';
+import '../../../data/notification/controller/notification_controller.dart';
+import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/constants/app_utils.dart';
+import '../../auth/model/provider_model.dart';
+import '../../dashboard/controller/dashboard_controller.dart';
+import '../../navigation/controller/navigation_controller.dart';
+import '../../navigation/view/navigation_menu.dart';
+
 class PlacedBidController extends GetxController {
   final TextEditingController bidAmountController = TextEditingController();
+  final CurrentUserController currentUserController =   Get.find();
+  final NotificationController notificationController = Get.put(NotificationController());
 
   RxDouble companyShare = 0.0.obs;
   RxDouble creditCardFee = 0.0.obs;
   RxDouble yourShare = 0.0.obs;
+
+
+  var isLoading = false.obs;
 
   double companySharePercentage =
   0.0; // final double companySharePercentage = 15.0;  // Company share (15%)
@@ -48,6 +62,166 @@ class PlacedBidController extends GetxController {
   void setInitialBidAmount(String bidAmount) {
     bidAmountController.text = bidAmount;
     calculateShares(bidAmount);
+  }
+
+
+  // PLACE BID FLOW
+  double _calculateAverageRating(List<Reviews> reviewsList) {
+    if (reviewsList.isEmpty) return 0.0;
+    double totalRating = 0;
+    for (var review in reviewsList) {
+      totalRating += review.rating ?? 0;
+    }
+    return totalRating / reviewsList.length;
+  }
+
+  Future<void> placeBid(BuildContext context, String junkRequestId, String junkType) async {
+    try {
+      isLoading.value = true;
+      final dashboardController = Get.find<DashboardController>();
+
+      if (dashboardController.providerModel.value == null) {
+        MySnackBar.showError(
+          title: "Error",
+          message: "Provider data not found!",
+        );
+
+        return;
+      }
+
+      String bidAmount = bidAmountController.text.trim();
+      // String notes = notesController.text.trim();
+
+      if (bidAmount.isEmpty) {
+        MySnackBar.showWarning(
+          title: "Error",
+          message: "Bid amount cannot be empty!",
+        );
+        return;
+      }
+
+      DocumentReference junkRequestRef = FirebaseFirestore.instance
+          .collection("junk_requests")
+          .doc(junkRequestId);
+
+      DocumentSnapshot snapshot = await junkRequestRef.get();
+
+      String oppositeUserId = snapshot.get('userId');
+
+      print('oppositeUserId ----------- $oppositeUserId');
+      await currentUserController.fetchUserById(oppositeUserId);
+      final oppData = currentUserController.userModel.value;
+
+      print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
+
+      if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
+        print("-------- Notification condition met, sending notification");
+        for (var token in oppData.fcmTokens ?? []) {
+          await notificationController.sendPushNotification(
+            token: token,
+            title: 'New Bid Placed on $junkType',
+            body: 'You have a new bid on your junk request from a company.',
+            senderId: currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            sentBy: 'provider',
+          );
+        }
+      } else {
+        print("-------- Notification condition not met");
+      }
+
+      // Provider Info
+      var providerModel = dashboardController.providerModel.value;
+
+      String formattedTimestamp = AppUtils.formattedCreatedAt();
+
+      String providerId = providerModel?.authInfo?.userId ?? "";
+      String companyName = providerModel?.businessInfo?.companyName ?? "";
+      String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
+      double ratings = _calculateAverageRating(providerModel?.reviews ?? []);
+      double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0;
+
+      print("------ RATINGS ${ratings}");
+
+      Map<String, dynamic> newBid = {
+        "bidAmount": bidAmount,
+        "bidStatus": "Pending",
+        "companyName": companyName,
+        "companyLogo": companyLogo,
+        "providerId": providerId,
+        // "notes": notes,
+        "junkRequestId": junkRequestId,
+        "timestamp": formattedTimestamp,
+        "ratings": ratings,
+        "compliments": totalRatings,
+      };
+
+      if (snapshot.exists) {
+        List<dynamic> placedBids = [];
+
+        var data = snapshot.data() as Map<String, dynamic>? ?? {};
+        if (data.containsKey('placedBids')) {
+          placedBids = List.from(data['placedBids']);
+        }
+        // print("I am printinf provider id : $providerId ________________________________");
+        int existingBidIndex = placedBids.indexWhere(
+              (bid) => bid['providerId'] == providerId,
+        );
+
+        if (existingBidIndex != -1) {
+          placedBids[existingBidIndex] = newBid;
+        } else {
+          placedBids.add(newBid);
+        }
+
+        // Update junk request with new bid
+        await junkRequestRef
+            .set({"placedBids": placedBids}, SetOptions(merge: true));
+
+        // ✅ Save bid in provider's document
+        DocumentReference appliedBidRef = FirebaseFirestore.instance
+            .collection("providers")
+            .doc(providerId)
+            .collection("appliedBids")
+            .doc(junkRequestId);
+
+
+        await appliedBidRef.set(newBid, SetOptions(merge: true));
+
+
+        MySnackBar.showSuccess(
+          title: "Success",
+          message: existingBidIndex != -1
+              ? "Your bid has been updated successfully."
+              : "Your bid has been placed successfully.",
+        );
+
+        Get.back();
+      } else {
+        MySnackBar.showError(
+          title: "Error",
+          message: "The junk request does not exist.",
+        );
+        return;
+      }
+
+      MySnackBar.showSuccess(
+          title: 'Success', message: 'Bid placed successfully.');
+
+      Get.delete<NavigationMenuController>();
+      Get.to(() => NavigationMenu(selectedIndex: 1));
+
+      // Show confirmation bottom sheet
+      // showBidPlacedBottomSheet(context);
+    } catch (e, stack) {
+      MySnackBar.showError(
+        title: "Error",
+        message: "Failed to place the bid. Please try again.",
+      );
+      print("Error placing bid: $e ----- STACKTRACE $stack");
+    } finally{
+      isLoading.value = false;
+    }
   }
 
   @override

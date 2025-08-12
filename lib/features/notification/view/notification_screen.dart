@@ -30,37 +30,37 @@ class _NotificationScreenState extends State<NotificationScreen> {
         appBar: CustomAppBar(title: 'Notifications'),
         body: notificationController.notifications.isEmpty
             ? Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(
-                CupertinoIcons.bell_slash,
-                color: Colors.grey,
-                size: width * 0.1,
-              ),
-              MyTextPoppins(
-                text: "No notifications found",
-                fontWeight: FontWeight.w600,
-                fontSize: height * 0.02,
-              ),
-            ],
-          ),
-        )
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(
+                      CupertinoIcons.bell_slash,
+                      color: Colors.grey,
+                      size: width * 0.1,
+                    ),
+                    MyTextPoppins(
+                      text: "No notifications found",
+                      fontWeight: FontWeight.w600,
+                      fontSize: height * 0.02,
+                    ),
+                  ],
+                ),
+              )
             : ListView.builder(
-            padding: EdgeInsets.symmetric(
-                horizontal: width * 0.04, vertical: height * 0.02),
-            itemCount: notificationController.notifications.length,
-            itemBuilder: (context, index) {
-              var notification =
-              notificationController.notifications[index];
-              return NotificationItem(
-                icon: AppImages.notificationIcon,
-                heading: "${notification.title}" ?? '',
-                description: notification.message ?? '',
-                time: Utils().timeAgo(notification.createdAt ?? ''),
-              );
-            }),
+                padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.04, vertical: height * 0.02),
+                itemCount: notificationController.notifications.length,
+                itemBuilder: (context, index) {
+                  var notification =
+                      notificationController.notifications[index];
+                  return NotificationItem(
+                    icon: AppImages.notificationIcon,
+                    heading: "${notification.title}" ?? '',
+                    description: notification.message ?? '',
+                    time: Utils().timeAgo(notification.createdAt ?? ''),
+                  );
+                }),
       );
     });
   }
@@ -87,7 +87,8 @@ class NotificationItem extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.only(bottom: height * 0.02),
-      padding: EdgeInsets.fromLTRB(width * 0.035, height * 0.015, width * 0.02, height * 0.015),
+      padding: EdgeInsets.fromLTRB(
+          width * 0.035, height * 0.015, width * 0.02, height * 0.015),
       decoration: BoxDecoration(
         color: Colors.blue.shade50,
         borderRadius: BorderRadius.circular(10),
@@ -98,7 +99,13 @@ class NotificationItem extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(icon, color: Colors.blue, width: width * 0.055),
+              Column(
+                children: [
+                  SizedBox(height: height * 0.01),
+                  SvgPicture.asset(icon,
+                      color: Colors.blue, width: width * 0.055),
+                ],
+              ),
               SizedBox(width: width * 0.02),
               SizedBox(
                 width: width * 0.6,

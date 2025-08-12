@@ -58,12 +58,12 @@ class BidScreenController extends GetxController {
               false;
         });
 
-        bool alreadyBid =
-            bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
+        bool alreadyBid =  bid.placedBids.any((b) => b['providerId'] == providerId) ?? false;
         bool bidAccepted = bid.acceptedBid != null &&
             bid.acceptedBid!['providerId'] != null &&
             bid.acceptedBid!['providerId'] != providerId;
         bool bidStatusAccepted = bid.status?.toLowerCase() == "accepted";
+        bool bidCompleted = bid.status?.toLowerCase() == "completed";
 
         // print('Already Bid: $alreadyBid');
 
@@ -84,7 +84,8 @@ class BidScreenController extends GetxController {
         return matchesRoutingKey &&
             !alreadyBid &&
             !bidAccepted &&
-            !bidStatusAccepted;
+            !bidStatusAccepted &&
+            !bidCompleted;
       }).toList();
     });
   }

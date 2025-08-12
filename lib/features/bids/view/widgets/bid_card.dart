@@ -542,6 +542,7 @@ class JobCard extends StatelessWidget {
   final bool isSkip;
   final VoidCallback onComplete;
   final VoidCallback onSecondButtonPress;
+  final bool isCompleted;
 
   const JobCard({
     super.key,
@@ -557,7 +558,8 @@ class JobCard extends StatelessWidget {
     this.isSkip = false,
     this.price,
     required this.onComplete,
-    required this.onSecondButtonPress
+    required this.onSecondButtonPress,
+    this.isCompleted = false
   });
 
   @override
@@ -612,7 +614,29 @@ class JobCard extends StatelessWidget {
                 : _buildLabelText('Description : ', description ?? ''),
             _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
-            Row(
+          isCompleted ? SizedBox(
+            width: AppSizer.width * 0.9,
+            height: 40,
+            child: OutlinedButton.icon(
+              onPressed: () {},
+              icon: SvgPicture.asset(AppImages.tickIcon),
+              label: Text(
+                "Job Completed",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: AppColor.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColor.mainColor,
+                side: BorderSide(color: AppColor.mainColor),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ) :  Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 OutlinedButton.icon(

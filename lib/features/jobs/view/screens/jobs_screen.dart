@@ -12,6 +12,7 @@ import 'package:junk_removal_provider/utils/components/bottom_sheets/custom_bott
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
+import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_shimmer.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../bids/model/skip_model_class.dart';
@@ -32,53 +33,67 @@ class _JobsScreenState extends State<JobsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "My Jobs",
-        showBackButton: false,
-      ),
-      body: Column(
-        children: [
-          // Custom Tab Bar Replacement
-          Container(
-            margin: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-            Obx(() {
-                return ToggleWidget(
-                isFirstOptionSelected: controller.showSkipDetails.value,
-                  onToggle: (value) =>
-                  controller.showSkipDetails.value = value,
-                  firstOptionText: 'Junk Removal',
-                  secondOptionText: 'Skip Hire',
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: CustomAppBar(
+            title: "My Jobs",
+            showBackButton: false,
+          ),
+          body: Column(
+            children: [
+              // Custom Tab Bar Replacement
+              Container(
+                margin: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                Obx(() {
+                    return ToggleWidget(
+                    isFirstOptionSelected: controller.showSkipDetails.value,
+                      onToggle: (value) =>
+                      controller.showSkipDetails.value = value,
+                      firstOptionText: 'Junk Removal',
+                      secondOptionText: 'Skip Hire',
+                    );
+                  }
+                ) ,
+                  ],
+                ),
+              ),
+              Obx(() {
+                return Expanded(
+                  child: controller.showSkipDetails.value
+                      ? _buildJunkRemovalList()
+                      : _buildSkipHireList(),
                 );
-              }
-            ) ,
-              ],
+              })
+            ],
+          ),
+        ),
+        Obx(() => controller.isLoading.value
+            ? Container(
+          width: AppSizer.width,
+          height: AppSizer.height,
+          color: Colors.black.withOpacity(0.5),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: AppColor.mainColor,
             ),
           ),
-          Obx(() {
-            return Expanded(
-              child: controller.showSkipDetails.value
-                  ? _buildJunkRemovalList()
-                  : _buildSkipHireList(),
-            );
-          })
-        ],
-      ),
+        )
+            : const SizedBox()),
+      ],
     );
   }
 
   // Junk Removal List
   Widget _buildJunkRemovalList() {
     final dashboardController = Get.find<DashboardController>();
-    String providerId =
-        dashboardController.providerModel.value?.authInfo?.userId ?? "";
+    String providerId =  dashboardController.providerModel.value?.authInfo?.userId ?? "";
 
     return StreamBuilder<QuerySnapshot>(
-      stream:
-          FirebaseFirestore.instance.collection('junk_requests').snapshots(),
+      stream: FirebaseFirestore.instance.collection('junk_requests').snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return ListView.builder(
@@ -94,13 +109,29 @@ class _JobsScreenState extends State<JobsScreen> {
           );
         }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Center(child: Text("No Junk Removal Requests Found"));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  CupertinoIcons.archivebox_fill,
+                  size: 50,
+                  color: Colors.grey,
+                ),
+                MyTextPoppins(
+                  text: "No Junk Removal Requests Found",
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          );
         }
 
         List<MyJobsModel> junkRequests = snapshot.data!.docs
             .map((doc) {
-              final Map<String, dynamic>? data =
-                  doc.data() as Map<String, dynamic>?;
+              final Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
               if (data == null) return null;
               return MyJobsModel.fromJson(data);
@@ -111,9 +142,9 @@ class _JobsScreenState extends State<JobsScreen> {
         // ✅ Filter only accepted bids where the logged-in provider is assigned
         List<MyJobsModel> acceptedBids = junkRequests.where((junkRequest) {
           if (junkRequest.acceptedBid != null) {
-            String? acceptedProviderId = junkRequest
-                .acceptedBid!.providerId; // Accessing property correctly
-            return acceptedProviderId == providerId;
+            String? acceptedProviderId = junkRequest.acceptedBid!.providerId; // Accessing property correctly
+            bool isStatusCompleted = junkRequest.status?.toLowerCase() == 'completed';
+            return acceptedProviderId == providerId && !isStatusCompleted;
           }
           return false;
         }).toList();
@@ -155,7 +186,12 @@ class _JobsScreenState extends State<JobsScreen> {
             //   return SizedBox(); // No bid found for this provider
             // }
 
+            bool isCompleted = job.markedCompleted?.contains(providerId) ?? false;
+
             return JobCard(
+
+              isCompleted: isCompleted,
+
               iconPath: 'assets/icons/furniture_icon.svg',
               title: job.junkType?.capitalize ?? 'Unknown Junk',
               customerName: job.userName?.capitalize ?? 'Unknown User',
@@ -179,6 +215,7 @@ class _JobsScreenState extends State<JobsScreen> {
                     onButtonPressed: () async {
                       Navigator.pop(contextt);
                       print('.....job bottom sheet button pressed for accept');
+                      controller.markJobAsCompleted(job.junkRequestId ?? '');
                     },
                     showCrossButton: true,
                     height: AppSizer.height * 0.33,
@@ -234,7 +271,24 @@ class _JobsScreenState extends State<JobsScreen> {
             );
           }
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text("No Junk Removal Requests Found"));
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    CupertinoIcons.bin_xmark_fill,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                  MyTextPoppins(
+                    text: "No Skip Hire Requests Found",
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
+            );
           }
 
           List<SkipModelClass> junkRequests = snapshot.data!.docs
@@ -342,3 +396,5 @@ class _JobsScreenState extends State<JobsScreen> {
         });
   }
 }
+
+

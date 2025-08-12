@@ -63,12 +63,12 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       if (_controller.companyNameController.value.text
                           .trim()
                           .isEmpty) {
-                        return 'Full name is required';
+                        return 'Name is required';
                       } else if (_controller.companyNameController.value.text
                               .trim()
                               .length <
                           3) {
-                        return 'Full name must be at least 3 characters long';
+                        return 'Name must be at least 3 characters long';
                       }
                       return null;
                     },
@@ -87,12 +87,12 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       if (_controller.descriptionController.value.text
                           .trim()
                           .isEmpty) {
-                        return 'Full name is required';
+                        return 'Data is required';
                       } else if (_controller.descriptionController.value.text
                               .trim()
                               .length <
-                          3) {
-                        return 'Full name must be at least 3 characters long';
+                          10) {
+                        return 'Data must be at least 10 characters long';
                       }
                       return null;
                     },
@@ -168,12 +168,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       if (_controller.addressController.value.text
                           .trim()
                           .isEmpty) {
-                        return 'Full name is required';
-                      } else if (_controller.addressController.value.text
-                              .trim()
-                              .length <
-                          3) {
-                        return 'Full name must be at least 3 characters long';
+                        return 'Address is required';
                       }
                       return null;
                     },
@@ -192,12 +187,12 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       if (_controller.eircodeController.value.text
                           .trim()
                           .isEmpty) {
-                        return 'Full name is required'; //
+                        return 'Data is required'; //
                       } else if (_controller.eircodeController.value.text
                               .trim()
                               .length <
-                          3) {
-                        return 'Full name must be at least 3 characters long';
+                          5) {
+                        return 'Enter Valid Data';
                       }
                       return null;
                     },
@@ -241,12 +236,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       if (_controller.phoneNumberController.value.text
                           .trim()
                           .isEmpty) {
-                        return 'Full name is required';
-                      } else if (_controller.phoneNumberController.value.text
-                              .trim()
-                              .length <
-                          3) {
-                        return 'Full name must be at least 3 characters long';
+                        return 'Business Phone Number is required';
                       }
                       return null;
                     },
@@ -268,12 +258,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       if (_controller.emailController.value.text
                           .trim()
                           .isEmpty) {
-                        return 'Full name is required';
-                      } else if (_controller.emailController.value.text
-                              .trim()
-                              .length <
-                          3) {
-                        return 'Full name must be at least 3 characters long';
+                        return 'Email is required';
                       }
                       return null;
                     },

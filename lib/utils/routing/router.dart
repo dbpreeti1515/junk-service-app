@@ -37,6 +37,7 @@ import '../../features/navigation/view/navigation_menu.dart';
 import '../../features/profile/view/screens/faq_screen.dart';
 import '../../features/profile/view/screens/privacy_policy.dart';
 import '../../features/profile/view/screens/terms_conditions_screen.dart';
+import '../../features/settings/view/screens/my_completed_jobs.dart';
 import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
@@ -81,6 +82,7 @@ abstract class AppRouter {
   static const transactionhistory = "/transaction-history";
   static const chatScreen = "/chat-screen";
   static const rating = "/rating-review";
+  static const myCompletedJobs = "/my-Completed-Jobs";
   static const feedback = "/feedback";
   static const addressPickUp = "/address-pickup";
   static const accountSettings = "/account-settings";
@@ -150,6 +152,7 @@ abstract class AppRouter {
     GetPage(
         name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
+    GetPage(name: myCompletedJobs, page: () => MyCompletedJobs()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
     GetPage(name: feedback, page: () => FeedbackScreen()),
     GetPage(name: AppRouter.privacyPolicy, page: () => PrivacyPolicy()),

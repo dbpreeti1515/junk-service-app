@@ -33,7 +33,7 @@ class CmsController extends GetxController {
           case 'Privacy Policy':
             privacyPolicy.value = data['description'] ?? '';
             break;
-          case 'Terms and Conditions':
+          case 'Terms and Conditions Provider':
             termsAndConditions.value = data['description'] ?? '';
             break;
           case 'FAQ':

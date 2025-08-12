@@ -28,7 +28,8 @@ class PlaceBidScreen extends StatefulWidget {
   final String? bidedAmount;
 
   // ✅ Use named parameters
-  PlaceBidScreen({super.key, required this.bid, this.bidedAmount}); //this.addedNotes
+  PlaceBidScreen(
+      {super.key, required this.bid, this.bidedAmount}); //this.addedNotes
 //
   final homeScreenController = DashboardController.instance;
 
@@ -38,15 +39,7 @@ class PlaceBidScreen extends StatefulWidget {
 
 class _PlaceBidScreenState extends State<PlaceBidScreen> {
   final PlacedBidController controller = Get.put(PlacedBidController());
-  // TextEditingController notesController = TextEditingController();
   final PageController _pageController = PageController();
-  final NotificationController notificationController =
-      Get.put(NotificationController());
-
-  final CurrentUserController currentUserController =
-      Get.put(CurrentUserController());
-
-  var isLoading = false.obs;
 
   @override
   void dispose() {
@@ -60,181 +53,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     // controller.bidAmountController.text = widget.bidedAmount ?? "";
     controller.setInitialBidAmount(widget.bidedAmount ?? "");
     super.initState();
-  }
-
-  double _calculateAverageRating(List<Reviews> reviewsList) {
-    if (reviewsList.isEmpty) return 0.0;
-    double totalRating = 0;
-    for (var review in reviewsList) {
-      totalRating += review.rating ?? 0;
-    }
-    return totalRating / reviewsList.length;
-  }
-
-  Future<void> placeBid(BuildContext context) async {
-    try {
-      final dashboardController = Get.find<DashboardController>();
-
-      if (dashboardController.providerModel.value == null) {
-        MySnackBar.showError(
-          title: "Error",
-          message: "Provider data not found!",
-        );
-
-        return;
-      }
-
-      String bidAmount = controller.bidAmountController.text.trim();
-      // String notes = notesController.text.trim();
-
-      if (bidAmount.isEmpty) {
-        MySnackBar.showWarning(
-          title: "Error",
-          message: "Bid amount cannot be empty!",
-        );
-        return;
-      }
-
-      String junkRequestId = widget.bid.junkRequestId.toString();
-      DocumentReference junkRequestRef = FirebaseFirestore.instance
-          .collection("junk_requests")
-          .doc(junkRequestId);
-
-      DocumentSnapshot snapshot = await junkRequestRef.get();
-
-      String oppositeUserId = snapshot.get('userId');
-
-      print('oppositeUserId ----------- $oppositeUserId');
-      await currentUserController.fetchUserById(oppositeUserId);
-      final oppData = currentUserController.userModel.value;
-
-      print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
-
-      if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
-        print("-------- Notification condition met, sending notification");
-        for (var token in oppData.fcmTokens ?? []) {
-          await notificationController.sendPushNotification(
-            token: token,
-            title: 'New Bid Placed on ${widget.bid.junkType}',
-            body: 'You have a new bid on your junk request from a company.',
-            senderId: currentUserController.providerModel.value?.authInfo?.userId,
-            receiverId: [oppositeUserId],
-            sentBy: 'provider',
-          );
-        }
-      } else {
-        print("-------- Notification condition not met");
-      }
-
-      // Provider Info
-      var providerModel = dashboardController.providerModel.value;
-
-      String formattedTimestamp = AppUtils.formattedCreatedAt();
-
-      String providerId = providerModel?.authInfo?.userId ?? "";
-      String companyName = providerModel?.businessInfo?.companyName ?? "";
-      String companyLogo = providerModel?.businessInfo?.companyLogo ?? "";
-      double ratings = _calculateAverageRating(providerModel?.reviews ?? []);
-      double totalRatings = providerModel?.reviews?.length.toDouble() ?? 0.0;
-
-      print("------ RATINGS ${ratings}");
-
-      Map<String, dynamic> newBid = {
-        "bidAmount": bidAmount,
-        "bidStatus": "Pending",
-        "companyName": companyName,
-        "companyLogo": companyLogo,
-        "providerId": providerId,
-        // "notes": notes,
-        "junkRequestId": junkRequestId,
-        "timestamp": formattedTimestamp,
-        "ratings": ratings,
-        "compliments": totalRatings,
-      };
-
-      if (snapshot.exists) {
-        List<dynamic> placedBids = [];
-
-        var data = snapshot.data() as Map<String, dynamic>? ?? {};
-        if (data.containsKey('placedBids')) {
-          placedBids = List.from(data['placedBids']);
-        }
-        // print("I am printinf provider id : $providerId ________________________________");
-        int existingBidIndex = placedBids.indexWhere(
-          (bid) => bid['providerId'] == providerId,
-        );
-
-        if (existingBidIndex != -1) {
-          placedBids[existingBidIndex] = newBid;
-        } else {
-          placedBids.add(newBid);
-        }
-
-        // Update junk request with new bid
-        await junkRequestRef
-            .set({"placedBids": placedBids}, SetOptions(merge: true));
-
-        // ✅ Save bid in provider's document
-        DocumentReference providerRef =
-            FirebaseFirestore.instance.collection("providers").doc(providerId);
-
-        DocumentSnapshot providerSnapshot = await providerRef.get();
-        List<dynamic> appliedBids = [];
-
-        if (providerSnapshot.exists) {
-          var providerData =
-              providerSnapshot.data() as Map<String, dynamic>? ?? {};
-          if (providerData.containsKey('appliedBids')) {
-            appliedBids = List.from(providerData['appliedBids']);
-          }
-        }
-
-        // Check if bid already exists in provider's document
-        int existingProviderBidIndex = appliedBids.indexWhere(
-          (bid) => bid['junkRequestId'] == junkRequestId,
-        );
-
-        if (existingProviderBidIndex != -1) {
-          appliedBids[existingProviderBidIndex] =
-              newBid; // Update bid in provider collection
-        } else {
-          appliedBids.add(newBid);
-        }
-
-        // Update provider's document with applied bids
-        await providerRef
-            .set({"appliedBids": appliedBids}, SetOptions(merge: true));
-
-        MySnackBar.showSuccess(
-          title: "Success",
-          message: existingBidIndex != -1
-              ? "Your bid has been updated successfully."
-              : "Your bid has been placed successfully.",
-        );
-        Get.back();
-      } else {
-        MySnackBar.showError(
-          title: "Error",
-          message: "The junk request does not exist.",
-        );
-        return;
-      }
-
-      MySnackBar.showSuccess(
-          title: 'Success', message: 'Bid placed successfully.');
-
-      Get.delete<NavigationMenuController>();
-      Get.to(() => NavigationMenu(selectedIndex: 1));
-
-      // Show confirmation bottom sheet
-      // showBidPlacedBottomSheet(context);
-    } catch (e, stack) {
-      MySnackBar.showError(
-        title: "Error",
-        message: "Failed to place the bid. Please try again.",
-      );
-      print("Error placing bid: $e ----- STACKTRACE $stack");
-    }
   }
 
   // void showBidPlacedBottomSheet(BuildContext context) {
@@ -448,26 +266,42 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                           isBold: true)),
                     ],
                   ),
-                  SizedBox(
-                    width: width * 0.4,
-                    child: TextField(
-                      controller: controller.bidAmountController,
-                      // readOnly: widget.addedNotes != null,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: "Enter your Quote",
-                        hintStyle: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: Colors.grey,
+                  widget.bidedAmount == null
+                      ? SizedBox(
+                          width: width * 0.4,
+                          child: TextField(
+                            controller: controller.bidAmountController,
+                            // readOnly: widget.addedNotes != null,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              hintText: "Enter your Quote",
+                              hintStyle: GoogleFonts.poppins(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                              prefixText: "€ ",
+                              prefixStyle: TextStyle(color: Colors.black),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Container(
+                          width: width * 0.4,
+                          height: height * 0.05,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.black),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Center(
+                            child: MyTextPoppins(
+                              text: "€ ${widget.bidedAmount}",
+                              fontSize: 14,
+                              color: Colors.black,
+                            ),
+                          ),
                         ),
-                        prefixText: "€ ",
-                        prefixStyle: TextStyle(color: Colors.black),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
               SizedBox(height: height * 0.03),
@@ -498,9 +332,10 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                         const SizedBox(width: 30),
                         OutlinedButton.icon(
                           onPressed: () async {
-                            isLoading.value = true;
-                            await placeBid(context);
-                            isLoading.value = false;
+                            await controller.placeBid(
+                                context,
+                                bid.junkRequestId ?? '',
+                                bid.junkType ?? 'your request');
                           },
                           icon: SvgPicture.asset('assets/icons/place_bid.svg'),
                           label: Text(
@@ -527,7 +362,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
           ),
         ),
       ),
-      Obx(() => isLoading.value
+      Obx(() => controller.isLoading.value
           ? Container(
               width: width,
               height: height,
@@ -630,7 +465,6 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 
-
   Widget buildInfoTile(String title, double value, {bool isBold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -649,6 +483,3 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
     );
   }
 }
-
-
-
