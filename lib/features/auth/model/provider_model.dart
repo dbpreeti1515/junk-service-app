@@ -11,6 +11,7 @@ class ProviderModel {
     List<String>? fcmTokens,
     ServiceDetails? serviceDetails,
     num? totalEarn,
+    String? serviceType,
   }) {
     _coordinates = coordinates;
     _isRegistered = isRegistered;
@@ -23,6 +24,7 @@ class ProviderModel {
     _reviews = reviews;
     _serviceDetails = serviceDetails;
     _totalEarn = totalEarn;
+    _serviceType = serviceType;
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -53,6 +55,7 @@ class ProviderModel {
         ? ServiceDetails.fromJson(json['serviceDetails'])
         : null;
     _totalEarn = json['totalEarn'];
+    _serviceType = json['serviceType'];
   }
   Coordinates? _coordinates;
   bool? _isRegistered;
@@ -65,6 +68,7 @@ class ProviderModel {
   List<Reviews>? _reviews;
   ServiceDetails? _serviceDetails;
   num? _totalEarn;
+  String? _serviceType;
   ProviderModel copyWith({
     Coordinates? coordinates,
     bool? isRegistered,
@@ -77,6 +81,7 @@ class ProviderModel {
     List<Reviews>? reviews,
     ServiceDetails? serviceDetails,
     num? totalEarn,
+    String? serviceType,
   }) =>
       ProviderModel(
         coordinates: coordinates ?? _coordinates,
@@ -90,6 +95,7 @@ class ProviderModel {
         fcmTokens: fcmTokens ?? _fcmTokens,
         serviceDetails: serviceDetails ?? _serviceDetails,
         totalEarn: totalEarn ?? _totalEarn,
+        serviceType: serviceType ?? _serviceType,
       );
   Coordinates? get coordinates => _coordinates;
   bool? get isRegistered => _isRegistered;
@@ -102,6 +108,7 @@ class ProviderModel {
   List<Reviews>? get reviews => _reviews;
   ServiceDetails? get serviceDetails => _serviceDetails;
   num? get totalEarn => _totalEarn;
+  String? get serviceType => _serviceType;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -131,6 +138,7 @@ class ProviderModel {
       map['serviceDetails'] = _serviceDetails?.toJson();
     }
     map['totalEarn'] = _totalEarn;
+    map['serviceType'] = _serviceType;
     return map;
   }
 }

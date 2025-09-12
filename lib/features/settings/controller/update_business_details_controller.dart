@@ -8,9 +8,7 @@ import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
-import '../../../utils/components/snackbar/my_snackbar.dart';
-import '../../../utils/constants/app_sizes.dart';
-import '../../../utils/routing/router.dart';
+import '../../../utils/components/snackbar/my_snackbar.dart'; 
 import '../../../utils/utils.dart';
 import '../../auth/controller/address_pickup_controller.dart';
 import '../../auth/repositories/provider_repository.dart';
@@ -40,6 +38,8 @@ class UpdateBusinessDetailsController extends GetxController {
 
   var insuranceIdFile = Rxn<File>();
   var insuranceIdUrl = ''.obs;
+
+  var selectedService = ''.obs;
 
   var wasteCollectionPermitFile = Rxn<File>();
   var wasteCollectionPermitUrl = ''.obs;
@@ -95,6 +95,12 @@ class UpdateBusinessDetailsController extends GetxController {
     businessHours[day]![field] = time;
     businessHours.refresh();
   }
+
+      // setting services
+  void setService(String value) {
+  selectedService.value = value;
+}
+
 
   Future<void> pickTime(BuildContext context, String day, String field) async {
     TimeOfDay? pickedTime = await showTimePicker(
@@ -173,11 +179,11 @@ class UpdateBusinessDetailsController extends GetxController {
         'companyLogo': companyLogoUrl.value,
       };
 
-      Map<String, dynamic> coordinates = {
-        'latitude': location.latitude,
-        'longitude': location.longitude,
-        'city': place.locality ?? '',
-      };
+      // Map<String, dynamic> coordinates = {
+      //   'latitude': location.latitude,
+      //   'longitude': location.longitude,
+      //   'city': place.locality ?? '',
+      // };
 
       Map<String, dynamic> businessDoc = {
         'businessId': businessIdUrl.value.isNotEmpty
@@ -192,7 +198,10 @@ class UpdateBusinessDetailsController extends GetxController {
       // await _providerRepository.saveBusinessInfo(
       //     uid: uid, businessInfo: businessInfo, coordinates: coordinates);
       await _providerRepository.saveBusinessInfo(
-          uid: uid, businessInfo: businessInfo);
+          uid: uid,
+          businessInfo: businessInfo,
+          serviceType: selectedService.value,
+          );
 
       await _providerRepository.saveBusinessDoc(
           uid: uid, businessDoc: businessDoc);

@@ -1,17 +1,11 @@
-import 'dart:io';
-
+import 'dart:io'; 
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
+import 'package:flutter/material.dart'; 
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
-import 'package:junk_removal_provider/utils/components/snackbar/app_snackbar.dart';
-import 'package:junk_removal_provider/utils/utils.dart';
+import 'package:image_picker/image_picker.dart'; 
 import '../../../utils/components/snackbar/my_snackbar.dart';
-import '../../../utils/routing/router.dart';
-import '../../auth/controller/address_pickup_controller.dart';
+import '../../../utils/routing/router.dart'; 
 import '../../auth/repositories/provider_repository.dart';
 
 class BusinessDetailsController extends GetxController {
@@ -30,6 +24,8 @@ class BusinessDetailsController extends GetxController {
   var phoneError = ''.obs;
   var emailError = ''.obs;
 
+  var selectedService = "".obs;
+
   // /// LAT & LONG
   // var latitude = ''.obs;
   // var longitude = ''.obs;
@@ -47,6 +43,11 @@ class BusinessDetailsController extends GetxController {
     super.onInit();
     fieldListener();
   }
+
+    // setting services
+  void setService(String value) {
+  selectedService.value = value;
+}
 
   // it is listing to all the fields
   void fieldListener() {
@@ -79,6 +80,7 @@ class BusinessDetailsController extends GetxController {
         validateEir(eircodeController.text) &&
         validatePhone(phoneNumberController.text) &&
         validateEmail(emailController.text) &&
+        selectedService.value.isNotEmpty &&
         isAnyDayOpen;
   }
 
@@ -157,7 +159,6 @@ class BusinessDetailsController extends GetxController {
 
       String? logoUrl = await _uploadLogoToStorage();
 
-
       // Getting Coordinates from address
       // final location = await Utils.getAddressCordinates(address.value.trim());
       // final placemarks = await placemarkFromCoordinates(location.latitude, location.longitude);
@@ -185,10 +186,10 @@ class BusinessDetailsController extends GetxController {
       // };
 
       await _providerRepository.saveBusinessInfo(
-          uid: uid,
-          businessInfo: businessInfo,
+        uid: uid,
+        businessInfo: businessInfo,
         // coordinates: coordinates,
-
+        serviceType: selectedService.value
       );
 
       // Show success snack-bar
@@ -422,3 +423,6 @@ class BusinessDetailsController extends GetxController {
   //   }
   // }
 }
+
+
+

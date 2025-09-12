@@ -58,9 +58,11 @@ class ProviderRepository {
     required String uid,
     required Map<String, dynamic> businessInfo,
     // required Map<String, dynamic> coordinates,
+    required String serviceType,
   }) async {
     await _firestore.collection('providers').doc(uid).set({
       'businessInfo': businessInfo,
+      'serviceType': serviceType,
       // 'coordinates' : coordinates,
     }, SetOptions(merge: true));
   }
@@ -114,7 +116,8 @@ class ProviderRepository {
 
           NotificationService().subscribeToRoutingKeyTopics(routingKeys);
 
-          print('Subscribed to routing key topics------------------------------->: $routingKeys');
+          print(
+              'Subscribed to routing key topics------------------------------->: $routingKeys');
         }
       }
     } catch (e) {

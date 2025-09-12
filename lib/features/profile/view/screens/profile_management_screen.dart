@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
-import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_list.dart';
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -185,11 +184,14 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
                 unselectedLabelColor: Colors.grey,
                 indicatorColor: AppColor.mainColor,
                 dividerColor: Colors.transparent,
-                tabs: const [
-                  Tab(text: "Junk"),
-                  Tab(text: "Skip Hire"),
-                  Tab(text: "About"),
-                  Tab(text: "Reviews"),
+                tabs: [
+                  // data?.serviceType == "Junk Removal"
+                  //     ? const Tab(text: "Junk")
+                  //     : const SizedBox.shrink(),
+                  const Tab(text: "Junk"),
+                  const Tab(text: "Skip Hire"),
+                  const Tab(text: "About"),
+                  const Tab(text: "Reviews"),
                 ],
               ),
 
@@ -201,6 +203,10 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
                     // Junk Tab
                     _buildGridContent(
                         junkServices, data?.services?.junkService ?? []),
+                    // data?.serviceType == "Junk Removal"
+                    //     ? _buildGridContent(
+                    //         junkServices, data?.services?.junkService ?? [])
+                    //     : SizedBox.shrink(),
                     // Skip Hire Tab
                     _buildSkipHireTab(data?.services?.skipServices ?? []),
                     // About Tab
@@ -273,30 +279,7 @@ class _ProfileManagementScreenState extends State<ProfileManagementScreen>
           );
   }
 
-  Widget _buildSkipHireTab(List<String> skipServices) {
-    final skipHireData = [
-      {
-        'title': '2- Cubic Yard Skip',
-        'price': '€80',
-        'icon': 'assets/icons/skip_hire.png'
-      },
-      {
-        'title': '4- Cubic Yard Skip',
-        'price': '€100',
-        'icon': 'assets/icons/skip_hire.png'
-      },
-      {
-        'title': '6- Cubic Yard Skip',
-        'price': '€120',
-        'icon': 'assets/icons/skip_hire.png'
-      },
-      {
-        'title': '8- Cubic Yard Skip',
-        'price': '€140',
-        'icon': 'assets/icons/skip_hire.png'
-      },
-    ];
-
+  Widget _buildSkipHireTab(List<String> skipServices) {  
     return skipServices.isEmpty
         ? Column(
             mainAxisAlignment: MainAxisAlignment.center,

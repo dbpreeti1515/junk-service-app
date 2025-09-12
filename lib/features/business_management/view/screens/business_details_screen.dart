@@ -1,21 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/auth/view/widgets/auth_button.dart';
 import 'package:junk_removal_provider/features/business_management/contoller/business_details_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
-import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
-import 'package:junk_removal_provider/utils/constants/app_images.dart';
-import 'package:permission_handler/permission_handler.dart';
-import '../../../../data/models/pick_address_argumanent_model.dart';
+import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/file_picker/file_picker_controller.dart';
-import '../../../../utils/helper/check_permission.dart';
-import '../../../../utils/routing/router.dart';
 import '../widgets/business_hours_section.dart';
 
 class BusinessDetailsScreen extends StatefulWidget {
@@ -265,6 +258,118 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     "Enter Valid Data",
                     _controller.updateEmail,
                   ),
+                  MyTextPoppins(
+                    text: 'Choose Service Type',
+                    fontSize: AppSizer.fontSize15,
+                  ),
+                  SizedBox(height: AppSizer.vertical5),
+                  Obx(() {
+                    final selected = _controller.selectedService.value;
+
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        // Junk Removal Container
+                        GestureDetector(
+                          onTap: () => _controller.setService("Junk Removal"),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 6, horizontal: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: selected == "Junk Removal"
+                                    ? AppColor
+                                        .mainColor // Cyan border when selected
+                                    : Colors.black,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              color: selected == "Junk Removal"
+                                  ? AppColor.mainColor.withOpacity(0.1)
+                                  : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: MyTextPoppins(
+                                text: "Junk Removal",
+                                color: selected == "Junk Removal"
+                                    ? AppColor.mainColor
+                                    : Colors.black,
+                                fontSize: AppSizer.fontSize16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                            height:
+                                AppSizer.vertical10), // Space between options
+
+                        // Skip Hire Container
+                        GestureDetector(
+                          onTap: () => _controller.setService("Skip Hire"),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 6, horizontal: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: selected == "Skip Hire"
+                                    ? AppColor
+                                        .mainColor // Cyan border when selected
+                                    : Colors.black,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              color: selected == "Skip Hire"
+                                  ? AppColor.mainColor.withOpacity(
+                                      0.1) // Faded cyan when selected
+                                  : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: MyTextPoppins(
+                                text: "Skip Hire",
+                                color: selected == "Skip Hire"
+                                    ? AppColor.mainColor
+                                    : Colors.black,
+                                fontSize: AppSizer.fontSize16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                            height:
+                                AppSizer.vertical10), // Space between options
+
+                        // Both Container
+                        GestureDetector(
+                          onTap: () => _controller.setService("Both"),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 6, horizontal: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: selected == "Both"
+                                    ? AppColor
+                                        .mainColor // Cyan border when selected
+                                    : Colors.black,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              color: selected == "Both"
+                                  ? AppColor.mainColor.withOpacity(
+                                      0.1) // Faded cyan when selected
+                                  : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: MyTextPoppins(
+                                text: "Both",
+                                color: selected == "Both"
+                                    ? AppColor.mainColor
+                                    : Colors.black,
+                                fontSize: AppSizer.fontSize16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+
                   const SizedBox(height: 10),
                   BusinessHoursSection(),
                   const SizedBox(height: 15),

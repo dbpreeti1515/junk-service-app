@@ -4,12 +4,15 @@ import 'package:get/get.dart';
 import 'package:junk_removal_provider/data/models/user_model.dart';
 import 'package:junk_removal_provider/features/auth/model/provider_model.dart';
 import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
+import 'package:junk_removal_provider/features/services/model/skip_data.dart';
 
 class CurrentUserController extends GetxController {
   final ProviderRepository repository = ProviderRepository();
 
   Rx<ProviderModel?> providerModel = Rx<ProviderModel?>(null);
   Rx<UserModel?> userModel = Rx<UserModel?>(null);
+
+  RxList<SkipData> skipSizes = <SkipData>[].obs;
   var isLoading = false.obs;
 
   Future<void> fetchProviderData() async {
@@ -22,14 +25,14 @@ class CurrentUserController extends GetxController {
         .doc(providerId)
         .get();
 
-    // Fetch skipRequests subcollection
-    // List<SkipRequests> skipRequests = await fetchSkipRequests(providerId);
-
     // Convert document to ProviderModel
     providerModel.value = ProviderModel.fromJson({
       ...?providerDoc.data() as Map<String, dynamic>?,
       // 'skipRequests': skipRequests.map((e) => e.toJson()).toList(),
     });
+
+    // calling fetchSkipHireDataByIds
+    fetchSkipHireDataByIds(providerModel.value?.services?.skipServices ?? []);
   }
 
   Future<void> fetchUserById(String userId) async {
@@ -43,6 +46,32 @@ class CurrentUserController extends GetxController {
     });
   }
 
+  void fetchSkipHireDataByIds(List<String> docIds) async {
+    try {
+      isLoading.value = true;
+
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('skipHireData')
+          .where(FieldPath.documentId,
+              whereIn: docIds) // Fetch only specific docs
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Map the data to your model
+        skipSizes.value = querySnapshot.docs
+            .map((doc) => SkipData.fromJson(doc.data() as Map<String, dynamic>))
+            .toList();
+
+        print('Fetched data for selected skip hire items: ${skipSizes.length}');
+      } else {
+        print('No data found for the selected document IDs.');
+      }
+    } catch (e) {
+      print('Error fetching skip hire data: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
   @override
   void onInit() {

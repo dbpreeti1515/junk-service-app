@@ -49,6 +49,7 @@ class SignupController extends GetxController {
         name: nameController.text.trim(),
         email: emailController.text.trim(),
         contact: phoneController.text.trim(),
+        // serviceType: selectedService.value
       );
 
       MySnackBar.showSuccess(
