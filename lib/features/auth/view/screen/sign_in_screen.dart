@@ -50,6 +50,7 @@ class SignInScreen extends StatelessWidget {
                         svgPath: AppImages.eContactIcon,
                         controller: signInController.emailController,
                         validator: Validator.validateEmail,
+                        isEmail: true,
                       ),
                       PasswordInput(
                         hintText: 'Password',

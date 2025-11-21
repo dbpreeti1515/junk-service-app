@@ -28,6 +28,7 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    curUserController.fetchProviderData();
     var data = curUserController.providerModel.value;
     return Scaffold(
       backgroundColor: Colors.white,

@@ -12,6 +12,8 @@ import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../bids/controller/bid_screen_controller.dart';
+import '../../../navigation/controller/navigation_controller.dart';
+import '../../../navigation/view/navigation_menu.dart';
 
 class FeaturedJobCard extends StatefulWidget {
   const FeaturedJobCard({super.key});
@@ -24,8 +26,7 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
   final BidScreenController controller = Get.put(BidScreenController());
   final CurrentUserController currentUserController = Get.find();
 
-  String emptyImage =
-      'https://img.freepik.com/free-vector/flat-design-house-moving-concept-with-truck_23-2148665508.jpg?t=st=1744790001~exp=1744793601~hmac=6f63cd9180f2bb42239840a6c4ac67f40bd914d2482430332b6dcbf5b134c2eb&w=996';
+  String emptyImage = 'https://img.freepik.com/free-vector/flat-design-house-moving-concept-with-truck_23-2148665508.jpg?t=st=1744790001~exp=1744793601~hmac=6f63cd9180f2bb42239840a6c4ac67f40bd914d2482430332b6dcbf5b134c2eb&w=996';
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +104,8 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
               ),
               TextButton(
                 onPressed: () {
-                  Get.toNamed(AppRouter.bids);
+                  Get.delete<NavigationMenuController>();
+                  Get.to(() => NavigationMenu(selectedIndex: 1));
                 },
                 child: Text(
                   "View All",

@@ -12,6 +12,7 @@ import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen
 import 'package:junk_removal_provider/features/bids/view/widgets/bid_place_bottom_sheet.dart';
 import 'package:junk_removal_provider/features/chat_module/view/screens/chat_screen.dart';
 import 'package:junk_removal_provider/features/dashboard/view/screens/dashboard_screen.dart';
+import 'package:junk_removal_provider/features/jobs/view/screens/edit_bid_price_screen.dart';
 import 'package:junk_removal_provider/features/jobs/view/screens/jobs_screen.dart';
 import 'package:junk_removal_provider/features/notification/view/notification_screen.dart';
 import 'package:junk_removal_provider/features/profile/view/screens/personal_information.dart';
@@ -36,6 +37,7 @@ import '../../features/navigation/view/navigation_menu.dart';
 import '../../features/profile/view/screens/faq_screen.dart';
 import '../../features/profile/view/screens/privacy_policy.dart';
 import '../../features/profile/view/screens/terms_conditions_screen.dart';
+import '../../features/settings/view/screens/my_completed_jobs.dart';
 import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
 
@@ -65,6 +67,7 @@ abstract class AppRouter {
   static const message = '/messages';
   static const placeBid = '/place-bid';
   static const placedSkipBid = '/place-skip-bid';
+  static const editBid = '/edit-bid';
   static const settings = '/settings';
   static const bidsheet = '/bidsheet';
   static const privacyPolicy = '/privacy-policy';
@@ -79,6 +82,7 @@ abstract class AppRouter {
   static const transactionhistory = "/transaction-history";
   static const chatScreen = "/chat-screen";
   static const rating = "/rating-review";
+  static const myCompletedJobs = "/my-Completed-Jobs";
   static const feedback = "/feedback";
   static const addressPickUp = "/address-pickup";
   static const accountSettings = "/account-settings";
@@ -132,6 +136,13 @@ abstract class AppRouter {
         bidedAmount: Get.arguments['bidedAmount'] as String?,
       ),
     ),
+    GetPage(
+      name: editBid,
+      page: () => EditBidPriceScreen(
+        jobs: Get.arguments['jobs'] as MyJobsModel,
+        bidedAmount: Get.arguments['bidedAmount'] as String?,
+      ),
+    ),
     GetPage(name: settings, page: () => const SettingsScreen()),
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
@@ -141,6 +152,7 @@ abstract class AppRouter {
     GetPage(
         name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
+    GetPage(name: myCompletedJobs, page: () => MyCompletedJobs()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
     GetPage(name: feedback, page: () => FeedbackScreen()),
     GetPage(name: AppRouter.privacyPolicy, page: () => PrivacyPolicy()),

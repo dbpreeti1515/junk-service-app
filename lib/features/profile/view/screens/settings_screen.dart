@@ -304,8 +304,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           },
           {
             "iconPath": AppImages.jobsIcon,
-            "label": "My Jobs",
-            "route": AppRouter.myJobs
+            "label": "My Completed Jobs",
+            "route": AppRouter.myCompletedJobs
           },
         ],
       },

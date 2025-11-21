@@ -11,6 +11,7 @@ class ProviderModel {
     List<String>? fcmTokens,
     ServiceDetails? serviceDetails,
     num? totalEarn,
+    String? serviceType,
   }) {
     _coordinates = coordinates;
     _isRegistered = isRegistered;
@@ -23,6 +24,7 @@ class ProviderModel {
     _reviews = reviews;
     _serviceDetails = serviceDetails;
     _totalEarn = totalEarn;
+    _serviceType = serviceType;
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -53,6 +55,7 @@ class ProviderModel {
         ? ServiceDetails.fromJson(json['serviceDetails'])
         : null;
     _totalEarn = json['totalEarn'];
+    _serviceType = json['serviceType'];
   }
   Coordinates? _coordinates;
   bool? _isRegistered;
@@ -65,6 +68,7 @@ class ProviderModel {
   List<Reviews>? _reviews;
   ServiceDetails? _serviceDetails;
   num? _totalEarn;
+  String? _serviceType;
   ProviderModel copyWith({
     Coordinates? coordinates,
     bool? isRegistered,
@@ -77,6 +81,7 @@ class ProviderModel {
     List<Reviews>? reviews,
     ServiceDetails? serviceDetails,
     num? totalEarn,
+    String? serviceType,
   }) =>
       ProviderModel(
         coordinates: coordinates ?? _coordinates,
@@ -90,6 +95,7 @@ class ProviderModel {
         fcmTokens: fcmTokens ?? _fcmTokens,
         serviceDetails: serviceDetails ?? _serviceDetails,
         totalEarn: totalEarn ?? _totalEarn,
+        serviceType: serviceType ?? _serviceType,
       );
   Coordinates? get coordinates => _coordinates;
   bool? get isRegistered => _isRegistered;
@@ -102,6 +108,7 @@ class ProviderModel {
   List<Reviews>? get reviews => _reviews;
   ServiceDetails? get serviceDetails => _serviceDetails;
   num? get totalEarn => _totalEarn;
+  String? get serviceType => _serviceType;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -131,6 +138,7 @@ class ProviderModel {
       map['serviceDetails'] = _serviceDetails?.toJson();
     }
     map['totalEarn'] = _totalEarn;
+    map['serviceType'] = _serviceType;
     return map;
   }
 }
@@ -1046,6 +1054,7 @@ class MyJobsModel {
   MyJobsModel({
     String? instructions,
     List<String>? images,
+    List<String>? markedCompleted,
     String? serviceDate,
     String? description,
     List<String>? selectedServices,
@@ -1064,6 +1073,7 @@ class MyJobsModel {
   }) {
     _instructions = instructions;
     _images = images;
+    _markedCompleted = markedCompleted;
     _serviceDate = serviceDate;
     _description = description;
     _selectedServices = selectedServices;
@@ -1084,6 +1094,7 @@ class MyJobsModel {
   MyJobsModel.fromJson(dynamic json) {
     _instructions = json['instructions'];
     _images = json['images'] != null ? json['images'].cast<String>() : [];
+    _markedCompleted = json['markedCompleted'] != null ? json['markedCompleted'].cast<String>() : [];
     _serviceDate = json['serviceDate'];
     _description = json['description'];
     _selectedServices = json['selectedServices'] != null
@@ -1106,6 +1117,7 @@ class MyJobsModel {
   }
   String? _instructions;
   List<String>? _images;
+  List<String>? _markedCompleted;
   String? _serviceDate;
   String? _description;
   List<String>? _selectedServices;
@@ -1124,6 +1136,7 @@ class MyJobsModel {
   MyJobsModel copyWith({
     String? instructions,
     List<String>? images,
+    List<String>? markedCompleted,
     String? serviceDate,
     String? description,
     List<String>? selectedServices,
@@ -1143,6 +1156,7 @@ class MyJobsModel {
       MyJobsModel(
         instructions: instructions ?? _instructions,
         images: images ?? _images,
+        markedCompleted: markedCompleted ?? _markedCompleted,
         serviceDate: serviceDate ?? _serviceDate,
         description: description ?? _description,
         selectedServices: selectedServices ?? _selectedServices,
@@ -1161,6 +1175,7 @@ class MyJobsModel {
       );
   String? get instructions => _instructions;
   List<String>? get images => _images;
+  List<String>? get markedCompleted => _markedCompleted;
   String? get serviceDate => _serviceDate;
   String? get description => _description;
   List<String>? get selectedServices => _selectedServices;
@@ -1181,6 +1196,7 @@ class MyJobsModel {
     final map = <String, dynamic>{};
     map['instructions'] = _instructions;
     map['images'] = _images;
+    map['markedCompleted'] = _markedCompleted;
     map['serviceDate'] = _serviceDate;
     map['description'] = _description;
     map['selectedServices'] = _selectedServices;

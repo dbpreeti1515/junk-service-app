@@ -191,15 +191,15 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
                     FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))
                   ],
                 ),
-                _buildTextField(
-                  'Radius (In how many kms of radius you provide services?):',
-                  controller.radiusController,
-                  'Radius',
-                  true,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
-                  ],
-                ),
+                // _buildTextField(
+                //   'Radius (In how many kms of radius you provide services?):',
+                //   controller.radiusController,
+                //   'Radius',
+                //   true,
+                //   inputFormatters: [
+                //     FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
+                //   ],
+                // ),
                 _buildTextField(
                   'Business Phone Number :',
                   controller.phoneNumberController,

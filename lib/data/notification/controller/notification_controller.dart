@@ -113,7 +113,6 @@ class NotificationController extends GetxController {
         } else {
           final docRef = _firestore.collection('notifications').doc();
 
-          String createdAt = AppUtils.formattedCreatedAt();
 
           await docRef.set({
             'id': docRef.id,
@@ -121,7 +120,7 @@ class NotificationController extends GetxController {
             'receiverId': receiverId,
             'title': title,
             'message': body,
-            'createdAt': createdAt,
+            'createdAt': DateTime.now().toIso8601String(),
             'sentBy': sentBy,
           });
           print("------Notification saved successfully!");

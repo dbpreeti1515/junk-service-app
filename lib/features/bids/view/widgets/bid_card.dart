@@ -355,6 +355,7 @@ class BidCard extends StatelessWidget {
   final String secondaryButtonIconPath;
   final VoidCallback onSecondaryButtonPressed;
   final bool isSkip;
+  final VoidCallback onPressCancel;
 
   BidCard({
     super.key,
@@ -370,6 +371,7 @@ class BidCard extends StatelessWidget {
     required this.secondaryButtonText,
     required this.secondaryButtonIconPath,
     required this.onSecondaryButtonPressed, // Pass the function
+    required this.onPressCancel, // Pass the function
   });
 
   @override
@@ -425,49 +427,71 @@ class BidCard extends StatelessWidget {
             _buildLabelText('Description : ', description ?? ''),
             _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: SvgPicture.asset(AppImages.cancelIcon),
-                  label: Text(
-                    primaryButtonText ?? "",
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColor.mainColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppColor.mainColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+            SizedBox(
+              width: AppSizer.width * 0.86,
+              child: OutlinedButton.icon(
+                onPressed: onSecondaryButtonPressed,
+                icon: SvgPicture.asset(secondaryButtonIconPath),
+                label: Text(
+                  secondaryButtonText,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: AppColor.white,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                // const SizedBox(width: 28),
-                OutlinedButton.icon(
-                  onPressed: onSecondaryButtonPressed,
-                  icon: SvgPicture.asset(secondaryButtonIconPath),
-                  label: Text(
-                    secondaryButtonText,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColor.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColor.mainColor,
-                    side: BorderSide(color: AppColor.mainColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColor.mainColor,
+                  side: BorderSide(color: AppColor.mainColor),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-              ],
+              ),
             ),
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            //   children: [
+            //     OutlinedButton.icon(
+            //       onPressed: onPressCancel,
+            //       icon: SvgPicture.asset(AppImages.cancelIcon),
+            //       label: Text(
+            //         primaryButtonText ?? "",
+            //         style: GoogleFonts.poppins(
+            //           fontSize: 14,
+            //           color: AppColor.mainColor,
+            //           fontWeight: FontWeight.w600,
+            //         ),
+            //       ),
+            //       style: OutlinedButton.styleFrom(
+            //         side: BorderSide(color: AppColor.mainColor),
+            //         shape: RoundedRectangleBorder(
+            //           borderRadius: BorderRadius.circular(8),
+            //         ),
+            //       ),
+            //     ),
+            //     // const SizedBox(width: 28),
+            //     OutlinedButton.icon(
+            //       onPressed: onSecondaryButtonPressed,
+            //       icon: SvgPicture.asset(secondaryButtonIconPath),
+            //       label: Text(
+            //         secondaryButtonText,
+            //         style: GoogleFonts.poppins(
+            //           fontSize: 14,
+            //           color: AppColor.white,
+            //           fontWeight: FontWeight.w600,
+            //         ),
+            //       ),
+            //       style: OutlinedButton.styleFrom(
+            //         backgroundColor: AppColor.mainColor,
+            //         side: BorderSide(color: AppColor.mainColor),
+            //         shape: RoundedRectangleBorder(
+            //           borderRadius: BorderRadius.circular(8),
+            //         ),
+            //       ),
+            //     ),
+            //   ],
+            // ),
           ],
         ),
       ),
@@ -517,6 +541,8 @@ class JobCard extends StatelessWidget {
   final String secondaryButtonIconPath;
   final bool isSkip;
   final VoidCallback onComplete;
+  final VoidCallback onSecondButtonPress;
+  final bool isCompleted;
 
   const JobCard({
     super.key,
@@ -532,6 +558,8 @@ class JobCard extends StatelessWidget {
     this.isSkip = false,
     this.price,
     required this.onComplete,
+    required this.onSecondButtonPress,
+    this.isCompleted = false
   });
 
   @override
@@ -586,52 +614,94 @@ class JobCard extends StatelessWidget {
                 : _buildLabelText('Description : ', description ?? ''),
             _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
-            Row(
+          isCompleted ? SizedBox(
+            width: AppSizer.width * 0.9,
+            height: 40,
+            child: OutlinedButton.icon(
+              onPressed: () {},
+              icon: SvgPicture.asset(AppImages.tickIcon),
+              label: Text(
+                "Job Completed",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: AppColor.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColor.mainColor,
+                side: BorderSide(color: AppColor.mainColor),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ) :  Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                // OutlinedButton.icon(
-                //   onPressed: () {
-                //
-                //   },
-                //   icon: SvgPicture.asset(AppImages.cancelIcon),
-                //   label: Text(
-                //     primaryButtonText,
-                //     style: GoogleFonts.poppins(
-                //       fontSize: 14,
-                //       color: AppColor.mainColor,
-                //       fontWeight: FontWeight.w600,
-                //     ),
-                //   ),
-                //   style: OutlinedButton.styleFrom(
-                //     side: BorderSide(color: AppColor.mainColor),
-                //     shape: RoundedRectangleBorder(
-                //       borderRadius: BorderRadius.circular(8),
-                //     ),
-                //   ),
-                // ),
-                // const Spacer(),
-                SizedBox(
-                  width: AppSizer.width * 0.86,
-                  height: 40,
-                  child: OutlinedButton.icon(
-                    onPressed: onComplete,
-                    icon: SvgPicture.asset(AppImages.rightTick),
-                    label: Text(
-                      secondaryButtonText,
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.white,
-                        fontWeight: FontWeight.w600,
-                      ),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    onSecondButtonPress();
+                  },
+                  icon: SvgPicture.asset(AppImages.editIcon,color: AppColor.mainColor,),
+                  label: Text(
+                    primaryButtonText,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: AppColor.mainColor,
+                      fontWeight: FontWeight.w600,
                     ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColor.mainColor,
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppColor.mainColor),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                 ),
+                OutlinedButton.icon(
+                  onPressed: onComplete,
+                  icon: SvgPicture.asset(AppImages.rightTick),
+                  label: Text(
+                    secondaryButtonText,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: AppColor.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColor.mainColor,
+                    side: BorderSide(color: AppColor.mainColor),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                // const Spacer(),
+                // SizedBox(
+                //   width: AppSizer.width * 0.86,
+                //   height: 40,
+                //   child: OutlinedButton.icon(
+                //     onPressed: onComplete,
+                //     icon: SvgPicture.asset(AppImages.rightTick),
+                //     label: Text(
+                //       secondaryButtonText,
+                //       style: GoogleFonts.poppins(
+                //         fontSize: 14,
+                //         color: AppColor.white,
+                //         fontWeight: FontWeight.w600,
+                //       ),
+                //     ),
+                //     style: OutlinedButton.styleFrom(
+                //       backgroundColor: AppColor.mainColor,
+                //       side: BorderSide(color: AppColor.mainColor),
+                //       shape: RoundedRectangleBorder(
+                //         borderRadius: BorderRadius.circular(8),
+                //       ),
+                //     ),
+                //   ),
+                // ),
               ],
             ),
           ],
