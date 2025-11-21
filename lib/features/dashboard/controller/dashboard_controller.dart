@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 import '../../auth/model/provider_model.dart';
@@ -10,6 +9,7 @@ class DashboardController extends GetxController {
 
   var providerModel = Rxn<ProviderModel>();
   RxBool isLoading = true.obs;
+  RxBool isFeaturedJobLoading = true.obs;
   RxString companyName = ''.obs;
   RxInt appliedBidsCount = 0.obs;
   RxInt pendingBidsCount = 0.obs;
@@ -47,6 +47,12 @@ class DashboardController extends GetxController {
       print("Error fetching provider data: $e -- stack trace: $s");
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  void updateFeaturedJobLoading(bool value) {
+    if (isFeaturedJobLoading.value != value) {
+      isFeaturedJobLoading.value = value;
     }
   }
 
@@ -90,7 +96,6 @@ class DashboardController extends GetxController {
     }
   }
 
-
   /// ✅ Fetches the count of jobs in progress for a given provider...
   Future<void> fetchJobsInProgress(String providerId) async {
     try {
@@ -119,60 +124,7 @@ class DashboardController extends GetxController {
 
       jobsInProgressCount.value = count;
     } catch (e) {
-      // debugPrint("❌ Error fetching jobs in progress: $e");
+      print("Error fetching jobs in progress: $e");
     }
   }
-
-
-// ✅ Fetch jobs in progress count
-  // Future<void> fetchJobsInProgress(String providerId) async {
-  //   try {
-  //     var snapshot = await FirebaseFirestore.instance.collection('junk_requests').get();
-  //     var snapshot2 = await FirebaseFirestore.instance.collection('skipRequests').get();
-  //     int count = 0;
-  //     if (snapshot.docs.isNotEmpty) {
-  //
-  //       for (var doc in snapshot.docs) {
-  //         var data = doc.data() as Map<String, dynamic>;
-  //
-  //         // ✅ Check if the provider's bid was accepted
-  //         bool isJobInProgress = data['status'] == "accepted" &&
-  //             data['acceptedBid'] != null &&
-  //             data['acceptedBid']['providerId'] == providerId;
-  //
-  //         if (isJobInProgress) {
-  //           count++;
-  //         }
-  //       }
-  //
-  //       jobsInProgressCount.value = count;
-  //     } else {
-  //       jobsInProgressCount.value = 0;
-  //     }
-  //
-  //     if (snapshot2.docs.isNotEmpty) {
-  //       for (var doc in snapshot2.docs) {
-  //         var data = doc.data() as Map<String, dynamic>;
-  //
-  //         // ✅ Check if the provider's bid was accepted
-  //         bool isJobInProgress = data['status'] == "accepted" &&
-  //             data['acceptedBid'] != null &&
-  //             data['acceptedBid']['providerId'] == providerId;
-  //
-  //         if (isJobInProgress) {
-  //           count++;
-  //         }
-  //       }
-  //
-  //
-  //     } else {
-  //       jobsInProgressCount.value = 0;
-  //     }
-  //
-  //     jobsInProgressCount.value = count;
-  //
-  //   } catch (e) {
-  //     print("Error fetching jobs in progress: $e");
-  //   }
-  // }
 }

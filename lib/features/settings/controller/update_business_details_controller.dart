@@ -8,13 +8,15 @@ import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
-import '../../../utils/components/snackbar/my_snackbar.dart'; 
+import '../../../controllers/current_user_controller.dart';
+import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/utils.dart';
 import '../../auth/controller/address_pickup_controller.dart';
 import '../../auth/repositories/provider_repository.dart';
 
 class UpdateBusinessDetailsController extends GetxController {
   final ProviderRepository _providerRepository = ProviderRepository();
+  final CurrentUserController currentUserController = Get.find();
 
   final companyNameController = TextEditingController();
   final descriptionController = TextEditingController();
@@ -40,6 +42,7 @@ class UpdateBusinessDetailsController extends GetxController {
   var insuranceIdUrl = ''.obs;
 
   var selectedService = ''.obs;
+  var originalServiceType = ''.obs;
 
   var wasteCollectionPermitFile = Rxn<File>();
   var wasteCollectionPermitUrl = ''.obs;
@@ -96,11 +99,15 @@ class UpdateBusinessDetailsController extends GetxController {
     businessHours.refresh();
   }
 
-      // setting services
+  // setting services
   void setService(String value) {
-  selectedService.value = value;
-}
+    selectedService.value = value;
+  }
 
+  void setInitialServiceType(String value) {
+    originalServiceType.value = value;
+    selectedService.value = value;
+  }
 
   Future<void> pickTime(BuildContext context, String day, String field) async {
     TimeOfDay? pickedTime = await showTimePicker(
@@ -161,7 +168,8 @@ class UpdateBusinessDetailsController extends GetxController {
       }
 
       final location = await Utils.getAddressCordinates(address.value.trim());
-      final placemarks =  await placemarkFromCoordinates(location.latitude, location.longitude);
+      final placemarks =
+          await placemarkFromCoordinates(location.latitude, location.longitude);
       final place = placemarks.first;
 
       latitude.value = location.latitude.toString();
@@ -172,7 +180,7 @@ class UpdateBusinessDetailsController extends GetxController {
         'companyDescription': descriptionController.text.trim(),
         'companyAddress': address.value.trim(),
         'eirCode': eircodeController.text.trim(),
-        'radius': double.parse(radiusController.text.trim()),
+        // 'radius': double.parse(radiusController.text.trim()),
         'phoneNumber': phoneNumberController.text.trim(),
         'businessEmail': emailController.text.trim(),
         'businessHours': businessHours,
@@ -198,13 +206,17 @@ class UpdateBusinessDetailsController extends GetxController {
       // await _providerRepository.saveBusinessInfo(
       //     uid: uid, businessInfo: businessInfo, coordinates: coordinates);
       await _providerRepository.saveBusinessInfo(
-          uid: uid,
-          businessInfo: businessInfo,
-          serviceType: selectedService.value,
-          );
+        uid: uid,
+        businessInfo: businessInfo,
+        serviceType: selectedService.value,
+      );
 
       await _providerRepository.saveBusinessDoc(
           uid: uid, businessDoc: businessDoc);
+
+      await currentUserController.fetchProviderData();
+      currentUserController.providerModel.refresh();
+      currentUserController.skipSizes.refresh();
 
       Get.back();
       // Show success snack-bar

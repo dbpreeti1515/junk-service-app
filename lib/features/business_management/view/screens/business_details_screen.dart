@@ -518,7 +518,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Add Logo (Optional)',
+            Text('Add Logo',
                 style: GoogleFonts.poppins(fontSize: 14)),
             const SizedBox(height: 6),
             _controller.logoFile.value == null
@@ -587,3 +587,5 @@ class UpperCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
+
+

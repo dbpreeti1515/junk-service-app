@@ -1,35 +1,27 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:junk_removal_provider/controllers/current_user_controller.dart';
-import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
-import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
-import 'package:junk_removal_provider/features/navigation/controller/navigation_controller.dart';
-import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
-import 'package:junk_removal_provider/utils/constants/app_utils.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import '../../../../data/models/user_model.dart';
+import 'package:google_fonts/google_fonts.dart'; 
+import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart'; 
+import 'package:smooth_page_indicator/smooth_page_indicator.dart'; 
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/app_shimmer.dart';
-import '../../../../utils/constants/app_sizes.dart';
-import '../../../../utils/routing/router.dart';
+import '../../../../utils/constants/app_sizes.dart'; 
 import '../../../auth/model/provider_model.dart';
-import '../../../dashboard/controller/dashboard_controller.dart';
-import '../../../navigation/view/navigation_menu.dart';
+import '../../../dashboard/controller/dashboard_controller.dart'; 
 
 class PlaceBidScreen extends StatefulWidget {
   final BidModelClass bid;
   // final String? addedNotes;
   final String? bidedAmount;
+  final String origin;
 
   // ✅ Use named parameters
   PlaceBidScreen(
-      {super.key, required this.bid, this.bidedAmount}); //this.addedNotes
+      {super.key, required this.bid, this.bidedAmount, required this.origin}); //this.addedNotes
 //
   final homeScreenController = DashboardController.instance;
 
@@ -241,6 +233,10 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
               _buildSectionTitle("Location :"),
               _buildLocationField(bid.location?.capitalize ?? ''),
 
+              SizedBox(height: 12),
+              _buildSectionTitle("Eircode :"),
+              _buildLocationField(bid.eircode ?? ''),
+
               // SizedBox(height: 12),
               // _buildInputField(
               //     widget.addedNotes != null ? "Added Notes" : "Add Notes",
@@ -335,7 +331,8 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                             await controller.placeBid(
                                 context,
                                 bid.junkRequestId ?? '',
-                                bid.junkType ?? 'your request');
+                                bid.junkType ?? 'your request',
+                                widget.origin);
                           },
                           icon: SvgPicture.asset('assets/icons/place_bid.svg'),
                           label: Text(

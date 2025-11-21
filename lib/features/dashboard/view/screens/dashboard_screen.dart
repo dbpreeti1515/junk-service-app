@@ -10,6 +10,7 @@ import 'package:junk_removal_provider/utils/constants/app_images.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../bids/controller/bid_screen_controller.dart';
 import '../../../bids/view/screen/applybids.dart';
 import '../../../navigation/controller/navigation_controller.dart';
 import '../../../navigation/view/navigation_menu.dart';
@@ -31,12 +32,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Get.put(CurrentUserController());
   final NotificationController notificationController =
       Get.put(NotificationController());
+  final BidScreenController bidScreenController =
+      Get.put(BidScreenController());
 
   @override
   void initState() {
     super.initState();
-    dashboardController
-        .fetchProvider(FirebaseAuth.instance.currentUser?.uid ?? '');
+    final providerId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    dashboardController.fetchProvider(providerId).then((_) {
+      // Fetch bids after provider is loaded
+      _fetchBids(providerId);
+    });
+  }
+
+  void _fetchBids(String providerId) {
+    if (providerId.isEmpty) return;
+
+    final provider = currentUserController.providerModel.value;
+    if (provider?.serviceType == "Both") {
+      bidScreenController.fetchAllBids(providerId);
+    } else if (provider?.serviceType == "Junk Removal") {
+      bidScreenController.fetchJunkRemovalBids(providerId);
+    } else if (provider?.serviceType == "Skip Hire") {
+      bidScreenController.fetchSkipRequests(providerId);
+    }
   }
 
   @override
@@ -100,83 +119,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Info Cards Layout
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Get.to(ApplyBids());
-                      },
-                      child: InfoCards(
-                        title: 'Pending\nQuotes',
-                        count:
-                            dashboardController.pendingBidsCount.toString() ??
-                                "",
-                        color: Colors.orange.shade50,
-                        height: 120,
+        body: RefreshIndicator(
+          color: AppColor.mainColor,
+          backgroundColor: Colors.white,
+          onRefresh: () async {
+            dashboardController.pendingBidsCount();
+            dashboardController.jobsInProgressCount();
+            await bidScreenController
+                .fetchAllBids(provider?.authInfo?.userId ?? '');
+            await bidScreenController
+                .fetchJunkRemovalBids(provider?.authInfo?.userId ?? '');
+            await bidScreenController
+                .fetchSkipRequests(provider?.authInfo?.userId ?? '');
+          },
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Info Cards Layout
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Get.to(ApplyBids());
+                        },
+                        child: InfoCards(
+                          title: 'Pending\nQuotes',
+                          count:
+                              dashboardController.pendingBidsCount.toString(),
+                          color: Colors.orange.shade50,
+                          height: 120,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Get.toNamed(AppRouter.myJobs,
+                              arguments: {'origin': 'jobInProgress'});
+                        },
+                        child: InfoCards(
+                          title: 'Jobs in\nProgress',
+                          count: dashboardController.jobsInProgressCount
+                              .toString(),
+                          color: Colors.purple.shade50,
+                          height: 120,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                InfoCards(
+                  title: 'Total Earnings',
+                  count: '€ ${provider?.totalEarn}',
+                  color: Colors.lightBlue.shade50,
+                  width: width,
+                ),
+
+                // Featured Job Card
+                const SizedBox(height: 20),
+
+                FeaturedJobCard(),
+
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Quotes',
+                        style: GoogleFonts.poppins(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    TextButton(
+                      onPressed: () {
                         Get.delete<NavigationMenuController>();
-                        Get.to(() => NavigationMenu(selectedIndex: 2));
+                        Get.to(() => NavigationMenu(selectedIndex: 1));
                       },
-                      child: InfoCards(
-                        title: 'Jobs in\nProgress',
-                        count: (dashboardController.jobsInProgressCount)
-                                .toString() ??
-                            "",
-                        color: Colors.purple.shade50,
-                        height: 120,
-                      ),
+                      child: Text("View All",
+                          style: TextStyle(
+                            color: AppColor.black,
+                            decoration: TextDecoration.underline,
+                          )),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              InfoCards(
-                title: 'Total Earnings',
-                count: '€ ${provider?.totalEarn}',
-                color: Colors.lightBlue.shade50,
-                width: width,
-              ),
-
-              // Featured Job Card
-              const SizedBox(height: 20),
-              FeaturedJobCard(),
-
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Quotes',
-                      style: GoogleFonts.poppins(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
-                  TextButton(
-                    onPressed: () {
-                      Get.delete<NavigationMenuController>();
-                      Get.to(() => NavigationMenu(selectedIndex: 1));
-                    },
-                    child: Text("View All",
-                        style: TextStyle(
-                          color: AppColor.black,
-                          decoration: TextDecoration.underline,
-                        )),
-                  ),
-                ],
-              ),
-              BidsSection(),
-            ],
+                  ],
+                ),
+                BidsSection(),
+              ],
+            ),
           ),
         ),
       );

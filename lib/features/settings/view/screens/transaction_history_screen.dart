@@ -56,7 +56,7 @@ class TransactionHistoryScreen extends StatelessWidget {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: 'Total Spent: ',
+                      text: 'Total Earned: ',
                       style: GoogleFonts.poppins(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,

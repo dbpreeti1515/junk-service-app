@@ -33,6 +33,7 @@ import 'package:junk_removal_provider/features/static/splash/view/splash_screen.
 import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart';
+ 
 import '../../features/navigation/view/navigation_menu.dart';
 import '../../features/profile/view/screens/faq_screen.dart';
 import '../../features/profile/view/screens/privacy_policy.dart';
@@ -40,6 +41,7 @@ import '../../features/profile/view/screens/terms_conditions_screen.dart';
 import '../../features/settings/view/screens/my_completed_jobs.dart';
 import '../../features/settings/view/screens/update_service_details.dart';
 import '../../features/static/onboarding/view/on_boarding_screen.dart';
+import '../../figma_design.dart';
 
 abstract class AppRouter {
   AppRouter._();
@@ -86,6 +88,7 @@ abstract class AppRouter {
   static const feedback = "/feedback";
   static const addressPickUp = "/address-pickup";
   static const accountSettings = "/account-settings";
+  static const calculatorDesign = "/calculator-design";
 
 // GetX Route Configuration
   static final List<GetPage> routes = [
@@ -109,12 +112,37 @@ abstract class AppRouter {
     ),
     GetPage(name: home, page: () => const DashboardScreen()),
     GetPage(name: notification, page: () => NotificationScreen()),
-    GetPage(name: bids, page: () => const BidsScreen()),
-    GetPage(name: myJobs, page: () => const JobsScreen()),
+    GetPage(
+      name: bids,
+      page: () {
+        final args = Get.arguments;
+        String? origin;
+        if (args is Map) {
+          final map = args.cast<dynamic, dynamic>();
+          origin = map['origin'] as String?;
+        } else if (args is String) {
+          origin = args;
+        }
+        return BidsScreen(origin: origin);
+      },
+    ),
+    GetPage(
+      name: myJobs,
+      page: () {
+        final args = Get.arguments;
+        String? origin;
+        if (args is Map) {
+          final map = args.cast<dynamic, dynamic>();
+          origin = map['origin'] as String?;
+        } else if (args is String) {
+          origin = args;
+        }
+        return JobsScreen(origin: origin);
+      },
+    ),
     GetPage(
         name: update_services_screen, page: () => const UpdateServicesScreen()),
-    GetPage(
-        name: update_services_area, page: () =>  UpdateServiceDetails()),
+    GetPage(name: update_services_area, page: () => UpdateServiceDetails()),
     GetPage(
         name: update_business_details,
         page: () => const UpdateBusinessDetails()),
@@ -126,6 +154,7 @@ abstract class AppRouter {
         bid: Get.arguments['bid'] as BidModelClass,
         // addedNotes: Get.arguments['addedNotes'] as String?,
         bidedAmount: Get.arguments['bidedAmount'] as String?,
+        origin: Get.arguments['origin'] as String,
       ),
     ),
     GetPage(
@@ -134,6 +163,7 @@ abstract class AppRouter {
         skip: Get.arguments['skip'] as SkipModelClass,
         // addedNotes: Get.arguments['addedNotes'] as String?,
         bidedAmount: Get.arguments['bidedAmount'] as String?,
+        origin: Get.arguments['origin'] as String,
       ),
     ),
     GetPage(
@@ -149,8 +179,7 @@ abstract class AppRouter {
     GetPage(name: bankDetails, page: () => const BankDetailsScreen()),
     GetPage(name: notifyManagement, page: () => const NotificationManagement()),
     GetPage(name: chatScreen, page: () => const ChatScreen()),
-    GetPage(
-        name: transactionhistory, page: () => TransactionHistoryScreen()),
+    GetPage(name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
     GetPage(name: myCompletedJobs, page: () => MyCompletedJobs()),
     GetPage(name: contactUs, page: () => const ContactUsScreen()),
@@ -158,7 +187,12 @@ abstract class AppRouter {
     GetPage(name: AppRouter.privacyPolicy, page: () => PrivacyPolicy()),
     GetPage(name: AppRouter.termsConditions, page: () => TermsAndConditions()),
     GetPage(name: AppRouter.faq, page: () => FaqScreen()),
-    GetPage(name: AppRouter.accountSettings, page: () => const AccountSettingsScreen()),
+    GetPage(
+        name: AppRouter.accountSettings,
+        page: () => const AccountSettingsScreen()),
+    GetPage(
+        name: AppRouter.calculatorDesign,
+        page: () => const CoffeeDetailScreen()),
     GetPage(
       name: AppRouter.addressPickUp,
       page: () {
