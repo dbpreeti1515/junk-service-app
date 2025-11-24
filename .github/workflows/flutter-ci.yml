@@ -21,17 +21,12 @@ jobs:
         with:
           flutter-version: '3.35.2'
  
+      # FIX 1: Map secret to env to avoid "Context access" warning and use proper quoting
       - name: Prepare Keystore
-        run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
- 
-      - name: Set up signing env vars
-        run: echo "Signing variables set"
         env:
-          KEYSTORE_FILE: android/app/upload-keystore.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
  
       - name: Install Dependencies
         run: flutter pub get
@@ -44,7 +39,8 @@ jobs:
  
       - name: Build AAB (Release)
         env:
-          KEYSTORE_FILE: android/app/upload-keystore.jks
+          # FIX 2: Use github.workspace to provide the ABSOLUTE path
+          KEYSTORE_FILE: ${{ github.workspace }}/android/app/upload-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
