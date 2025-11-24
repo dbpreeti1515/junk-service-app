@@ -6,16 +6,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/settings/controller/settings_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
-import 'package:junk_removal_provider/utils/constants/app_list.dart';
-import 'package:loader_overlay/loader_overlay.dart';
+import 'package:junk_removal_provider/utils/constants/app_list.dart'; 
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/bottom_sheets/custom_bottom_sheet.dart';
 import '../../../../utils/constants/app_colors.dart';
-import '../../../../utils/constants/app_images.dart';
-import '../../../../utils/constants/app_shimmer.dart';
+import '../../../../utils/constants/app_images.dart'; 
 import '../../../../utils/constants/app_sizes.dart';
-import '../../../../utils/routing/router.dart';
-import '../../../auth/repositories/auth_repository.dart';
+import '../../../../utils/routing/router.dart'; 
 import '../../../chat_module/helper/chat_cache_image.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -327,6 +324,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             "label": "Account Settings",
             "route": AppRouter.accountSettings
           },
+          // {
+          //   "iconPath": AppImages.accountSettingsIcon,
+          //   "label": "Calculator",
+          //   "route": AppRouter.calculatorDesign
+          // },
         ],
       },
       {

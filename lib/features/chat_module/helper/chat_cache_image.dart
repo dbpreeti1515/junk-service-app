@@ -17,6 +17,7 @@ class ChatCacheImage extends StatelessWidget {
     this.emptyImage,
     this.emptyWidget,
     this.progressIndicatorBuilder,
+    this.borderRadius,
   });
 
   final BoxFit? fit;
@@ -29,7 +30,7 @@ class ChatCacheImage extends StatelessWidget {
   final String? emptyImage;
   final Widget? emptyWidget;
   final ProgressIndicatorBuilder? progressIndicatorBuilder;
-
+  final BorderRadius? borderRadius;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -55,11 +56,10 @@ class ChatCacheImage extends StatelessWidget {
                             height: height,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(100),
+                              borderRadius: borderRadius ?? BorderRadius.circular(100),
                             ),
                           ),
-                        ),
-                errorListener: (value) => const Icon(Icons.error),
+                        ), 
                 errorWidget: (_, __, ___) => errorWidget ?? Icon(Icons.error),
                 // const Icon(Icons.error),
               )

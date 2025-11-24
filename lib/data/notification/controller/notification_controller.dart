@@ -1,16 +1,11 @@
 import 'dart:developer';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
-import 'package:junk_removal_provider/controllers/current_user_controller.dart';
-import 'package:junk_removal_provider/utils/utils.dart';
-import 'dart:convert';
-
-import '../../../features/notification/model/notification_model.dart';
-import '../../../utils/constants/app_utils.dart';
+import 'package:http/http.dart' as http; 
+import 'package:junk_removal_provider/controllers/current_user_controller.dart'; 
+import 'dart:convert'; 
+import '../../../features/notification/model/notification_model.dart'; 
 
 class NotificationController extends GetxController {
   final CurrentUserController currentUserController = Get.find();
@@ -112,7 +107,6 @@ class NotificationController extends GetxController {
           return;
         } else {
           final docRef = _firestore.collection('notifications').doc();
-
 
           await docRef.set({
             'id': docRef.id,

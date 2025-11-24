@@ -32,7 +32,7 @@ class SplashController extends GetxController {
         //     .collection('payment_history')
         //     .get();
 
-        // log('User document: ${userDoc.data()}');
+        // log('Provider document: ${userDoc.data()}');
 
         // print('Provider doc exists: ${userDoc.data()}');
 

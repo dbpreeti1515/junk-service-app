@@ -54,8 +54,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                           children: [
                             Obx(() {
                               return ToggleWidget(
-                                isFirstOptionSelected:
-                                    _controller.showSkipDetails.value,
+                                isFirstOptionSelected:  _controller.showSkipDetails.value,
                                 onToggle: (value) =>
                                     _controller.showSkipDetails.value = value,
                                 firstOptionText: 'Junk Removal',
@@ -222,4 +221,5 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
             ),
           );
   }
+
 }

@@ -22,7 +22,7 @@ class AccountSettingsScreen extends StatelessWidget {
           },
           child: Container(
             margin: EdgeInsets.symmetric( horizontal: width * 0.035, vertical: height * 0.025),
-            child: BorderContainer(
+            child: borderContainer(
                 containerHeight: height * 0.13,
                 padding: EdgeInsets.symmetric( horizontal: width * 0.03, vertical: height * 0.02),
                 child: Column(
@@ -61,34 +61,32 @@ class AccountSettingsScreen extends StatelessWidget {
   }
 }
 
-class BorderContainer extends StatelessWidget {
-  BorderContainer(
-      {super.key,
-      required this.child,
-      this.borderRadius,
-      this.containerHeight,
-      this.padding});
-  final Widget child;
-  double? containerHeight;
-  EdgeInsets? padding;
-  BorderRadiusGeometry? borderRadius;
-  @override
-  Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height;
-    final width = MediaQuery.of(context).size.width;
-    return Container(
-      width: width,
-      height: containerHeight,
-      padding: padding ??
-          EdgeInsets.symmetric(
-            horizontal: width * 0.05,
-            vertical: height * 0.01,
-          ),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColor.grey.withOpacity(0.5)),
-        borderRadius: borderRadius ?? BorderRadius.circular(20),
-      ),
-      child: child,
-    );
-  }
+Widget borderContainer({
+  required Widget child,
+  double? containerHeight,
+  EdgeInsets? padding,
+  BorderRadiusGeometry? borderRadius,
+  Key? key,
+}) {
+  return Builder(
+    builder: (context) {
+      final height = MediaQuery.of(context).size.height;
+      final width = MediaQuery.of(context).size.width;
+      return Container(
+        key: key,
+        width: width,
+        height: containerHeight,
+        padding: padding ??
+            EdgeInsets.symmetric(
+              horizontal: width * 0.05,
+              vertical: height * 0.01,
+            ),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColor.grey.withOpacity(0.5)),
+          borderRadius: borderRadius ?? BorderRadius.circular(20),
+        ),
+        child: child,
+      );
+    },
+  );
 }

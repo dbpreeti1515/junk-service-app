@@ -1,8 +1,11 @@
+import '../../auth/model/provider_model.dart';
+
 class SkipModelClass {
   SkipModelClass({
     String? bidamount,
     String? bidstatus,
     String? junkRequestId,
+    List<String>? markedCompleted,
     String? skipSize,
     String? address,
     String? serviceDate,
@@ -16,14 +19,16 @@ class SkipModelClass {
     String? email,
     String? status,
     String? timestamp,
+    String? image,
     List<Map<String, dynamic>>? placedBids,
-    Map<String, dynamic>? acceptedBid,
+    AcceptedBid? acceptedBid,
     double? latitude,
     double? longitude,
   }) {
     _bidamount = bidamount;
     _bidstatus = bidstatus;
     _junkRequestId = junkRequestId;
+    _markedCompleted = markedCompleted;
     _skipSize = skipSize;
     _address = address;
     _serviceDate = serviceDate;
@@ -37,16 +42,21 @@ class SkipModelClass {
     _email = email;
     _status = status;
     _timestamp = timestamp;
+    _image = image;
     _placedBids = placedBids ?? [];
-    _acceptedBid = acceptedBid ?? {};
     _latitude = latitude;
     _longitude = longitude;
+    _acceptedBid = acceptedBid;
   }
 
   SkipModelClass.fromJson(dynamic json, String documentId) {
     _bidamount = json['bidAmount'];
     _bidstatus = json['bidstatus'];
     _junkRequestId = documentId;
+    _markedCompleted = json['markedCompleted'] != null
+        ? json['markedCompleted'].cast<String>()
+        : [];
+
     _skipSize = json['skipSize'];
     _address = json['address'];
     _serviceDate = json['serviceDate'];
@@ -60,22 +70,24 @@ class SkipModelClass {
     _email = json['email'];
     _status = json['status'];
     _timestamp = json['timestamp'];
+    _image = json['image'];
     _placedBids = json['placedBids'] != null
         ? List<Map<String, dynamic>>.from(json['placedBids'])
         : [];
-    _acceptedBid = json['acceptedBid'] != null
-        ? Map<String, dynamic>.from(json['acceptedBid'])
-        : {};
+     _acceptedBid = json['acceptedBid'] != null
+        ? AcceptedBid.fromJson(json['acceptedBid'])
+        : null;
     _latitude = json['latitude'];
     _longitude = json['longitude'];
   }
   String? get junkRequestId => _junkRequestId;
   List<Map<String, dynamic>> get placedBids => _placedBids;
-  Map<String, dynamic>? get acceptedBid => _acceptedBid;
+   
 
   String? _bidamount;
   String? _bidstatus;
   String? _junkRequestId;
+  List<String>? _markedCompleted;
   String? _skipSize;
   String? _address;
   String? _serviceDate;
@@ -89,8 +101,9 @@ class SkipModelClass {
   String? _email;
   String? _status;
   String? _timestamp;
+  String? _image;
   List<Map<String, dynamic>> _placedBids = [];
-  Map<String, dynamic>? _acceptedBid;
+  AcceptedBid? _acceptedBid;
   double? _latitude;
   double? _longitude;
 
@@ -100,6 +113,7 @@ class SkipModelClass {
     String? skipSize,
     String? address,
     String? serviceDate,
+    List<String>? markedCompleted,
     String? eircode,
     String? userId,
     String? skipRequestId,
@@ -110,8 +124,9 @@ class SkipModelClass {
     String? email,
     String? status,
     String? timestamp,
+    String? image,
     List<Map<String, dynamic>>? placedBids,
-    Map<String, dynamic>? acceptedBid,
+    AcceptedBid? acceptedBid,
     double? latitude,
     double? longitude,
   }) =>
@@ -121,6 +136,7 @@ class SkipModelClass {
         skipSize: skipSize ?? _skipSize,
         address: address ?? _address,
         serviceDate: serviceDate ?? _serviceDate,
+        markedCompleted: markedCompleted ?? _markedCompleted,
         eircode: eircode ?? _eircode,
         userId: userId ?? _userId,
         skipRequestId: skipRequestId ?? _skipRequestId,
@@ -131,6 +147,7 @@ class SkipModelClass {
         email: email ?? _email,
         status: status ?? _status,
         timestamp: timestamp ?? _timestamp,
+        image: image ?? _image,
         placedBids: placedBids ?? _placedBids,
         acceptedBid: acceptedBid ?? _acceptedBid,
         latitude: latitude ?? _latitude,
@@ -141,6 +158,8 @@ class SkipModelClass {
   String? get skipSize => _skipSize;
   String? get address => _address;
   String? get serviceDate => _serviceDate;
+  List<String>? get markedCompleted => _markedCompleted;
+  AcceptedBid? get acceptedBid => _acceptedBid;
   String? get eircode => _eircode;
   String? get userId => _userId;
   String? get skipRequestId => _skipRequestId;
@@ -151,6 +170,7 @@ class SkipModelClass {
   String? get email => _email;
   String? get status => _status;
   String? get timestamp => _timestamp;
+  String? get image => _image;
   double? get latitude => _latitude;
   double? get longitude => _longitude;
 
@@ -165,6 +185,7 @@ class SkipModelClass {
     map['skipSize'] = _skipSize;
     map['address'] = _address;
     map['serviceDate'] = _serviceDate;
+    map['markedCompleted'] = _markedCompleted;
     map['eircode'] = _eircode;
     map['userId'] = _userId;
     map['skipRequestId'] = _skipRequestId;
@@ -175,46 +196,13 @@ class SkipModelClass {
     map['email'] = _email;
     map['status'] = _status;
     map['timestamp'] = _timestamp;
+    map['image'] = _image;
     map['placedBids'] = _placedBids;
-    map['acceptedBid'] = _acceptedBid;
+    if (_acceptedBid != null) {
+      map['acceptedBid'] = _acceptedBid?.toJson();
+    }
     map['latitude'] = _latitude;
     map['longitude'] = _longitude;
     return map;
-  }
-
-  void printSkipModel(SkipModelClass skip) {
-    print("======== Skip Model Details ========");
-    print("Bid Amount: ${skip.bidamount}");
-    print("Bid Status: ${skip.bidstatus}");
-    print("Junk Request ID: ${skip.junkRequestId}");
-    print("Skip Size: ${skip.skipSize}");
-    print("Address: ${skip.address}");
-    print("Service Date: ${skip.serviceDate}");
-    print("Eircode: ${skip.eircode}");
-    print("User ID: ${skip.userId}");
-    print("Skip Request ID: ${skip.skipRequestId}");
-    print("Phone Number: ${skip.phoneNumber}");
-    print("Junk Type: ${skip.junkType}");
-    print("Instruction: ${skip.instruction}");
-    print("Name: ${skip.name}");
-    print("Email: ${skip.email}");
-    print("Status: ${skip.status}");
-    print("Timestamp: ${skip.timestamp}");
-
-    print("\nPlaced Bids:");
-    for (var bid in skip.placedBids) {
-      print("  - $bid");
-    }
-
-    print("\nAccepted Bid:");
-    if (skip.acceptedBid != null && skip.acceptedBid!.isNotEmpty) {
-      skip.acceptedBid!.forEach((key, value) {
-        print("  - $key: $value");
-      });
-    } else {
-      print("  No accepted bid.");
-    }
-
-    print("====================================");
   }
 }

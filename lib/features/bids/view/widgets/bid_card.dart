@@ -11,7 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../utils/constants/app_sizes.dart';
-//
+
 // class ApplyBidCard extends StatelessWidget {
 //   final String bidAmount;
 //   final String iconPath;
@@ -356,6 +356,7 @@ class BidCard extends StatelessWidget {
   final VoidCallback onSecondaryButtonPressed;
   final bool isSkip;
   final VoidCallback onPressCancel;
+  final String? eircode;
 
   BidCard({
     super.key,
@@ -371,7 +372,8 @@ class BidCard extends StatelessWidget {
     required this.secondaryButtonText,
     required this.secondaryButtonIconPath,
     required this.onSecondaryButtonPressed, // Pass the function
-    required this.onPressCancel, // Pass the function
+    required this.onPressCancel,
+    this.eircode, 
   });
 
   @override
@@ -420,7 +422,7 @@ class BidCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name : ', customerName),
-            _buildLabelText('Location : ', location),
+          isSkip ? _buildLabelText("Location", "$location, $eircode")  :  _buildLabelText('Location : ', location),
             // isSkip
             //     ? SizedBox()
             //     :
@@ -543,6 +545,7 @@ class JobCard extends StatelessWidget {
   final VoidCallback onComplete;
   final VoidCallback onSecondButtonPress;
   final bool isCompleted;
+  final String? eircode; 
 
   const JobCard({
     super.key,
@@ -559,7 +562,8 @@ class JobCard extends StatelessWidget {
     this.price,
     required this.onComplete,
     required this.onSecondButtonPress,
-    this.isCompleted = false
+    this.isCompleted = false,
+    this.eircode, 
   });
 
   @override
@@ -608,13 +612,36 @@ class JobCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name : ', customerName),
-            _buildLabelText('Location : ', location),
+            isSkip ? _buildLabelText("Location : ", "$location, $eircode")  :  _buildLabelText('Location : ', location),
             isSkip
                 ? SizedBox()
                 : _buildLabelText('Description : ', description ?? ''),
             _buildLabelText('Service Date : ', date),
             const SizedBox(height: 12),
-          isCompleted ? SizedBox(
+  //  isSkip ?  SizedBox(
+  //           width: AppSizer.width * 0.9,
+  //           height: 40,
+  //           child: OutlinedButton.icon(
+  //             onPressed: onComplete ,
+  //             icon: SvgPicture.asset(AppImages.rightTick),
+  //             label: Text(
+  //               "Mark as Job Complete",
+  //               style: GoogleFonts.poppins(
+  //                 fontSize: 14,
+  //                 color: AppColor.white,
+  //                 fontWeight: FontWeight.w600,
+  //               ),
+  //             ),
+  //             style: OutlinedButton.styleFrom(
+  //               backgroundColor: AppColor.mainColor,
+  //               side: BorderSide(color: AppColor.mainColor),
+  //               shape: RoundedRectangleBorder(
+  //                 borderRadius: BorderRadius.circular(8),
+  //               ),
+  //             ),
+  //           ),
+  //         ) : 
+           isCompleted ? SizedBox(
             width: AppSizer.width * 0.9,
             height: 40,
             child: OutlinedButton.icon(

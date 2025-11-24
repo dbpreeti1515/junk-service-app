@@ -23,6 +23,7 @@ class MyServicesController extends GetxController {
   RxList<SkipData> skipSizes = <SkipData>[].obs;
 
   var isLoading = false.obs;
+  var isSkipLoading = false.obs;
   var isButtonEnabled = false.obs;
   var isSkipButtonEnabled = false.obs;
   var isUpdateButtonEnabled = false.obs;
@@ -81,7 +82,7 @@ class MyServicesController extends GetxController {
 
   void fetchSkipHireData() async {
     try {
-      isLoading.value = true;
+      isSkipLoading.value = true;
 
       final querySnapshot =
           await FirebaseFirestore.instance.collection('skipHireData').get();
@@ -99,7 +100,7 @@ class MyServicesController extends GetxController {
     } catch (e) {
       print('Error fetching skip hire data: $e');
     } finally {
-      isLoading.value = false;
+      isSkipLoading.value = false;
     }
   }
 
@@ -127,6 +128,32 @@ class MyServicesController extends GetxController {
     }
   }
 
+
+  Future<void> updateSelectedServices() async {
+    isLoading.value = true;
+    try {
+      String uid = FirebaseAuth.instance.currentUser!.uid;
+
+      Map<String, dynamic> services = {
+        'junkService': selectedJunkServices,
+        'skipServices': selectedSkipHireServices,
+      };
+
+      await _providerRepository.saveServices(uid, services);
+
+      currentUserController.fetchProviderData();
+      currentUserController.fetchSkipHireDataByIds(selectedSkipHireServices);
+      currentUserController.providerModel.refresh();
+      currentUserController.skipSizes.refresh();
+
+      MySnackBar.showSuccess(title: 'Success', message: 'Services updated successfully!');
+    } catch (e) {
+      MySnackBar.showError(title: 'Error updating Services details: $e');
+    } finally {
+      isLoading.value = false;
+    } 
+  }
+
   // Save selected services to Firestore
   Future<void> saveSelectedServicesUpdate(BuildContext context) async {
     context.loaderOverlay.show();
@@ -135,7 +162,7 @@ class MyServicesController extends GetxController {
 
       Map<String, dynamic> services = {
         'junkService': selectedJunkServices,
-        // 'skipServices': selectedSkipHireServices,
+        'skipServices': selectedSkipHireServices,
       };
 
       await _providerRepository.saveServices(uid, services);

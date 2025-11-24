@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
-import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
-import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
+import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart'; 
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
@@ -184,7 +183,8 @@ class _ApplyBidsState extends State<ApplyBids> {
                 Get.to(() => PlaceBidScreen(
                     bid: bidRequest,
                     // addedNotes: providerBid['notes'],
-                    bidedAmount: providerBid['bidAmount']));
+                    bidedAmount: providerBid['bidAmount'],
+                    origin: 'home'));
               },
               child: ApplyBidCard(
                 bidStatus: bidStatus,
@@ -244,9 +244,9 @@ class _ApplyBidsState extends State<ApplyBids> {
             // ✅ Handle accepted bids
             bool isBidAccepted = false;
             if (junkRequest.acceptedBid != null &&
-                junkRequest.acceptedBid!.isNotEmpty) {
+                junkRequest.acceptedBid!.providerId != null) {
               String? acceptedProviderId =
-                  junkRequest.acceptedBid?['providerId'];
+                  junkRequest.acceptedBid!.providerId;
               if (acceptedProviderId == providerId) {
                 isBidAccepted = true; // Don't show this bid
               }
@@ -298,13 +298,13 @@ class _ApplyBidsState extends State<ApplyBids> {
 
               if (bidRequest.status == "accepted" &&
                   bidRequest.acceptedBid != null &&
-                  bidRequest.acceptedBid!['providerId'] != providerId) {
+                  bidRequest.acceptedBid!.providerId != providerId) {
                 bidStatus = "Rejected";
               }
 
               return GestureDetector(
                 onTap: () {
-                  Get.to(() => PlacedSkipBid(skip: bidRequest));
+                  Get.to(() => PlacedSkipBid(skip: bidRequest, bidedAmount: providerBid['bidAmount'], origin: 'home'));
                 },
                 child: ApplyBidCard(
                   bidStatus: bidStatus,

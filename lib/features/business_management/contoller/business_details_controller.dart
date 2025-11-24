@@ -46,8 +46,11 @@ class BusinessDetailsController extends GetxController {
 
     // setting services
   void setService(String value) {
-  selectedService.value = value;
-}
+    if (selectedService.value != value) {
+      selectedService.value = value;
+      checkFormValidation();
+    }
+  }
 
   // it is listing to all the fields
   void fieldListener() {
@@ -216,6 +219,7 @@ class BusinessDetailsController extends GetxController {
 
       if (pickedFile != null) {
         logoFile.value = File(pickedFile.path);
+        checkFormValidation();
       }
     } catch (e) {
       // print("Error picking image: $e");
@@ -226,6 +230,7 @@ class BusinessDetailsController extends GetxController {
   // Function to clear the selected logo
   void clearLogo() {
     logoFile.value = null;
+    checkFormValidation();
   }
 
   // Upload logo to Firebase Storage

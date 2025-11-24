@@ -26,7 +26,7 @@ void showDeleteAccountDialog(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Account Delete !',
+              '🚨 Account Delete!',
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
