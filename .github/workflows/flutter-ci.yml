@@ -12,23 +12,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    steps:
-      # 🟦 Step 1: Get code
+    steps: 
       - name: Checkout code
         uses: actions/checkout@v4
-
-      # 🟩 Step 2: Setup Flutter
+ 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.35.2'
-
-      # 🟨 Step 3: Decode Keystore (Base64 → .jks)
+ 
       - name: Prepare Keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
-
-      # 🟧 Step 4: Setup signing environment variables
+ 
       - name: Set up signing env vars
         run: echo "Signing variables set"
         env:
@@ -36,20 +32,16 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
-      # 🟦 Step 5: Install dependencies
+ 
       - name: Install Dependencies
         run: flutter pub get
-
-      # 🟨 Step 6: Analyze code (ignore errors)
+ 
       - name: Analyze Code (ignore errors)
         run: flutter analyze || true
-
-      # 🟧 Step 7: Run tests (ignore errors)
+ 
       - name: Run Tests (ignore errors)
         run: flutter test || true
-
-      # 🟥 Step 8: Build signed AAB
+ 
       - name: Build AAB (Release)
         env:
           KEYSTORE_FILE: android/app/upload-keystore.jks
@@ -57,15 +49,13 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: flutter build appbundle --release
-
-      # 🟪 Step 9: Upload AAB as Artifact
+ 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: release-aab
           path: build/app/outputs/bundle/release/app-release.aab
-
-      # 🟩 Step 10: Upload to Google Play Internal Test Track
+ 
       - name: Upload to Google Play (Internal Testing)
         uses: r0adkll/upload-google-play@v1
         with:

@@ -45,10 +45,22 @@ android {
 
     signingConfigs {
         release {
-            keyAlias = keystoreProperties['keyAlias']
-            keyPassword = keystoreProperties['keyPassword']
-            storeFile = keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword = keystoreProperties['storePassword']
+            keyAlias = keystoreProperties['keyAlias'] ?: System.getenv('KEY_ALIAS')
+            keyPassword = keystoreProperties['keyPassword'] ?: System.getenv('KEY_PASSWORD')
+            storePassword = keystoreProperties['storePassword'] ?: System.getenv('KEYSTORE_PASSWORD')
+            
+            def storeFileProp = keystoreProperties['storeFile'] ?: System.getenv('KEYSTORE_FILE')
+            if (storeFileProp != null && storeFileProp.toString().trim().length() > 0) {
+                storeFile = file(storeFileProp)
+            } else {
+            // fallback to env var
+            def envStoreFile = System.getenv('KEYSTORE_FILE')
+            if (envStoreFile != null && envStoreFile.trim().length() > 0) {
+                storeFile = file(envStoreFile)
+            } else {
+                throw new GradleException("Keystore file not specified for release signing.")
+            }
+          }
         }
     }
 
