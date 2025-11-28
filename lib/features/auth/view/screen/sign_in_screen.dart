@@ -22,84 +22,87 @@ class SignInScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Scaffold(
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Form(
-                  key: signInController.signInFormKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(height: AppSizer.vertical20),
-                      Image.asset(AppImages.logo, height: 220),
-                      SizedBox(height: AppSizer.vertical10),
-                      MyTextPoppins(
-                        text: AppText.loginTitle,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 24,
-                      ),
-                      SizedBox(height: AppSizer.vertical5),
-                      MyTextPoppins(
-                        text: "Sign In as Provider",
-                        color: AppColor.grey,
-                      ),
-                      const SizedBox(height: 20),
-                      CustomTextInput(
-                        hintText: 'Email Address',
-                        svgPath: AppImages.eContactIcon,
-                        controller: signInController.emailController,
-                        validator: Validator.validateEmail,
-                        isEmail: true,
-                      ),
-                      PasswordInput(
-                        hintText: 'Password',
-                        controller: signInController.passwordController,
-                        validator: Validator.validatePassword,
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () {
-                            Get.toNamed(AppRouter.emailOtp);
-                          },
-                          child: MyTextRoboto(
-                            text: AppText.forgotPassword,
-                            color: AppColor.black,
+        GestureDetector(
+          onTap :() => FocusScope.of(context).unfocus(),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Form(
+                    key: signInController.signInFormKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        SizedBox(height: AppSizer.vertical20),
+                        Image.asset(AppImages.logo, height: 220),
+                        SizedBox(height: AppSizer.vertical10),
+                        MyTextPoppins(
+                          text: AppText.loginTitle,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 24,
+                        ),
+                        SizedBox(height: AppSizer.vertical5),
+                        MyTextPoppins(
+                          text: "Sign In as Provider",
+                          color: AppColor.grey,
+                        ),
+                        const SizedBox(height: 20),
+                        CustomTextInput(
+                          hintText: 'Email Address',
+                          svgPath: AppImages.eContactIcon,
+                          controller: signInController.emailController,
+                          validator: Validator.validateEmail,
+                          isEmail: true,
+                        ),
+                        PasswordInput(
+                          hintText: 'Password',
+                          controller: signInController.passwordController,
+                          validator: Validator.validatePassword,
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              Get.toNamed(AppRouter.emailOtp);
+                            },
+                            child: MyTextRoboto(
+                              text: AppText.forgotPassword,
+                              color: AppColor.black,
+                            ),
                           ),
                         ),
-                      ),
-                      AuthButton(
-                        text: AppText.loginTitle,
-                        onPressed: () => signInController.signIn(context),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          MyTextRoboto(text: "New Here?"),
-                          TextButton(
-                              onPressed: () {
-                                Get.offNamed(AppRouter.signUp);
-                              },
-                              child: MyTextPoppins(
-                                text: AppText.signupTitle,
+                        AuthButton(
+                          text: AppText.loginTitle,
+                          onPressed: () => signInController.signIn(context),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            MyTextRoboto(text: "New Here?"),
+                            TextButton(
+                                onPressed: () {
+                                  Get.offNamed(AppRouter.signUp);
+                                },
+                                child: MyTextPoppins(
+                                  text: AppText.signupTitle,
+                                  color: AppColor.mainColor,
+                                )),
+                          ],
+                        ),
+                        SizedBox(height: AppSizer.vertical10),
+                        signInController.isGoogleSigningIn.value
+                            ? const CircularProgressIndicator(
                                 color: AppColor.mainColor,
-                              )),
-                        ],
-                      ),
-                      SizedBox(height: AppSizer.vertical10),
-                      signInController.isGoogleSigningIn.value
-                          ? const CircularProgressIndicator(
-                              color: AppColor.mainColor,
-                            )
-                          : GoogleSignInButton(
-                              onPressed: () {
-                                signInController.signInWithGoogle(context);
-                              },
-                            ),
-                    ],
-                  )),
+                              )
+                            : GoogleSignInButton(
+                                onPressed: () {
+                                  signInController.signInWithGoogle(context);
+                                },
+                              ),
+                      ],
+                    )),
+              ),
             ),
           ),
         ),

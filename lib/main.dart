@@ -9,7 +9,7 @@ import 'utils/constants/app_colors.dart';
 import 'utils/constants/app_sizes.dart';
 import 'utils/routing/router.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>(); 
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {

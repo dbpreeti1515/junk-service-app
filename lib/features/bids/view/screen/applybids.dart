@@ -1,14 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
 import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart'; 
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
-import '../../../auth/model/provider_model.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_shimmer.dart';
+import '../../../../utils/constants/app_sizes.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 import '../../controller/bid_screen_controller.dart';
 import '../widgets/bid_card.dart';
@@ -24,6 +24,23 @@ class ApplyBids extends StatefulWidget {
 class _ApplyBidsState extends State<ApplyBids> {
   final BidScreenController controller = Get.put(BidScreenController());
   final CurrentUserController currentUserController = Get.find();
+  final DashboardController dashboardController = Get.find<DashboardController>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchAppliedBids();
+    });
+  }
+
+  Future<void> _fetchAppliedBids() async {
+    String providerId =
+        dashboardController.providerModel.value?.authInfo?.userId ?? "";
+    if (providerId.isNotEmpty) {
+      await controller.fetchAllAppliedBids(providerId);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +60,18 @@ class _ApplyBidsState extends State<ApplyBids> {
                 Obx(() {
                     return ToggleWidget(
                       isFirstOptionSelected: controller.showSkipDetails.value,
-                      onToggle: (value) => controller.showSkipDetails.value = value,
+                      onToggle: (value) {
+                        controller.showSkipDetails.value = value;
+                        String providerId =
+                            dashboardController.providerModel.value?.authInfo?.userId ?? "";
+                        if (providerId.isNotEmpty) {
+                          if (value) {
+                            controller.fetchAppliedJunkRemovalBids(providerId);
+                          } else {
+                            controller.fetchAppliedSkipRequests(providerId);
+                          }
+                        }
+                      },
                       firstOptionText: 'Junk Removal',
                       secondOptionText: 'Skip Hire',
                     );
@@ -54,9 +82,16 @@ class _ApplyBidsState extends State<ApplyBids> {
           ),
           Obx(() {
             return Expanded(
+              child: RefreshIndicator(
+                color: AppColor.mainColor,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  await _fetchAppliedBids();
+                },
               child: controller.showSkipDetails.value
                   ? _buildJunkRemovalList()
                   : _buildSkipHireList(),
+              ),
             );
           })
         ],
@@ -66,19 +101,29 @@ class _ApplyBidsState extends State<ApplyBids> {
 
   // Junk Removal List
   Widget _buildJunkRemovalList() {
-    final dashboardController = Get.find<DashboardController>();
     String providerId =
         dashboardController.providerModel.value?.authInfo?.userId ?? "";
 
-    return StreamBuilder<QuerySnapshot>(
-      stream:
-          FirebaseFirestore.instance.collection('junk_requests').snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+    return Obx(() {
+      if (controller.isAppliedJunkRemovalLoading.value) {
+        return ListView.builder(
+          itemCount: 2,
+          itemBuilder: (context, index) => Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: CustomShimmer(
+              height: AppSizer.height * 0.275,
+              width: AppSizer.width * 0.95,
+              borderRadius: 12,
+                ),
+            ),
+          );
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return Center(
+
+      if (controller.appliedJunkRemovalBids.isEmpty) {
+        return SingleChildScrollView(
+          child: Container(
+            width: AppSizer.width * 0.9,
+            height: AppSizer.height * 0.65,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -95,69 +140,15 @@ class _ApplyBidsState extends State<ApplyBids> {
                 ),
               ],
             ),
-          );
-        }
-
-        List<BidModelClass> junkRequests = snapshot.data!.docs
-            .map((doc) {
-              final Map<String, dynamic>? data =
-                  doc.data() as Map<String, dynamic>?;
-
-              if (data == null) return null;
-
-              return BidModelClass.fromJson(data, doc.id);
-            })
-            .whereType<BidModelClass>()
-            .toList();
-
-        // ✅ Filtering bids based on provider placement and request status
-        List<BidModelClass> providerBids = junkRequests.where((junkRequest) {
-          bool hasPlacedBid = junkRequest.placedBids.isNotEmpty &&
-              junkRequest.placedBids
-                  .any((bid) => bid['providerId'] == providerId);
-
-          bool isPending = junkRequest.status == "pending";
-          bool isAccepted = junkRequest.status == "accepted";
-
-          // ✅ Handle accepted bids
-          bool isBidAccepted = false;
-          if (junkRequest.acceptedBid != null &&
-              junkRequest.acceptedBid!.isNotEmpty) {
-            String? acceptedProviderId = junkRequest.acceptedBid?['providerId'];
-            if (acceptedProviderId == providerId) {
-              isBidAccepted = true; // Don't show this bid
-            }
-          }
-
-          return hasPlacedBid && (isPending || (isAccepted && !isBidAccepted));
-        }).toList();
-
-        if (providerBids.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  CupertinoIcons.trash_circle_fill,
-                  size: 50,
-                  color: Colors.grey,
-                ),
-                MyTextPoppins(
-                  text: "No Quotes Placed Yet",
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey,
-                ),
-              ],
             ),
           );
         }
 
         return ListView.builder(
           padding: const EdgeInsets.all(16),
-          itemCount: providerBids.length,
+        itemCount: controller.appliedJunkRemovalBids.length,
           itemBuilder: (context, index) {
-            var bidRequest = providerBids[index];
+          var bidRequest = controller.appliedJunkRemovalBids[index];
 
             // ✅ Extracting provider's specific bid
             var providerBid = bidRequest.placedBids.firstWhere(
@@ -200,64 +191,33 @@ class _ApplyBidsState extends State<ApplyBids> {
             );
           },
         );
-      },
-    );
+    });
   }
 
   Widget _buildSkipHireList() {
-    final dashboardController = Get.find<DashboardController>();
     String providerId =
         dashboardController.providerModel.value?.authInfo?.userId ?? "";
 
-    return StreamBuilder<QuerySnapshot>(
-        stream:
-            FirebaseFirestore.instance.collection('skipRequests').snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text("No Skip Requests Found"));
-          }
+    return Obx(() {
+      if (controller.isAppliedSkipLoading.value) {
+        return ListView.builder(
+          itemCount: 2,
+          itemBuilder: (context, index) => Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: CustomShimmer(
+              height: AppSizer.height * 0.275,
+              width: AppSizer.width * 0.95,
+              borderRadius: 12,
+            ),
+          ),
+        );
+      }
 
-          List<SkipModelClass> skipRequests = snapshot.data!.docs
-              .map((doc) {
-                final Map<String, dynamic>? data =
-                    doc.data() as Map<String, dynamic>?;
-
-                if (data == null) return null;
-
-                return SkipModelClass.fromJson(data, doc.id);
-              })
-              .whereType<SkipModelClass>()
-              .toList();
-
-          // ✅ Filtering bids based on provider placement and request status
-          List<SkipModelClass> providerBids = skipRequests.where((junkRequest) {
-            bool hasPlacedBid = junkRequest.placedBids.isNotEmpty &&
-                junkRequest.placedBids
-                    .any((bid) => bid['providerId'] == providerId);
-
-            bool isPending = junkRequest.status == "pending";
-            bool isAccepted = junkRequest.status == "accepted";
-
-            // ✅ Handle accepted bids
-            bool isBidAccepted = false;
-            if (junkRequest.acceptedBid != null &&
-                junkRequest.acceptedBid!.providerId != null) {
-              String? acceptedProviderId =
-                  junkRequest.acceptedBid!.providerId;
-              if (acceptedProviderId == providerId) {
-                isBidAccepted = true; // Don't show this bid
-              }
-            }
-
-            return hasPlacedBid &&
-                (isPending || (isAccepted && !isBidAccepted));
-          }).toList();
-
-          if (providerBids.isEmpty) {
-            return Center(
+      if (controller.appliedSkipRequests.isEmpty) {
+        return SingleChildScrollView(
+          child: Container(
+            width: AppSizer.width * 0.9,
+            height: AppSizer.height * 0.65,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -273,15 +233,16 @@ class _ApplyBidsState extends State<ApplyBids> {
                     color: Colors.grey,
                   ),
                 ],
+            ),
               ),
             );
           }
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: providerBids.length,
+        itemCount: controller.appliedSkipRequests.length,
             itemBuilder: (context, index) {
-              var bidRequest = providerBids[index];
+          var bidRequest = controller.appliedSkipRequests[index];
 
               // ✅ Extracting provider's specific bid
               var providerBid = bidRequest.placedBids.firstWhere(
@@ -304,7 +265,10 @@ class _ApplyBidsState extends State<ApplyBids> {
 
               return GestureDetector(
                 onTap: () {
-                  Get.to(() => PlacedSkipBid(skip: bidRequest, bidedAmount: providerBid['bidAmount'], origin: 'home'));
+              Get.to(() => PlacedSkipBid(
+                  skip: bidRequest,
+                  bidedAmount: providerBid['bidAmount'],
+                  origin: 'home'));
                 },
                 child: ApplyBidCard(
                   bidStatus: bidStatus,
@@ -312,8 +276,7 @@ class _ApplyBidsState extends State<ApplyBids> {
                   title: bidRequest.junkType?.capitalize ?? 'Unknown Junk',
                   bidAmount: providerBid['bidAmount'] ?? 'Unknown Amount',
                   customerName: bidRequest.name?.capitalize ?? 'Unknown User',
-                  location:
-                      bidRequest.address?.capitalize ?? 'Unknown Location',
+              location: bidRequest.address?.capitalize ?? 'Unknown Location',
                   description: bidRequest.instruction?.capitalizeFirst ??
                       'No Description',
                   date: bidRequest.serviceDate ?? 'Unknown Date',

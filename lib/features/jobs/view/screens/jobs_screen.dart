@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/controllers/current_user_controller.dart'; 
+import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/features/bids/view/widgets/toggle_widget.dart';
 import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
 import 'package:junk_removal_provider/features/jobs/view/screens/edit_bid_price_screen.dart';
@@ -135,107 +135,104 @@ class _JobsScreenState extends State<JobsScreen> {
 
   // Junk Removal List
   Widget _buildJunkRemovalList() {
-    return Obx(() {
-      if (controller.isJunkRemovalLoading.value) {
-        return ListView.builder(
-          itemCount: 2,
-          itemBuilder: (context, index) => Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: CustomShimmer(
-              height: AppSizer.height * 0.275,
-              width: AppSizer.width * 0.95,
-              borderRadius: 12,
-            ),
-          ),
-        );
-      }
-
-      if (controller.acceptedJunkRemovalJobs.isEmpty) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                CupertinoIcons.trash_circle_fill,
-                size: 50,
-                color: Colors.grey,
-              ),
-              MyTextPoppins(
-                text: "No Accepted Requests Found",
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey,
-              ),
-            ],
-          ),
-        );
-      }
-
+    if (controller.isJunkRemovalLoading.value) {
       return ListView.builder(
-        padding: const EdgeInsets.all(14),
-        itemCount: controller.acceptedJunkRemovalJobs.length,
-        itemBuilder: (context, index) {
-          var job = controller.acceptedJunkRemovalJobs[index];
-
-          final dashboardController = Get.find<DashboardController>();
-          String providerId =
-              dashboardController.providerModel.value?.authInfo?.userId ?? "";
-          bool isCompleted = job.markedCompleted?.contains(providerId) ?? false;
-
-          return JobCard(
-              isCompleted: isCompleted,
-              iconPath: 'assets/icons/furniture_icon.svg',
-              title: job.junkType?.capitalize ?? 'Unknown Junk',
-              customerName: job.userName?.capitalize ?? 'Unknown User',
-              location: job.location?.capitalize ?? 'Unknown Location',
-              description: job.description?.capitalizeFirst ?? 'No Description',
-              date: job.serviceDate ?? 'Unknown Date',
-              price: "€${job.acceptedBid?.bidAmount}",
-              primaryButtonText: 'Edit Price',
-              secondaryButtonText: 'Job Complete',
-              secondaryButtonIconPath: 'assets/icons/place_bid.svg',
-              onComplete: () {
-                print('....in my jobs JOB COMPLETED button pressed');
-                showModalBottomSheet(
-                  context: context,
-                  builder: (contextt) => CustomBottomSheet(
-                    title:
-                        "You are about to mark complete on ${job.userName}'s request for €${job.acceptedBid?.bidAmount}. Do you want to proceed?",
-                    showButton: true,
-                    otherButtonText: "Cancel",
-                    buttonText: "Accept",
-                    onButtonPressed: () async {
-                      Navigator.pop(contextt);
-                      print('.....job bottom sheet button pressed for accept');
-                      controller.markJobAsCompleted(job.junkRequestId ?? '');
-                    },
-                    showCrossButton: true,
-                    height: AppSizer.height * 0.33,
-                    autoClose: false,
-                  ),
-                );
-              },
-
-              // On Edit press
-              onSecondButtonPress: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => EditBidPriceScreen(
-                      jobs: job, bidedAmount: job.acceptedBid?.bidAmount,
-                      // addedNotes: null
-                    ),
-                  ),
-                );
-              });
-        },
+        itemCount: 2,
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: CustomShimmer(
+            height: AppSizer.height * 0.275,
+            width: AppSizer.width * 0.95,
+            borderRadius: 12,
+          ),
+        ),
       );
-    });
+    }
+
+    if (controller.acceptedJunkRemovalJobs.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              CupertinoIcons.trash_circle_fill,
+              size: 50,
+              color: Colors.grey,
+            ),
+            MyTextPoppins(
+              text: "No Accepted Requests Found",
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(14),
+      itemCount: controller.acceptedJunkRemovalJobs.length,
+      itemBuilder: (context, index) {
+        var job = controller.acceptedJunkRemovalJobs[index];
+
+        final dashboardController = Get.find<DashboardController>();
+        String providerId =
+            dashboardController.providerModel.value?.authInfo?.userId ?? "";
+        bool isCompleted = job.markedCompleted?.contains(providerId) ?? false;
+
+        return JobCard(
+            isCompleted: isCompleted,
+            iconPath: 'assets/icons/furniture_icon.svg',
+            title: job.junkType?.capitalize ?? 'Unknown Junk',
+            customerName: job.userName?.capitalize ?? 'Unknown User',
+            location: job.location?.capitalize ?? 'Unknown Location',
+            description: job.description?.capitalizeFirst ?? 'No Description',
+            date: job.serviceDate ?? 'Unknown Date',
+            price: "€${job.acceptedBid?.bidAmount}",
+            primaryButtonText: 'Edit Price',
+            secondaryButtonText: 'Job Complete',
+            secondaryButtonIconPath: 'assets/icons/place_bid.svg',
+            onComplete: () {
+              print('....in my jobs JOB COMPLETED button pressed');
+              showModalBottomSheet(
+                context: context,
+                builder: (contextt) => CustomBottomSheet(
+                  title:
+                      "You are about to mark complete on ${job.userName}'s request for €${job.acceptedBid?.bidAmount}. Do you want to proceed?",
+                  showButton: true,
+                  otherButtonText: "Cancel",
+                  buttonText: "Accept",
+                  onButtonPressed: () async {
+                    Navigator.pop(contextt);
+                    print('.....job bottom sheet button pressed for accept');
+                    controller.markJobAsCompleted(job.junkRequestId ?? '');
+                  },
+                  showCrossButton: true,
+                  height: AppSizer.height * 0.33,
+                  autoClose: false,
+                ),
+              );
+            },
+
+            // On Edit press
+            onSecondButtonPress: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => EditBidPriceScreen(
+                    jobs: job, bidedAmount: job.acceptedBid?.bidAmount,
+                    // addedNotes: null
+                  ),
+                ),
+              );
+            });
+      },
+    );
   }
 
   // Skip Hire List
-  Widget _buildSkipHireList() {
-    return Obx(() {
+  Widget _buildSkipHireList() { 
       if (controller.isSkipLoading.value) {
         return ListView.builder(
           itemCount: 2,
@@ -275,12 +272,14 @@ class _JobsScreenState extends State<JobsScreen> {
         padding: const EdgeInsets.all(10),
         itemCount: controller.acceptedSkipJobs.length,
         itemBuilder: (context, index) {
-          final skipData = controller.acceptedSkipJobs[index]; 
-          var bidAmount = skipData.acceptedBid?.bidAmount; 
-          var providerId = currentUserController.providerModel.value?.authInfo?.userId;
-           bool isCompleted = skipData.markedCompleted?.contains(providerId) ?? false;
-           print("-----value of isCompleted $isCompleted");
-          return 
+          final skipData = controller.acceptedSkipJobs[index];
+          var bidAmount = skipData.acceptedBid?.bidAmount;
+          var providerId =
+              currentUserController.providerModel.value?.authInfo?.userId;
+          bool isCompleted =
+              skipData.markedCompleted?.contains(providerId) ?? false;
+          print("-----value of isCompleted $isCompleted");
+          return
               //   onTap: () {
               //     Get.to(() => PlacedSkipBid(
               //         skip: skipData,
@@ -289,7 +288,7 @@ class _JobsScreenState extends State<JobsScreen> {
               //         origin: 'jobs'));
               //   },
               JobCard(
-                isCompleted: isCompleted,
+            isCompleted: isCompleted,
             onSecondButtonPress: () {},
             isSkip: true,
             iconPath: ('assets/icons/shed.svg'),
@@ -314,7 +313,8 @@ class _JobsScreenState extends State<JobsScreen> {
                       buttonText: "Accept",
                       onButtonPressed: () async {
                         Navigator.pop(context);
-                        await controller.markSkipJobAsCompleted(skipData.skipRequestId ?? '');
+                        await controller.markSkipJobAsCompleted(
+                            skipData.skipRequestId ?? '');
                       },
                       showCrossButton: true,
                       height: AppSizer.height * 0.3,
@@ -324,7 +324,6 @@ class _JobsScreenState extends State<JobsScreen> {
             },
           );
         },
-      );
-    });
+      ); 
   }
 }

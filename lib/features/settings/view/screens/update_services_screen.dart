@@ -196,8 +196,7 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
                                   _controller.toggleSkipService(skip.skipId!),
                             );
                           }
-                        );
-                         
+                        ); 
                       },
                     ),
                   ),
@@ -207,7 +206,7 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
                       text: 'Update Services',
                       onPressed: _controller.isSkipButtonEnabled.value
                           ? () async =>
-                              await _controller.updateSelectedServices()
+                              await _controller.saveSelectedServicesUpdate(context)
                           : null,
                       buttonColor: _controller.isSkipButtonEnabled.value
                           ? AppColor.mainColor

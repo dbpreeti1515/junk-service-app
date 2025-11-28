@@ -55,189 +55,192 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
     final height = MediaQuery.of(context).size.height;
 
     return Stack(children: [
-      Scaffold(
-        backgroundColor: Colors.white,
-        appBar: CustomAppBar(
-          title: 'Place Your Quote',
-          showBackButton: true,
-        ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: width * 0.05),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: height * 0.02),
-
-              Stack(children: [
-                Container(
-                    height: height * 0.25,
-                    width: width * 0.9,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: AppColor.mainColor.withOpacity(0.1)),
-                    child: ClipRRect(
-                      child: ChatCacheImage(
-                        image: skip.image ?? '',
-                        isNetworkImage: true,
-                        fit: BoxFit.contain,
-                        width: double.infinity,
-                        height: double.infinity,
-                        borderRadius: BorderRadius.circular(12),
-                        errorWidget: Icon(Icons.error),
-                      ),
-                    )),
-                Positioned(
-                  bottom: height * 0.02,
-                  right: width * 0.03,
-                  child: MyTextPoppins(
-                    text: "${skip.skipSize}",
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                )
-              ]),
-              SizedBox(height: height * 0.02),
-
-              _buildSectionTitle("Type :"),
-              _buildContentText(skip.junkType?.capitalize ?? '', width * 0.9),
-
-              SizedBox(height: height * 0.015),
-
-              _buildSectionTitle("Special Instructions :"),
-              _buildContentText(
-                  skip.instruction?.capitalizeFirst ?? '', width * 0.9),
-              SizedBox(height: height * 0.015),
-              _buildDateTimeField("Service Date :", skip.serviceDate ?? ""),
-
-              SizedBox(height: height * 0.015),
-
-              _buildSectionTitle("Location :"),
-              _buildLocationField(skip.address?.capitalize ?? ''),
-
-              SizedBox(height: height * 0.015),
-
-              _buildSectionTitle("Eircode :"),
-              _buildLocationField(skip.eircode ?? ''),
-
-              SizedBox(height: 12),
-              // _buildInputField(
-              //     widget.addedNotes != null ? "Added Notes" : "Add Notes",
-              //     "Add notes here...",
-              //     notesController,
-              //     widget.addedNotes != null),
-
-              SizedBox(height: height * 0.015),
-
-              // Bid Amount
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Obx(() => buildInfoTile(
-                          "Company Share", controller.companyShare.value)),
-                      Obx(() => buildInfoTile(
-                          "Credit Card Fee", controller.creditCardFee.value)),
-                      Obx(() => buildInfoTile(
-                          "Your Share", controller.yourShare.value,
-                          isBold: true)),
-                    ],
-                  ),
-                  widget.bidedAmount == null
-                      ? SizedBox(
-                          width: width * 0.4,
-                          child: TextField(
-                            controller: controller.bidAmountController,
-                            keyboardType: TextInputType.number,
-                            // readOnly: widget.addedNotes != null,
-                            decoration: InputDecoration(
-                              hintText: "Enter your Bid",
-                              hintStyle: GoogleFonts.poppins(
-                                fontSize: 13,
-                                color: Colors.grey,
+      GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          appBar: CustomAppBar(
+            title: 'Place Your Quote',
+            showBackButton: true,
+          ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: height * 0.02),
+        
+                Stack(children: [
+                  Container(
+                      height: height * 0.25,
+                      width: width * 0.9,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: AppColor.mainColor.withOpacity(0.1)),
+                      child: ClipRRect(
+                        child: ChatCacheImage(
+                          image: skip.image ?? '',
+                          isNetworkImage: true,
+                          fit: BoxFit.contain,
+                          width: double.infinity,
+                          height: double.infinity,
+                          borderRadius: BorderRadius.circular(12),
+                          errorWidget: Icon(Icons.error),
+                        ),
+                      )),
+                  Positioned(
+                    bottom: height * 0.02,
+                    right: width * 0.03,
+                    child: MyTextPoppins(
+                      text: "${skip.skipSize}",
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                ]),
+                SizedBox(height: height * 0.02),
+        
+                _buildSectionTitle("Type :"),
+                _buildContentText(skip.junkType?.capitalize ?? '', width * 0.9),
+        
+                SizedBox(height: height * 0.015),
+        
+                _buildSectionTitle("Special Instructions :"),
+                _buildContentText(
+                    skip.instruction?.capitalizeFirst ?? '', width * 0.9),
+                SizedBox(height: height * 0.015),
+                _buildDateTimeField("Service Date :", skip.serviceDate ?? ""),
+        
+                SizedBox(height: height * 0.015),
+        
+                _buildSectionTitle("Location :"),
+                _buildLocationField(skip.address?.capitalize ?? ''),
+        
+                SizedBox(height: height * 0.015),
+        
+                _buildSectionTitle("Eircode :"),
+                _buildLocationField(skip.eircode ?? ''),
+        
+                SizedBox(height: 12),
+                // _buildInputField(
+                //     widget.addedNotes != null ? "Added Notes" : "Add Notes",
+                //     "Add notes here...",
+                //     notesController,
+                //     widget.addedNotes != null),
+        
+                SizedBox(height: height * 0.015),
+        
+                // Bid Amount
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Obx(() => buildInfoTile(
+                            "Company Share", controller.companyShare.value)),
+                        Obx(() => buildInfoTile(
+                            "Credit Card Fee", controller.creditCardFee.value)),
+                        Obx(() => buildInfoTile(
+                            "Your Share", controller.yourShare.value,
+                            isBold: true)),
+                      ],
+                    ),
+                    widget.bidedAmount == null
+                        ? SizedBox(
+                            width: width * 0.4,
+                            child: TextField(
+                              controller: controller.bidAmountController,
+                              keyboardType: TextInputType.number,
+                              // readOnly: widget.addedNotes != null,
+                              decoration: InputDecoration(
+                                hintText: "Enter your Bid",
+                                hintStyle: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  color: Colors.grey,
+                                ),
+                                prefixText: "€ ",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                              prefixText: "€ ",
-                              border: OutlineInputBorder(
+                            ),
+                          )
+                        : Container(
+                            width: width * 0.4,
+                            height: height * 0.05,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.black),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Center(
+                              child: MyTextPoppins(
+                                text: "€ ${widget.bidedAmount}",
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                  ],
+                ),
+                SizedBox(height: height * 0.03),
+        
+                // Action Buttons
+                widget.bidedAmount == null
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => Get.back(),
+                            icon: SvgPicture.asset(AppImages.cancelIcon),
+                            label: Text(
+                              'Cancel',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: AppColor.mainColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(color: AppColor.mainColor),
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                           ),
-                        )
-                      : Container(
-                          width: width * 0.4,
-                          height: height * 0.05,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: MyTextPoppins(
-                              text: "€ ${widget.bidedAmount}",
-                              fontSize: 14,
-                              color: Colors.black,
+                          const SizedBox(width: 30),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              isLoading.value = true;
+                              await controller.placeSkipBid(
+                                  context,
+                                  widget.skip.skipRequestId.toString(),
+                                  widget.origin);
+                              isLoading.value = false;
+                            },
+                            icon: SvgPicture.asset('assets/icons/place_bid.svg'),
+                            label: Text(
+                              'Place Quote',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: AppColor.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColor.mainColor,
+                              side: BorderSide(color: AppColor.mainColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
-                        ),
-                ],
-              ),
-              SizedBox(height: height * 0.03),
-
-              // Action Buttons
-              widget.bidedAmount == null
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () => Get.back(),
-                          icon: SvgPicture.asset(AppImages.cancelIcon),
-                          label: Text(
-                            'Cancel',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: AppColor.mainColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: AppColor.mainColor),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 30),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            isLoading.value = true;
-                            await controller.placeSkipBid(
-                                context,
-                                widget.skip.skipRequestId.toString(),
-                                widget.origin);
-                            isLoading.value = false;
-                          },
-                          icon: SvgPicture.asset('assets/icons/place_bid.svg'),
-                          label: Text(
-                            'Place Quote',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: AppColor.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: AppColor.mainColor,
-                            side: BorderSide(color: AppColor.mainColor),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : SizedBox(),
-              SizedBox(height: height * 0.03),
-            ],
+                        ],
+                      )
+                    : SizedBox(),
+                SizedBox(height: height * 0.03),
+              ],
+            ),
           ),
         ),
       ),

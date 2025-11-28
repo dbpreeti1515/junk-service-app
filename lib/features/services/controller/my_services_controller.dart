@@ -128,31 +128,32 @@ class MyServicesController extends GetxController {
     }
   }
 
+  // Future<void> updateSelectedServices() async {
+  //   isLoading.value = true;
+  //   try {
+  //     String uid = FirebaseAuth.instance.currentUser!.uid;
 
-  Future<void> updateSelectedServices() async {
-    isLoading.value = true;
-    try {
-      String uid = FirebaseAuth.instance.currentUser!.uid;
+  //     Map<String, dynamic> services = {
+  //       'junkService': selectedJunkServices,
+  //       'skipServices': selectedSkipHireServices,
+  //     };
 
-      Map<String, dynamic> services = {
-        'junkService': selectedJunkServices,
-        'skipServices': selectedSkipHireServices,
-      };
+  //     await _providerRepository.saveServices(uid, services);
 
-      await _providerRepository.saveServices(uid, services);
+  //     currentUserController.fetchProviderData();
+  //     currentUserController.fetchSkipHireDataByIds(selectedSkipHireServices);
+  //     currentUserController.providerModel.refresh();
+  //     currentUserController.skipSizes.refresh();
 
-      currentUserController.fetchProviderData();
-      currentUserController.fetchSkipHireDataByIds(selectedSkipHireServices);
-      currentUserController.providerModel.refresh();
-      currentUserController.skipSizes.refresh();
-
-      MySnackBar.showSuccess(title: 'Success', message: 'Services updated successfully!');
-    } catch (e) {
-      MySnackBar.showError(title: 'Error updating Services details: $e');
-    } finally {
-      isLoading.value = false;
-    } 
-  }
+  //     MySnackBar.showSuccess(
+  //         title: 'Success', message: 'Services updated successfully!');
+  //     Get.back();
+  //   } catch (e) {
+  //     MySnackBar.showError(title: 'Error updating Services details: $e');
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 
   // Save selected services to Firestore
   Future<void> saveSelectedServicesUpdate(BuildContext context) async {
@@ -165,7 +166,12 @@ class MyServicesController extends GetxController {
         'skipServices': selectedSkipHireServices,
       };
 
-      await _providerRepository.saveServices(uid, services);
+      await _providerRepository.saveServices(uid, services); 
+
+      currentUserController.fetchProviderData();
+      currentUserController.fetchSkipHireDataByIds(selectedSkipHireServices);
+      currentUserController.providerModel.refresh();
+      currentUserController.skipSizes.refresh();
 
       MySnackBar.showSuccess(
           title: 'Success', message: 'Services saved successfully!');

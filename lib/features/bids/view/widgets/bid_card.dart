@@ -422,7 +422,8 @@ class BidCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name : ', customerName),
-          isSkip ? _buildLabelText("Location", "$location, $eircode")  :  _buildLabelText('Location : ', location),
+          isSkip ? _buildLabelText("Location : ", "$location, $eircode")  :  _buildLabelText('Location : ', location),
+          
             // isSkip
             //     ? SizedBox()
             //     :

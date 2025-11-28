@@ -100,7 +100,7 @@ class TransactionHistoryScreen extends StatelessWidget {
                     buttonText: "Accept",
                     onButtonPressed: () async {
                       Navigator.pop(contextt);
-                      await controller.generatePDF();
+                      await controller.generatePDF('junk');
                     },
                     showCrossButton: true,
                     height: AppSizer.height * 0.25,
@@ -121,10 +121,12 @@ class TransactionHistoryScreen extends StatelessWidget {
   Widget _buildJunkRemovalList() {
     return controller.isLoading.value
         ? const Center(child: CircularProgressIndicator())
+        : controller.junkPaymentHistory.isEmpty
+        ? Center(child: MyTextPoppins(text: 'Transaction history not found', fontSize: AppSizer.fontSize16, fontWeight: FontWeight.w600))
         : ListView.separated(
-      itemCount: controller.paymentHistory.length,
+      itemCount: controller.junkPaymentHistory.length,
       itemBuilder: (context, index) {
-        var paymentInfo = controller.paymentHistory[index];
+        var paymentInfo = controller.junkPaymentHistory[index];
         return ListTile(
           title: MyTextPoppins(
               text: paymentInfo.requestName ?? '',
@@ -154,28 +156,26 @@ class TransactionHistoryScreen extends StatelessWidget {
 
   // Skip Hire List
   Widget _buildSkipHireList() {
-    return ListView.builder(
+    return controller.isLoading.value
+        ? const Center(child: CircularProgressIndicator())
+        : controller.skipPaymentHistory.isEmpty
+        ? Center(child: MyTextPoppins(text: 'Transaction history not found', fontSize: AppSizer.fontSize16, fontWeight: FontWeight.w600))
+        : ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: 5,
+      itemCount: controller.skipPaymentHistory.length,
       itemBuilder: (context, index) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
           child: ListTile(
-            title: Text(
-              "Skip Hire",
-              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              "September 20, 2024  at  05:15 PM",
-              style: GoogleFonts.poppins(color: Colors.grey, fontSize: 12),
-            ),
-            trailing: Text(
-              "€ 200",
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
+            title: MyTextPoppins(
+              text: controller.skipPaymentHistory[index].requestName ?? '',
+              fontSize: AppSizer.fontSize16,
+              fontWeight: FontWeight.w600),
+            subtitle: MyTextPoppins(
+              text: AppUtils.formatCustomTimestamp(
+                  controller.skipPaymentHistory[index].timestamp ?? ''),
+              color: Colors.grey,
+              fontSize: 12),
           ),
         );
       },

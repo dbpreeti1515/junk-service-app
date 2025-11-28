@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>913167237343-m3ke1hgtemd77a8pvhcubvgqp1st4kjs.apps.googleusercontent.com</string>
+	<string>913167237343-9qbk6uoabf3ucd5im5m7ti83esu352u4.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.913167237343-m3ke1hgtemd77a8pvhcubvgqp1st4kjs</string>
+	<string>com.googleusercontent.apps.913167237343-9qbk6uoabf3ucd5im5m7ti83esu352u4</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>913167237343-53p04jc87h56dmj4ni6fh1sis5ifqs8b.apps.googleusercontent.com</string>
+	<string>913167237343-1juhv4m573fob8f79cq0fv98rchvvnb9.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyCMXlSHmHfv3WdMOO_GR5NYT9MmFMHYCzk</string>
 	<key>GCM_SENDER_ID</key>
@@ -15,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.junkRemovalProvider</string>
+	<string>com.provider.junkRemovalProvider</string>
 	<key>PROJECT_ID</key>
 	<string>junk-removal-464c8</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:913167237343:ios:0e570831fd7ff81255a96a</string>
+	<string>1:913167237343:ios:51ce75c609c1dd0755a96a</string>
 </dict>
 </plist>

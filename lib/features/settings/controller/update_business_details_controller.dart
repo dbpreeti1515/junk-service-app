@@ -167,13 +167,13 @@ class UpdateBusinessDetailsController extends GetxController {
             '';
       }
 
-      final location = await Utils.getAddressCordinates(address.value.trim());
-      final placemarks =
-          await placemarkFromCoordinates(location.latitude, location.longitude);
-      final place = placemarks.first;
+      // final location = await Utils.getAddressCordinates(address.value.trim());
+      // final placemarks =
+      //     await placemarkFromCoordinates(location.latitude, location.longitude);
+      // final place = placemarks.first;
 
-      latitude.value = location.latitude.toString();
-      longitude.value = location.longitude.toString();
+      // latitude.value = location.latitude.toString();
+      // longitude.value = location.longitude.toString();
 
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
