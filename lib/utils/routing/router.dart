@@ -177,7 +177,7 @@ abstract class AppRouter {
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
     GetPage(name: bankDetails, page: () => const BankDetailsScreen()),
-    GetPage(name: notifyManagement, page: () => const NotificationManagement()),
+    GetPage(name: notifyManagement, page: () =>  NotificationManagement()),
     GetPage(name: chatScreen, page: () => const ChatScreen()),
     GetPage(name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),

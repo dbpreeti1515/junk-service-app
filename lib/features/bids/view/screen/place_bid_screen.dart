@@ -1,4 +1,5 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart'; 
@@ -271,6 +272,10 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                               controller: controller.bidAmountController,
                               // readOnly: widget.addedNotes != null,
                               keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
                               decoration: InputDecoration(
                                 hintText: "Enter your Quote",
                                 hintStyle: GoogleFonts.poppins(

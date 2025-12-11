@@ -299,7 +299,7 @@ class _JobsScreenState extends State<JobsScreen> {
             eircode: skipData.eircode ?? 'Unknown Skip',
             price: "€$bidAmount",
             primaryButtonText: 'Cancel',
-            secondaryButtonText: 'Mark as Job Completed',
+            secondaryButtonText: 'Mark as Job Complete',
             secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
             onComplete: () {
               showModalBottomSheet(

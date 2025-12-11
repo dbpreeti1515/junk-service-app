@@ -68,6 +68,8 @@ class TransactionHistoryController extends GetxController {
       junkPaymentHistory.value = junkPayments;
 
       print('Fetched ${junkPaymentHistory.length} junk payment records');
+      // log full history
+      print('Full junk payment history: ${junkPaymentHistory.value.toString()}');
     } catch (e) {
       print('Error fetching payment history: $e');
       Get.snackbar(
@@ -112,7 +114,7 @@ class TransactionHistoryController extends GetxController {
 
       skipPaymentHistory.value = skipPayments;
 
-      print('Fetched ${skipPaymentHistory.length} skip payment records');
+      print('Fetched ${skipPaymentHistory.length} skip payment records'); 
     } catch (e) {
       print('Error fetching payment history: $e');
       Get.snackbar(

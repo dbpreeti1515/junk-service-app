@@ -127,21 +127,40 @@ class TransactionHistoryScreen extends StatelessWidget {
       itemCount: controller.junkPaymentHistory.length,
       itemBuilder: (context, index) {
         var paymentInfo = controller.junkPaymentHistory[index];
+        var status = paymentInfo.paymentStatus == true ? 'Paid' : 'Pending';
+        var statusColor = paymentInfo.paymentStatus == true ? Colors.green : Colors.red;
         return ListTile(
           title: MyTextPoppins(
               text: paymentInfo.requestName ?? '',
               fontSize: AppSizer.fontSize16,
               fontWeight: FontWeight.w600),
-          subtitle: MyTextPoppins(
-              text: AppUtils.formatCustomTimestamp(
-                  paymentInfo.timestamp ?? ''),
+          subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              MyTextPoppins(
+              text: "Bid Amount: € ${paymentInfo.bidAmount}",
+              color: Colors.black,
+              fontSize: 12), 
+              MyTextPoppins(
+              text: AppUtils.formatCustomTimestamp(paymentInfo.timestamp ?? ''),
               color: Colors.grey,
-              fontSize: 12),
-          trailing: MyTextPoppins(
+              fontSize: 12), 
+              ],
+            ),
+              trailing: Column(
+                children: [
+                  MyTextPoppins(
             text: "€ ${paymentInfo.amountPaid}",
             fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
+            fontSize: 16,),
+            SizedBox(height: AppSizer.height * 0.015),
+            RichText(text: 
+            TextSpan(children: [
+              TextSpan(text: "Status: ", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+              TextSpan(text: status, style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: statusColor)),
+            ]))
+                ],
+              )
         );
       },
       separatorBuilder: (_, __) => Padding(
@@ -164,6 +183,8 @@ class TransactionHistoryScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: controller.skipPaymentHistory.length,
       itemBuilder: (context, index) {
+        var status = controller.skipPaymentHistory[index].paymentStatus == true ? 'Paid' : 'Pending';
+        var statusColor = controller.skipPaymentHistory[index].paymentStatus == true ? Colors.green : Colors.red;
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
           child: ListTile(
@@ -171,14 +192,40 @@ class TransactionHistoryScreen extends StatelessWidget {
               text: controller.skipPaymentHistory[index].requestName ?? '',
               fontSize: AppSizer.fontSize16,
               fontWeight: FontWeight.w600),
-            subtitle: MyTextPoppins(
-              text: AppUtils.formatCustomTimestamp(
-                  controller.skipPaymentHistory[index].timestamp ?? ''),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              MyTextPoppins(
+              text: "Bid Amount: € ${controller.skipPaymentHistory[index].bidAmount}",
+              color: Colors.black,
+              fontSize: 12), 
+              MyTextPoppins(
+              text: AppUtils.formatCustomTimestamp(controller.skipPaymentHistory[index].timestamp ?? ''),
               color: Colors.grey,
-              fontSize: 12),
-          ),
+              fontSize: 12), 
+              ],
+            ),
+              trailing: Column(
+                children: [
+                  MyTextPoppins(
+            text: "€ ${controller.skipPaymentHistory[index].amountPaid}",
+            fontWeight: FontWeight.w600,
+            fontSize: 16,),
+            SizedBox(height: AppSizer.height * 0.015),
+            RichText(text: 
+            TextSpan(children: [
+              TextSpan(text: "Status: ", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey)),
+              TextSpan(text: status, style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: statusColor)),
+            ]))
+                ],
+              )
+        ),
         );
       },
     );
   }
+
+
+
+ 
 }

@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
+import 'package:junk_removal_provider/utils/constants/app_colors.dart';
 
-class NotificationManagement extends StatefulWidget {
-  const NotificationManagement({super.key});
+import '../../controller/notification_management_controller.dart';
 
-  @override
-  State<NotificationManagement> createState() =>
-      _NotificationManagement();
-}
+class NotificationManagement extends StatelessWidget {
+  NotificationManagement({super.key});
 
-class _NotificationManagement
-    extends State<NotificationManagement> {
-  // Toggle states for the switches
-  bool isPushNotificationsEnabled = true;
-  bool isAvailableBidsEnabled = false;
-  bool isBidConfirmationsEnabled = false;
+  final NotificationManagementController controller =
+      Get.put(NotificationManagementController());
 
   @override
   Widget build(BuildContext context) {
@@ -36,40 +31,30 @@ class _NotificationManagement
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSwitchTile(
-              title: "Push Notifications",
-              subtitle:
-                  "Stay updated on all the latest service activities and job opportunities.",
-              value: isPushNotificationsEnabled,
-              onChanged: (value) {
-                setState(() {
-                  isPushNotificationsEnabled = value;
-                });
-              },
-            ),
+            Obx(() => _buildSwitchTile(
+                  title: "Push Notifications",
+                  subtitle:
+                      "Stay updated on all the latest service activities and job opportunities.",
+                  value: controller.pushNotifications.value,
+                  onChanged: (value) =>
+                      controller.togglePushNotifications(value),
+                )),
             const Divider(height: 24, thickness: 1, color: Colors.grey),
-            _buildSwitchTile(
-              title: "Available Bids",
-              subtitle: "Get real-time alerts of bids available.",
-              value: isAvailableBidsEnabled,
-              onChanged: (value) {
-                setState(() {
-                  isAvailableBidsEnabled = value;
-                });
-              },
-            ),
+            Obx(() => _buildSwitchTile(
+                  title: "Available Bids",
+                  subtitle: "Get real-time alerts of bids available.",
+                  value: controller.availableBids.value,
+                  onChanged: (value) => controller.toggleAvailableBids(value),
+                )),
             const Divider(height: 24, thickness: 1, color: Colors.grey),
-            _buildSwitchTile(
-              title: "Bid Confirmations",
-              subtitle:
-                  "Instantly know when your bid is confirmed and ready to go.",
-              value: isBidConfirmationsEnabled,
-              onChanged: (value) {
-                setState(() {
-                  isBidConfirmationsEnabled = value;
-                });
-              },
-            ),
+            Obx(() => _buildSwitchTile(
+                  title: "Bid Confirmations",
+                  subtitle:
+                      "Instantly know when your bid is confirmed and ready to go.",
+                  value: controller.bidConfirmations.value,
+                  onChanged: (value) =>
+                      controller.toggleBidConfirmations(value),
+                )),
           ],
         ),
       ),
@@ -113,7 +98,7 @@ class _NotificationManagement
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: Colors.teal,
+          activeThumbColor:AppColor.mainColor,
           inactiveThumbColor: Colors.grey,
           inactiveTrackColor: Colors.grey[300],
         ),

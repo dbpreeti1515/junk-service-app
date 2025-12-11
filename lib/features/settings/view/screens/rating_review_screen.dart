@@ -1,10 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get.dart'; 
 import 'package:google_fonts/google_fonts.dart';
-import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
-import 'package:junk_removal_provider/utils/components/text/my_text.dart';
+import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart'; 
 import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -46,7 +44,8 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
                 Column(
                   children: [
                     Text(
-                      '${_calculateAverageRating(data?.reviews ?? []) ?? 0.0}',
+                      _calculateAverageRating(data?.reviews ?? [])
+                          .toStringAsFixed(1),
                       style: GoogleFonts.poppins(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -121,105 +120,193 @@ class _RatingReviewScreenState extends State<RatingReviewScreen> {
   }
 
   Widget _buildReviewsTab(List<Reviews> reviewsList) {
-    // Calculate the average rating
-    double averageRating = _calculateAverageRating(reviewsList);
+    // Filter options and state
+    final filterOptions = const [
+      "Recent Reviews",
+      "Old Reviews",
+      "Highest Rated",
+      "Lowest Rated",
+    ];
+    String selectedFilter = filterOptions.first;
+    final Set<int> expanded = {};
 
-    // Get star distribution (1 to 5 star ratings count)
-    Map<int, int> starRatings = _getStarRatings(reviewsList);
+    DateTime _parseDate(String? value) =>
+        DateTime.tryParse(value ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Review List
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: reviewsList.length,
-            itemBuilder: (context, index) {
-              return _buildReviewCard(reviewsList[index]);
-            },
-          ),
-        ],
-      ),
-    );
-  }
+    List<Reviews> _applyFilter(List<Reviews> source, String filter) {
+      final list = List<Reviews>.from(source);
+      switch (filter) {
+        case "Old Reviews":
+          list.sort((a, b) =>
+              _parseDate(a.createdAt).compareTo(_parseDate(b.createdAt)));
+          break;
+        case "Highest Rated":
+          list.sort(
+              (b, a) => (a.rating ?? 0).compareTo(b.rating ?? 0));
+          break;
+        case "Lowest Rated":
+          list.sort(
+              (a, b) => (a.rating ?? 0).compareTo(b.rating ?? 0));
+          break;
+        case "Recent Reviews":
+        default:
+          list.sort((b, a) =>
+              _parseDate(a.createdAt).compareTo(_parseDate(b.createdAt)));
+      }
+      return list;
+    }
 
-  Widget _buildReviewCard(Reviews review) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundImage: NetworkImage(
-                    review.profilePic ?? "assets/images/chat_profile.png"),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      review.name ?? "Anonymous",
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      review.createdAt ?? "Unknown Date",
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.grey[700],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColor.mainColor,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  review.rating?.toStringAsFixed(1) ?? "0.0",
+    return StatefulBuilder(builder: (context, setState) {
+      final filteredReviews = _applyFilter(reviewsList, selectedFilter);
+
+      return SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header and filter dropdown
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "All Reviews",
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: Colors.white,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            review.review ?? "No Review Provided",
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.grey[700],
+                DropdownButton<String>(
+                  value: selectedFilter,
+                  items: filterOptions
+                      .map((option) => DropdownMenuItem(
+                            value: option,
+                            child: Text(option),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => selectedFilter = value);
+                  },
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.black,
+                  ),
+                  underline: const SizedBox(),
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            "view more",
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: AppColor.mainColor,
-              fontWeight: FontWeight.bold,
+            const SizedBox(height: 8),
+
+            // Review List
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filteredReviews.length,
+              itemBuilder: (context, index) {
+                final review = filteredReviews[index];
+                final reviewText = review.review ?? "No Review Provided";
+                final isExpanded = expanded.contains(index);
+                // Simple heuristic: show toggle when the text is long enough to wrap
+                final shouldShowToggle = reviewText.trim().length > 120;
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundImage: NetworkImage(
+                                review.profilePic ?? "assets/images/chat_profile.png"),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  review.name ?? "Anonymous",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  review.createdAt ?? "Unknown Date",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: Colors.grey[700],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColor.mainColor,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              review.rating?.toStringAsFixed(1) ?? "0.0",
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        reviewText,
+                        maxLines: isExpanded ? null : 2,
+                        overflow:
+                            isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: Colors.grey[700],
+                        ),
+                      ),
+                      if (shouldShowToggle)
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              if (isExpanded) {
+                                expanded.remove(index);
+                              } else {
+                                expanded.add(index);
+                              }
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 4.0),
+                            child: Text(
+                              isExpanded ? "View less" : "View more",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: AppColor.mainColor,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
-          ),
-        ],
-      ),
-    );
-  } //
+          ],
+        ),
+      );
+    });
+  }
 
 // Function to calculate the average rating
   double _calculateAverageRating(List<Reviews> reviewsList) {

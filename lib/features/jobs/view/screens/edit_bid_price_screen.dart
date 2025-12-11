@@ -5,24 +5,25 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/data/notification/controller/notification_controller.dart';
-import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart'; 
+import 'package:junk_removal_provider/features/bids/controller/placed_bid_controller.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
 import 'package:junk_removal_provider/utils/constants/app_utils.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart'; 
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
-import '../../../../utils/constants/app_shimmer.dart'; 
+import '../../../../utils/constants/app_shimmer.dart';
 import '../../../auth/model/provider_model.dart';
-import '../../../dashboard/controller/dashboard_controller.dart'; 
+import '../../../dashboard/controller/dashboard_controller.dart';
 
 class EditBidPriceScreen extends StatefulWidget {
   final MyJobsModel jobs;
   final String? bidedAmount;
   final bool? isFromCompleted;
 
-  EditBidPriceScreen({super.key, required this.jobs, this.bidedAmount, this.isFromCompleted});
+  EditBidPriceScreen(
+      {super.key, required this.jobs, this.bidedAmount, this.isFromCompleted});
   final homeScreenController = DashboardController.instance;
 
   @override
@@ -34,7 +35,8 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
   final PageController _pageController = PageController();
   final CurrentUserController currentUserController =
       Get.put(CurrentUserController());
-  final NotificationController notificationController = Get.put(NotificationController());
+  final NotificationController notificationController =
+      Get.put(NotificationController());
 
   var isLoading = false.obs;
 
@@ -79,7 +81,6 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
           .collection("junk_requests")
           .doc(junkRequestId);
 
-
       DocumentSnapshot snapshot = await junkRequestRef.get();
 
       // TO SEND NOTIFICATION OF EDIT PRICE ----
@@ -92,16 +93,36 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
       print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
 
       if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
-        print("-------- Notification condition met, sending notification");
-        for (var token in oppData.fcmTokens ?? []) {
-          await notificationController.sendPushNotification(
-            token: token,
-            title: 'Quote Amount Changed!',
-            body: 'Have a look at the quote amount changed by provider on ${widget.jobs.junkType}',
-            senderId: currentUserController.providerModel.value?.authInfo?.userId,
-            receiverId: [oppositeUserId],
-            sentBy: 'provider',
-          );
+        if (oppData.isPushNotification == true) {
+          print("-------- Notification condition met, sending notification");
+          for (var token in oppData.fcmTokens ?? []) {
+            await notificationController.sendPushNotification(
+              token: token,
+              title: 'Quote Amount Changed!',
+              body:
+                  'Have a look at the quote amount changed by provider on ${widget.jobs.junkType}',
+              senderId:
+                  currentUserController.providerModel.value?.authInfo?.userId,
+              receiverId: [oppositeUserId],
+              sentBy: 'provider',
+            );
+          }
+        } else {
+          final docRef =
+              FirebaseFirestore.instance.collection('notifications').doc();
+
+          await docRef.set({
+            'id': docRef.id,
+            'senderId':
+                currentUserController.providerModel.value?.authInfo?.userId,
+            'receiverId': [oppositeUserId],
+            'title': 'Quote Amount Changed!',
+            'message':
+                'Have a look at the quote amount changed by provider on ${widget.jobs.junkType}',
+            'createdAt': DateTime.now().toIso8601String(),
+            'sentBy': 'provider',
+          });
+          print("------Notification saved successfully!");
         }
       } else {
         print("-------- Notification condition not met");
@@ -123,7 +144,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
 
       print("------ RATINGS $ratings");
 
-      Map<String, dynamic> updatedBidData  = {
+      Map<String, dynamic> updatedBidData = {
         "bidAmount": bidAmount,
         "bidStatus": "Pending",
         "companyName": companyName,
@@ -150,8 +171,8 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
             .collection("acceptedBids")
             .doc(junkRequestId);
 
-        DocumentSnapshot providerBidSnapshot = await providerAcceptedBidRef.get();
-
+        DocumentSnapshot providerBidSnapshot =
+            await providerAcceptedBidRef.get();
 
         if (providerBidSnapshot.exists) {
           // Just update bidAmount and timestamp
@@ -159,7 +180,6 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
             "bidAmount": bidAmount,
             "timestamp": formattedTimestamp,
           });
-        
         } else {
           // Create if it doesn't exist
           await providerAcceptedBidRef.set(updatedBidData);
@@ -176,7 +196,6 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
         );
         return;
       }
-
     } catch (e, stack) {
       MySnackBar.showError(
         title: "Error",
@@ -195,7 +214,9 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
       Scaffold(
         backgroundColor: Colors.white,
         appBar: CustomAppBar(
-          title: widget.isFromCompleted == true ? "${bid.junkType}" :  'Edit Quote Price',
+          title: widget.isFromCompleted == true
+              ? "${bid.junkType}"
+              : 'Edit Quote Price',
           showBackButton: true,
         ),
         body: SingleChildScrollView(
@@ -316,93 +337,99 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
               SizedBox(height: height * 0.015),
 
               // Bid Amount
-              widget.isFromCompleted == true ? SizedBox.shrink() : Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Obx(() => buildInfoTile(
-                          "Company Share", controller.companyShare.value)),
-                      Obx(() => buildInfoTile(
-                          "Credit Card Fee", controller.creditCardFee.value)),
-                      Obx(() => buildInfoTile(
-                          "Your Share", controller.yourShare.value,
-                          isBold: true)),
-                    ],
-                  ),
-                  SizedBox(
-                    width: width * 0.4,
-                    child: TextField(
-                      controller: controller.bidAmountController,
-                      // readOnly: widget.addedNotes != null,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: "Enter your Quote",
-                        hintStyle: GoogleFonts.poppins(
-                          fontSize: 13,
-                          color: Colors.grey,
+              widget.isFromCompleted == true
+                  ? SizedBox.shrink()
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Obx(() => buildInfoTile("Company Share",
+                                controller.companyShare.value)),
+                            Obx(() => buildInfoTile("Credit Card Fee",
+                                controller.creditCardFee.value)),
+                            Obx(() => buildInfoTile(
+                                "Your Share", controller.yourShare.value,
+                                isBold: true)),
+                          ],
                         ),
-                        prefixText: "€ ",
-                        prefixStyle: TextStyle(color: Colors.black),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                        SizedBox(
+                          width: width * 0.4,
+                          child: TextField(
+                            controller: controller.bidAmountController,
+                            // readOnly: widget.addedNotes != null,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              hintText: "Enter your Quote",
+                              hintStyle: GoogleFonts.poppins(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                              prefixText: "€ ",
+                              prefixStyle: TextStyle(color: Colors.black),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              widget.isFromCompleted == true ? SizedBox.shrink() :   SizedBox(height: height * 0.03),
+              widget.isFromCompleted == true
+                  ? SizedBox.shrink()
+                  : SizedBox(height: height * 0.03),
 
               // Action Buttons
-              widget.isFromCompleted == true ? SizedBox.shrink() :   Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => Get.back(),
-                    icon: SvgPicture.asset(AppImages.cancelIcon),
-                    label: Text(
-                      'Cancel',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.mainColor,
-                        fontWeight: FontWeight.w600,
-                      ),
+              widget.isFromCompleted == true
+                  ? SizedBox.shrink()
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => Get.back(),
+                          icon: SvgPicture.asset(AppImages.cancelIcon),
+                          label: Text(
+                            'Cancel',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: AppColor.mainColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: AppColor.mainColor),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 30),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            isLoading.value = true;
+                            await editBidPrice(context);
+                            isLoading.value = false;
+                          },
+                          icon: SvgPicture.asset('assets/icons/place_bid.svg'),
+                          label: Text(
+                            'Update Quote',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: AppColor.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColor.mainColor,
+                            side: BorderSide(color: AppColor.mainColor),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 30),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      isLoading.value = true;
-                      await editBidPrice(context);
-                      isLoading.value = false;
-                    },
-                    icon: SvgPicture.asset('assets/icons/place_bid.svg'),
-                    label: Text(
-                      'Update Quote',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: AppColor.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColor.mainColor,
-                      side: BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
 
               SizedBox(height: height * 0.03),
             ],

@@ -5,12 +5,14 @@ class UserModel {
     List<String>? junkRequestRaised,
     List<String>? fcmTokens,
     AuthInfo? authInfo,
+    bool? isPushNotification,
   }) {
     _isRegistered = isRegistered;
     _skipRequests = skipRequests;
     _junkRequestRaised = junkRequestRaised;
     _fcmTokens = fcmTokens;
     _authInfo = authInfo;
+    _isPushNotification = isPushNotification;
   }
 
   UserModel.fromJson(dynamic json) {
@@ -23,18 +25,21 @@ class UserModel {
         : [];
     _authInfo =
     json['authInfo'] != null ? AuthInfo.fromJson(json['authInfo']) : null;
+    _isPushNotification = json['isPushNotification'];
   }
   bool? _isRegistered;
   List<String>? _skipRequests;
   List<String>? _junkRequestRaised;
   List<String>? _fcmTokens;
   AuthInfo? _authInfo;
+  bool? _isPushNotification;
   UserModel copyWith({
     bool? isRegistered,
     List<String>? skipRequests,
     List<String>? junkRequestRaised,
     List<String>? fcmTokens,
     AuthInfo? authInfo,
+    bool? isPushNotification,
   }) =>
       UserModel(
         isRegistered: isRegistered ?? _isRegistered,
@@ -42,12 +47,13 @@ class UserModel {
         junkRequestRaised: junkRequestRaised ?? _junkRequestRaised,
         fcmTokens: fcmTokens ?? _fcmTokens,
         authInfo: authInfo ?? _authInfo,
+        isPushNotification: isPushNotification ?? _isPushNotification,
       );
   bool? get isRegistered => _isRegistered;
   List<String>? get skipRequests => _skipRequests;
   List<String>? get fcmTokens => _fcmTokens;
   AuthInfo? get authInfo => _authInfo;
-
+  bool? get isPushNotification => _isPushNotification;
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
     map['isRegistered'] = _isRegistered;
@@ -57,6 +63,7 @@ class UserModel {
     if (_authInfo != null) {
       map['authInfo'] = _authInfo?.toJson();
     }
+    map['isPushNotification'] = _isPushNotification;
     return map;
   }
 }

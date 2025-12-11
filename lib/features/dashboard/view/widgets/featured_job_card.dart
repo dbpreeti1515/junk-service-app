@@ -45,9 +45,6 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
       final isDashboardLoading = dashboardController.isLoading.value;
       final isBidsLoading = selection.isLoading;
       final shouldShowLoading = isDashboardLoading || isBidsLoading;
-      
-      // Update featured job loading state
-      dashboardController.updateFeaturedJobLoading(shouldShowLoading);
 
       // Show shimmer first (loading state)
       if (shouldShowLoading) {

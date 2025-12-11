@@ -12,6 +12,9 @@ class ProviderModel {
     ServiceDetails? serviceDetails,
     num? totalEarn,
     String? serviceType,
+    bool? isPushNotificationEnabled,
+    bool? isAvailableJobsEnabled,
+    bool? isBidConfirmEnabled,
   }) {
     _coordinates = coordinates;
     _isRegistered = isRegistered;
@@ -25,6 +28,9 @@ class ProviderModel {
     _serviceDetails = serviceDetails;
     _totalEarn = totalEarn;
     _serviceType = serviceType;
+    _isPushNotificationEnabled = isPushNotificationEnabled;
+    _isAvailableJobsEnabled = isAvailableJobsEnabled;
+    _isBidConfirmEnabled = isBidConfirmEnabled;
   }
 
   ProviderModel.fromJson(dynamic json) {
@@ -56,6 +62,9 @@ class ProviderModel {
         : null;
     _totalEarn = json['totalEarn'];
     _serviceType = json['serviceType'];
+    _isPushNotificationEnabled = json['isPushNotificationEnabled'] ?? false;
+    _isAvailableJobsEnabled = json['isAvailableJobsEnabled'] ?? false;
+    _isBidConfirmEnabled = json['isBidConfirmEnabled'] ?? false;
   }
   Coordinates? _coordinates;
   bool? _isRegistered;
@@ -69,6 +78,9 @@ class ProviderModel {
   ServiceDetails? _serviceDetails;
   num? _totalEarn;
   String? _serviceType;
+  bool? _isPushNotificationEnabled;
+  bool? _isAvailableJobsEnabled;
+  bool? _isBidConfirmEnabled;
   ProviderModel copyWith({
     Coordinates? coordinates,
     bool? isRegistered,
@@ -82,6 +94,9 @@ class ProviderModel {
     ServiceDetails? serviceDetails,
     num? totalEarn,
     String? serviceType,
+    bool? isPushNotificationEnabled,
+    bool? isAvailableJobsEnabled,
+    bool? isBidConfirmEnabled,
   }) =>
       ProviderModel(
         coordinates: coordinates ?? _coordinates,
@@ -96,6 +111,9 @@ class ProviderModel {
         serviceDetails: serviceDetails ?? _serviceDetails,
         totalEarn: totalEarn ?? _totalEarn,
         serviceType: serviceType ?? _serviceType,
+        isPushNotificationEnabled: isPushNotificationEnabled ?? _isPushNotificationEnabled,
+        isAvailableJobsEnabled: isAvailableJobsEnabled ?? _isAvailableJobsEnabled,
+        isBidConfirmEnabled: isBidConfirmEnabled ?? _isBidConfirmEnabled,
       );
   Coordinates? get coordinates => _coordinates;
   bool? get isRegistered => _isRegistered;
@@ -109,7 +127,9 @@ class ProviderModel {
   ServiceDetails? get serviceDetails => _serviceDetails;
   num? get totalEarn => _totalEarn;
   String? get serviceType => _serviceType;
-
+  bool? get isPushNotificationEnabled => _isPushNotificationEnabled;
+  bool? get isAvailableJobsEnabled => _isAvailableJobsEnabled;
+  bool? get isBidConfirmEnabled => _isBidConfirmEnabled;
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
     if (_coordinates != null) {
@@ -139,6 +159,9 @@ class ProviderModel {
     }
     map['totalEarn'] = _totalEarn;
     map['serviceType'] = _serviceType;
+    map['isPushNotificationEnabled'] = _isPushNotificationEnabled;
+    map['isAvailableJobsEnabled'] = _isAvailableJobsEnabled;
+    map['isBidConfirmEnabled'] = _isBidConfirmEnabled;
     return map;
   }
 }

@@ -1,5 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; 
 import 'package:junk_removal_provider/features/auth/model/provider_model.dart';
 
 import '../../../data/notification/services/notification_services.dart';
@@ -44,6 +43,9 @@ class ProviderRepository {
           'status': false,
           'fcmTokens': [deviceToken],
           'totalEarn': 0.0,
+          'isPushNotificationEnabled': true,
+          'isAvailableJobsEnabled': true,
+          'isBidConfirmEnabled': true,
         }, SetOptions(merge: true));
       }
       print('!!! Provider Auth Info Saved');

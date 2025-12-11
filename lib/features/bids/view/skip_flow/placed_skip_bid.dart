@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -152,6 +153,10 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
                             child: TextField(
                               controller: controller.bidAmountController,
                               keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
                               // readOnly: widget.addedNotes != null,
                               decoration: InputDecoration(
                                 hintText: "Enter your Bid",

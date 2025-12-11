@@ -187,7 +187,7 @@ class ChatDetailController extends GetxController {
 
       final tokens = oppositeUser.value?.fcmTokens ?? [];
 
-      if (tokens.isNotEmpty ) {
+      if (tokens.isNotEmpty && oppositeUser.value?.isPushNotification == true) {
       for (String token in tokens) {
        await notificationController.sendPushNotification(
           token: token,
