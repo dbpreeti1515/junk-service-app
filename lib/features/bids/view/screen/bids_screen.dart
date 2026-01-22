@@ -49,34 +49,32 @@ class _BidsScreenState extends State<BidsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var provider = currentUserController.providerModel.value;
-    String providerId = provider?.authInfo?.userId ?? "";
+    return Obx(() {
+      final provider = currentUserController.providerModel.value;
+      final providerId = provider?.authInfo?.userId ?? "";
 
-    // print("------------""Logged-in Provider ID: ${providerId2}""");
-
-    return RefreshIndicator(
-      color: AppColor.mainColor,
-      backgroundColor: Colors.white,
-      onRefresh: () async {
-        await controller.fetchJunkRemovalBids(providerId);
-        await controller.fetchSkipRequests(providerId);
-      },
-      child: Scaffold(
-          appBar: CustomAppBar(
-            title: "Quotes",
-            showBackButton: widget.origin == 'featuredJob' ? true : false,
-          ),
-          body: provider?.serviceType == "Both"
-              ? Column(
-                  children: [
-                    // Custom Tab Bar Replacement
-                    Container(
-                      margin: const EdgeInsets.all(16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Obx(() {
-                            return ToggleWidget(
+      return RefreshIndicator(
+        color: AppColor.mainColor,
+        backgroundColor: Colors.white,
+        onRefresh: () async {
+          await controller.fetchJunkRemovalBids(providerId);
+          await controller.fetchSkipRequests(providerId);
+        },
+        child: Scaffold(
+            appBar: CustomAppBar(
+              title: "Quotes",
+              showBackButton: widget.origin == 'featuredJob' ? true : false,
+            ),
+            body: provider?.serviceType == "Both"
+                ? Column(
+                    children: [
+                      // Custom Tab Bar Replacement
+                      Container(
+                        margin: const EdgeInsets.all(16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ToggleWidget(
                               isFirstOptionSelected:
                                   controller.showSkipDetails.value,
                               onToggle: (value) async {
@@ -89,20 +87,17 @@ class _BidsScreenState extends State<BidsScreen> {
                               } ,
                               firstOptionText: 'Junk Removal',
                               secondOptionText: 'Skip Hire',
-                            );
-                          }),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Obx(() {
-                      return Expanded(
+                      Expanded(
                         child: controller.showSkipDetails.value
                             ? _buildJunkRemovalList(providerId)
                             : _buildSkipHireList(providerId),
-                      );
-                    })
-                  ],
-                )
+                      )
+                    ],
+                  )
               : Column(
                   children: [
                     MyTextPoppins(
@@ -112,15 +107,15 @@ class _BidsScreenState extends State<BidsScreen> {
                         color: AppColor.black,
                         fontSize: 16,
                         fontWeight: FontWeight.w500),
-                    Obx(() {
-                      return Expanded(
-                          child: provider?.serviceType == "Junk Removal"
-                              ? _buildJunkRemovalList(providerId)
-                              : _buildSkipHireList(providerId));
-                    }),
+                    Expanded(
+                        child: provider?.serviceType == "Junk Removal"
+                            ? _buildJunkRemovalList(providerId)
+                            : _buildSkipHireList(providerId)),
                   ],
-                )),
-    );
+                ),
+        ),
+      );
+    });
   }
 
   // Junk Removal List
@@ -195,7 +190,7 @@ class _BidsScreenState extends State<BidsScreen> {
             await bidScreenController.fetchSkipRequests(providerId);
           },
           child: SingleChildScrollView(
-            child: Container(
+            child: SizedBox(
               width: AppSizer.width * 0.9,
               height: AppSizer.height * 0.65,
               // color: Colors.amber,

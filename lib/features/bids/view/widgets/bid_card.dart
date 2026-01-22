@@ -422,7 +422,8 @@ class BidCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _buildLabelText('Customer Name : ', customerName),
-          isSkip ? _buildLabelText("Location", "$location, $eircode")  :  _buildLabelText('Location : ', location),
+          isSkip ? _buildLabelText("Location : ", "$location, $eircode")  :  _buildLabelText('Location : ', location),
+          
             // isSkip
             //     ? SizedBox()
             //     :
@@ -664,9 +665,9 @@ class JobCard extends StatelessWidget {
               ),
             ),
           ) :  Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: isSkip ? MainAxisAlignment.center : MainAxisAlignment.spaceEvenly,
               children: [
-                OutlinedButton.icon(
+           isSkip ? SizedBox() :      OutlinedButton.icon(
                   onPressed: () {
                     onSecondButtonPress();
                   },
@@ -686,7 +687,28 @@ class JobCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                OutlinedButton.icon(
+               isSkip ? SizedBox(
+                  width: AppSizer.width * 0.8, 
+                 child: OutlinedButton.icon(
+                    onPressed: onComplete,
+                    icon: SvgPicture.asset(AppImages.rightTick),
+                    label: Text(
+                      secondaryButtonText,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: AppColor.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColor.mainColor,
+                      side: BorderSide(color: AppColor.mainColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+               ):  OutlinedButton.icon(
                   onPressed: onComplete,
                   icon: SvgPicture.asset(AppImages.rightTick),
                   label: Text(

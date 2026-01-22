@@ -29,24 +29,6 @@ class UpdateServiceDetails extends StatelessWidget {
               );
             }
 
-            final serviceDetails = controller.serviceDetailsModel.value;
-            // If model has data and controller lists are empty, populate from model (one-time sync)
-            if (serviceDetails != null &&
-                controller.selectedCounties.isEmpty &&
-                controller.selectedRoutingKeys.isEmpty) {
-              if (serviceDetails.nationwide == true) {
-                controller.isNationwide.value = true;
-              } else if (serviceDetails.routingKey != null) {
-                for (var rk in serviceDetails.routingKey!) {
-                  if (rk.countyName != null) {
-                    controller.selectedCounties.add(rk.countyName!);
-                    controller.selectedRoutingKeys[rk.countyName!] =
-                        rk.keys ?? [];
-                  }
-                }
-              }
-            }
-
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -155,13 +137,15 @@ class UpdateServiceDetails extends StatelessWidget {
           }),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: AuthButton(
-          text: 'Save',
-          onPressed: () async {
-            await controller.updateServiceDetails(context);
-          },
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: AuthButton(
+            text: 'Save',
+            onPressed: () async {
+              await controller.updateServiceDetails(context);
+            },
+          ),
         ),
       ),
     );

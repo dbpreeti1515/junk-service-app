@@ -100,6 +100,13 @@ class PlacedBidController extends GetxController {
         );
         return;
       }
+      if (bidAmount.length > 10) {
+        MySnackBar.showWarning(
+          title: "Error",
+          message: "Bid amount cannot exceed 10 digits.",
+        );
+        return;
+      }
 
       DocumentReference junkRequestRef = FirebaseFirestore.instance
           .collection("junk_requests")
@@ -114,19 +121,41 @@ class PlacedBidController extends GetxController {
       final oppData = currentUserController.userModel.value;
 
       print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
+      print(
+          "------ oppData?.isPushNotification ${oppData?.isPushNotification}");
 
       if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
-        print("-------- Notification condition met, sending notification");
-        for (var token in oppData.fcmTokens ?? []) {
-          await notificationController.sendPushNotification(
-            token: token,
-            title: 'New Bid Placed on $junkType',
-            body: 'You have a new bid on your junk request from a company.',
-            senderId:
+        print("---- Token is not empty ------ ");
+        if (oppData.isPushNotification == true) {
+          print("-------- Notification condition met, sending notification");
+          for (var token in oppData.fcmTokens ?? []) {
+            await notificationController.sendPushNotification(
+              token: token,
+              title: 'New Bid Placed on $junkType',
+              body: 'You have a new bid on your junk request from a company.',
+              senderId:
+                  currentUserController.providerModel.value?.authInfo?.userId,
+              receiverId: [oppositeUserId],
+              sentBy: 'provider',
+            );
+          }
+        } else {
+          print("---- else else Token is empty ------ ");
+          final docRef =
+              FirebaseFirestore.instance.collection('notifications').doc();
+
+          await docRef.set({
+            'id': docRef.id,
+            'senderId':
                 currentUserController.providerModel.value?.authInfo?.userId,
-            receiverId: [oppositeUserId],
-            sentBy: 'provider',
-          );
+            'receiverId': [oppositeUserId],
+            'title': 'New Bid Placed on $junkType',
+            'message':
+                'You have a new bid on your junk request from a company.',
+            'createdAt': DateTime.now().toIso8601String(),
+            'sentBy': 'provider',
+          });
+          print("------Notification saved successfully!");
         }
       } else {
         print("-------- Notification condition not met");
@@ -209,8 +238,8 @@ class PlacedBidController extends GetxController {
           title: 'Success', message: 'Bid placed successfully.');
 
       if (origin == "home") {
-         Get.delete<NavigationMenuController>();
-      Get.offNamed(AppRouter.navigation);
+        Get.delete<NavigationMenuController>();
+        Get.offNamed(AppRouter.navigation);
       } else {
         Get.delete<NavigationMenuController>();
         Get.to(() => NavigationMenu(selectedIndex: 1));
@@ -253,6 +282,13 @@ class PlacedBidController extends GetxController {
         );
         return;
       }
+      if (bidAmount.length > 10) {
+        MySnackBar.showWarning(
+          title: "Error",
+          message: "Bid amount cannot exceed 10 digits.",
+        );
+        return;
+      }
 
       DocumentReference junkRequestRef = FirebaseFirestore.instance
           .collection("skipRequests")
@@ -267,16 +303,34 @@ class PlacedBidController extends GetxController {
       final oppData = currentUserController.userModel.value;
 
       if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
-        for (var token in oppData.fcmTokens ?? []) {
-          await notificationController.sendPushNotification(
-            token: token,
-            title: 'New Bid Placed on Skip Request',
-            body: 'You have a new bid on your skip request from a company.',
-            senderId:
+        if (oppData.isPushNotification == true) {
+          for (var token in oppData.fcmTokens ?? []) {
+            await notificationController.sendPushNotification(
+              token: token,
+              title: 'New Bid Placed on Skip Request',
+              body: 'You have a new bid on your skip request from a company.',
+              senderId:
+                  currentUserController.providerModel.value?.authInfo?.userId,
+              receiverId: [oppositeUserId],
+              sentBy: 'provider',
+            );
+          }
+        } else {
+          final docRef =
+              FirebaseFirestore.instance.collection('notifications').doc();
+
+          await docRef.set({
+            'id': docRef.id,
+            'senderId':
                 currentUserController.providerModel.value?.authInfo?.userId,
-            receiverId: [oppositeUserId],
-            sentBy: 'provider',
-          );
+            'receiverId': [oppositeUserId],
+            'title': 'New Bid Placed on Skip Request',
+            'message':
+                'You have a new bid on your skip request from a company.',
+            'createdAt': DateTime.now().toIso8601String(),
+            'sentBy': 'provider',
+          });
+          print("------Notification saved successfully!");
         }
       } else {
         print("-------- Notification condition not met");

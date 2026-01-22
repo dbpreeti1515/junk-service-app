@@ -11,12 +11,21 @@ class BidScreenController extends GetxController {
   var showSkipDetails = true.obs;
   var isExpanded = false.obs;
   var isLoading = false.obs;
-  var isJunkRemovalLoading = false.obs;
-  var isSkipLoading = false.obs;
+  // Initialize to true so featured job card shows loading initially
+  var isJunkRemovalLoading = true.obs;
+  var isSkipLoading = true.obs;
+  
+  // Loading states for applied bids
+  var isAppliedJunkRemovalLoading = false.obs;
+  var isAppliedSkipLoading = false.obs;
 
   // Reactive lists to store filtered bids
   RxList<BidModelClass> junkRemovalBids = <BidModelClass>[].obs;
   RxList<SkipModelClass> skipRequests = <SkipModelClass>[].obs;
+  
+  // Reactive lists to store applied bids
+  RxList<BidModelClass> appliedJunkRemovalBids = <BidModelClass>[].obs;
+  RxList<SkipModelClass> appliedSkipRequests = <SkipModelClass>[].obs;
 
   // var notesVisibilityMap = <int, bool>{}.obs;
   RxMap<int, bool> notesVisibilityMap = <int, bool>{}.obs;
@@ -183,6 +192,98 @@ class BidScreenController extends GetxController {
   /// Refresh bids data
   Future<void> refreshBids(String providerId) async {
     await fetchAllBids(providerId);
+  }
+
+  /// Fetch applied junk removal bids (bids where provider has placed a bid)
+  Future<void> fetchAppliedJunkRemovalBids(String providerId) async {
+    try {
+      isAppliedJunkRemovalLoading.value = true;
+
+      var snapshot = await FirebaseFirestore.instance
+          .collection('junk_requests')
+          .get();
+
+      var bids = snapshot.docs.map((doc) {
+        return BidModelClass.fromJson(doc.data(), doc.id);
+      }).toList();
+
+      // Filter bids where provider has placed a bid
+      var appliedBids = bids.where((bid) {
+        bool hasPlacedBid = bid.placedBids.isNotEmpty &&
+            bid.placedBids.any((b) => b['providerId'] == providerId);
+
+        bool isPending = bid.status == "pending";
+        bool isAccepted = bid.status == "accepted";
+
+        // Handle accepted bids - don't show if this provider's bid was accepted
+        bool isBidAccepted = false;
+        if (bid.acceptedBid != null && bid.acceptedBid!.isNotEmpty) {
+          String? acceptedProviderId = bid.acceptedBid?['providerId'];
+          if (acceptedProviderId == providerId) {
+            isBidAccepted = true; // Don't show this bid (it's been accepted)
+          }
+        }
+
+        return hasPlacedBid && (isPending || (isAccepted && !isBidAccepted));
+      }).toList();
+
+      appliedJunkRemovalBids.value = appliedBids;
+    } catch (e) {
+      print('Error fetching applied junk removal bids: $e');
+      appliedJunkRemovalBids.value = [];
+    } finally {
+      isAppliedJunkRemovalLoading.value = false;
+    }
+  }
+
+  /// Fetch applied skip requests (bids where provider has placed a bid)
+  Future<void> fetchAppliedSkipRequests(String providerId) async {
+    try {
+      isAppliedSkipLoading.value = true;
+
+      var snapshot = await FirebaseFirestore.instance
+          .collection('skipRequests')
+          .get();
+
+      var skipBids = snapshot.docs.map((doc) {
+        return SkipModelClass.fromJson(doc.data(), doc.id);
+      }).toList();
+
+      // Filter bids where provider has placed a bid
+      var appliedBids = skipBids.where((bid) {
+        bool hasPlacedBid = bid.placedBids.isNotEmpty &&
+            bid.placedBids.any((b) => b['providerId'] == providerId);
+
+        bool isPending = bid.status == "pending";
+        bool isAccepted = bid.status == "accepted";
+
+        // Handle accepted bids - don't show if this provider's bid was accepted
+        bool isBidAccepted = false;
+        if (bid.acceptedBid != null && bid.acceptedBid!.providerId != null) {
+          String? acceptedProviderId = bid.acceptedBid!.providerId;
+          if (acceptedProviderId == providerId) {
+            isBidAccepted = true; // Don't show this bid (it's been accepted)
+          }
+        }
+
+        return hasPlacedBid && (isPending || (isAccepted && !isBidAccepted));
+      }).toList();
+
+      appliedSkipRequests.value = appliedBids;
+    } catch (e) {
+      print('Error fetching applied skip requests: $e');
+      appliedSkipRequests.value = [];
+    } finally {
+      isAppliedSkipLoading.value = false;
+    }
+  }
+
+  /// Fetch both applied junk removal and skip requests
+  Future<void> fetchAllAppliedBids(String providerId) async {
+    await Future.wait([
+      fetchAppliedJunkRemovalBids(providerId),
+      fetchAppliedSkipRequests(providerId),
+    ]);
   }
 
   DashboardBidSelection getDashboardBidSelection(String? serviceType) {

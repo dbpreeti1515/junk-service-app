@@ -53,56 +53,59 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
   Widget build(BuildContext context) {
     var serviceType =
         curUserController.providerModel.value?.serviceType ?? "Junk Removal";
-    return Scaffold(
-        appBar: CustomAppBar(
-          title: 'My Services',
-          showBackButton: true,
-        ),
-        body: serviceType == "Both"
-            ? Column(
-                children: [
-                  // Tab Bar
-                  Container(
-                    margin: const EdgeInsets.all(16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Obx(() {
-                          return ToggleWidget(
-                            isFirstOptionSelected:
-                                _controller.showSkipDetails.value,
-                            onToggle: (value) =>
-                                _controller.showSkipDetails.value = value,
-                            firstOptionText: 'Junk Removal',
-                            secondOptionText: 'Skip Hire',
-                          );
-                        }),
-                      ],
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+          appBar: CustomAppBar(
+            title: 'My Services',
+            showBackButton: true,
+          ),
+          body: serviceType == "Both"
+              ? Column(
+                  children: [
+                    // Tab Bar
+                    Container(
+                      margin: const EdgeInsets.all(16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Obx(() {
+                            return ToggleWidget(
+                              isFirstOptionSelected:
+                                  _controller.showSkipDetails.value,
+                              onToggle: (value) =>
+                                  _controller.showSkipDetails.value = value,
+                              firstOptionText: 'Junk Removal',
+                              secondOptionText: 'Skip Hire',
+                            );
+                          }),
+                        ],
+                      ),
                     ),
-                  ),
-                  Obx(() {
-                    return Expanded(
-                        child: _controller.showSkipDetails.value
+                    Obx(() {
+                      return Expanded(
+                          child: _controller.showSkipDetails.value
+                              ? _buildJunkTab()
+                              : _buildSkipTab());
+                    })
+                  ],
+                )
+              : Column(
+                  children: [
+                    MyTextPoppins(
+                        text: serviceType == "Junk Removal"
+                            ? 'Junk Removal'
+                            : "Skip Hire",
+                        color: AppColor.black,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500),
+                    Expanded(
+                        child: serviceType == "Junk Removal"
                             ? _buildJunkTab()
-                            : _buildSkipTab());
-                  })
-                ],
-              )
-            : Column(
-                children: [
-                  MyTextPoppins(
-                      text: serviceType == "Junk Removal"
-                          ? 'Junk Removal'
-                          : "Skip Hire",
-                      color: AppColor.black,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500),
-                  Expanded(
-                      child: serviceType == "Junk Removal"
-                          ? _buildJunkTab()
-                          : _buildSkipTab()),
-                ],
-              ));
+                            : _buildSkipTab()),
+                  ],
+                )),
+    );
   }
 
   Widget _buildJunkTab() {
@@ -152,7 +155,7 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
   Widget _buildSkipTab() {
     return Obx(() {
       var skipData = _controller.skipSizes;
-      return _controller.isSkipLoading.value 
+      return _controller.isSkipLoading.value
           ? GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
@@ -175,7 +178,7 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
                 children: [
                   Expanded(
                     child: GridView.builder(
-                      gridDelegate:  SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         childAspectRatio: 4 / 5,
                         crossAxisSpacing: 10,
@@ -185,19 +188,17 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
                       itemBuilder: (context, index) {
                         final skip = skipData[index];
                         return Obx(() {
-                            return SkipServiceCard(
-                              name: skip.name ?? '',
-                              image: skip.image ?? '',
-                              dimension: skip.dimensions ?? '',
-                              capacity: skip.dimensions ?? '',
-                              isSelected: _controller.selectedSkipHireServices
-                                  .contains(skip.skipId),
-                              onTap: () =>
-                                  _controller.toggleSkipService(skip.skipId!),
-                            );
-                          }
-                        );
-                         
+                          return SkipServiceCard(
+                            name: skip.name ?? '',
+                            image: skip.image ?? '',
+                            dimension: skip.dimensions ?? '',
+                            capacity: skip.dimensions ?? '',
+                            isSelected: _controller.selectedSkipHireServices
+                                .contains(skip.skipId),
+                            onTap: () =>
+                                _controller.toggleSkipService(skip.skipId!),
+                          );
+                        });
                       },
                     ),
                   ),
@@ -206,8 +207,8 @@ class _UpdateServicesScreenState extends State<UpdateServicesScreen> {
                     return AuthButton(
                       text: 'Update Services',
                       onPressed: _controller.isSkipButtonEnabled.value
-                          ? () async =>
-                              await _controller.updateSelectedServices()
+                          ? () async => await _controller
+                              .saveSelectedServicesUpdate(context)
                           : null,
                       buttonColor: _controller.isSkipButtonEnabled.value
                           ? AppColor.mainColor

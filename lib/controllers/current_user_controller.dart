@@ -1,3 +1,4 @@
+ 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
@@ -29,8 +30,7 @@ class CurrentUserController extends GetxController {
     providerModel.value = ProviderModel.fromJson({
       ...?providerDoc.data() as Map<String, dynamic>?,
       // 'skipRequests': skipRequests.map((e) => e.toJson()).toList(),
-    });
-
+    }); 
     // calling fetchSkipHireDataByIds
     fetchSkipHireDataByIds(providerModel.value?.services?.skipServices ?? []);
   }
@@ -46,28 +46,34 @@ class CurrentUserController extends GetxController {
     });
   }
 
-  void fetchSkipHireDataByIds(List<String> docIds) async {
-    try {
+  Future<void> fetchSkipHireDataByIds(List<String> docIds) async {
+    try {  
+      final filteredIds = docIds.where((id) => id.trim().isNotEmpty).toList(); 
+      if (filteredIds.isEmpty) {
+        skipSizes.clear();
+        return;
+      }
+
       isLoading.value = true;
 
       final querySnapshot = await FirebaseFirestore.instance
           .collection('skipHireData')
           .where(FieldPath.documentId,
-              whereIn: docIds) // Fetch only specific docs
+              whereIn: filteredIds) 
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
         // Map the data to your model
         skipSizes.value = querySnapshot.docs
-            .map((doc) => SkipData.fromJson(doc.data() as Map<String, dynamic>))
-            .toList();
+            .map((doc) => SkipData.fromJson(doc.data()))
+            .toList(); 
 
         print('Fetched data for selected skip hire items: ${skipSizes.length}');
       } else {
         print('No data found for the selected document IDs.');
       }
-    } catch (e) {
-      print('Error fetching skip hire data: $e');
+    } catch (e, s) {
+      print('Error fetching skip hire data: $e, $s');
     } finally {
       isLoading.value = false;
     }

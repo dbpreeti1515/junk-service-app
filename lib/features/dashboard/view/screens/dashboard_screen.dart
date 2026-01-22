@@ -38,10 +38,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    final providerId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    dashboardController.fetchProvider(providerId).then((_) {
-      // Fetch bids after provider is loaded
-      _fetchBids(providerId);
+    // Defer fetch until after the first build completes to avoid setState during build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final providerId = FirebaseAuth.instance.currentUser?.uid ?? '';
+      dashboardController.fetchProvider(providerId).then((_) {
+        // Fetch bids after provider is loaded
+        _fetchBids(providerId);
+      });
     });
   }
 
@@ -174,11 +177,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                InfoCards(
-                  title: 'Total Earnings',
-                  count: '€ ${provider?.totalEarn}',
-                  color: Colors.lightBlue.shade50,
-                  width: width,
+                GestureDetector(
+                  onTap: () {
+                    Get.toNamed(AppRouter.transactionhistory);
+                  },
+                  child: InfoCards(
+                    title: 'Total Earnings',
+                    count: '€ ${provider?.totalEarn}',
+                    color: Colors.lightBlue.shade50,
+                    width: width,
+                  ),
                 ),
 
                 // Featured Job Card

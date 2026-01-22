@@ -183,7 +183,7 @@ class _BidsSectionState extends State<BidsSection> {
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppColor.mainColor),
                     child: Text(
-                      'Bid Now',
+                      'Quote Now',
                       style: GoogleFonts.poppins(color: Colors.white),
                     ),
                   ),

@@ -131,236 +131,259 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
 
     return Stack(
       children: [
-        Scaffold(
-          appBar: CustomAppBar(
-            title: 'Business Details',
-            showBackButton: true,
-          ),
-          body: _isInitializing
-              ? const Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 10),
-                      _buildTextField('Company Name :',
-                          controller.companyNameController, 'Company Name', false),
-                      _buildUploadLogoSection(),
-                      _buildTextField('About the company :',
-                          controller.descriptionController, 'Description', false,
-                          maxLines: 3),
-                      Obx(
-                        () => InkWell(
-                          onTap: () {
-                            Get.toNamed(
-                              AppRouter.addressPickUp,
-                              arguments: PickAddressArgumentModel(
-                                onTap: () => controller.setAddress(context),
-                                selectedAddress: controller.address.value == ""
-                                    ? null
-                                    : controller.address.value,
-                              ),
-                            );
-                          },
-                          child: Container(
-                            padding:
-                                EdgeInsets.symmetric(horizontal: width * 0.03),
-                            height: height * 0.06,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: AppColor.containerGreyBorder,
-                                width: width * 0.002,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              children: [
-                                controller.address.value == ""
-                                    ? MyTextPoppins(
-                                        text: "Address",
-                                        fontSize: AppSizer.fontSize18,
-                                        color: AppColor.grey,
-                                      )
-                                    : SizedBox(
-                                        width: width * 0.6,
-                                        child: MyTextPoppins(
-                                          text: controller.address.value,
-                                          fontSize: AppSizer.fontSize16,
-                                          color: AppColor.black,
-                                          maxLines: 1,
-                                        ),
-                                      ),
-                                SizedBox(width: width * 0.07),
-                              ],
-                            ),
-                          ),
+        SafeArea(
+          top: false,
+          child: Scaffold(
+            appBar: CustomAppBar(
+              title: 'Business Details',
+              showBackButton: true,
+            ),
+            body: _isInitializing
+                ? const Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        _buildTextField(
+                            'Company Name :',
+                            controller.companyNameController,
+                            'Company Name',
+                            false),
+                        _buildUploadLogoSection(),
+                        _buildTextField(
+                            'About the company :',
+                            controller.descriptionController,
+                            'Description',
+                            false,
+                            maxLines: 3),
+
+                        _buildTextField(
+                          'Company Address :',
+                          controller.addressController,
+                          'Address',
+                          false,
                         ),
-                      ),
-                      _buildTextField(
-                        'Eircode :',
-                        controller.eircodeController,
-                        'Eircode',
-                        false,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                              RegExp(r'[a-zA-Z0-9]'))
-                        ],
-                      ),
-                      // _buildTextField(
-                      //   'Radius (In how many kms of radius you provide services?):',
-                      //   controller.radiusController,
-                      //   'Radius',
-                      //   true,
-                      //   inputFormatters: [
-                      //     FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
-                      //   ],
-                      // ),
-                      _buildTextField(
-                        'Business Phone Number :',
-                        controller.phoneNumberController,
-                        'Phone Number',
-                        true,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                      ),
-                      _buildTextField(
-                          'Business Email :', controller.emailController, 'Email', false),
-                      MyTextPoppins(
-                        text: 'Choose Service Type',
-                        fontSize: AppSizer.fontSize15,
-                      ),
-                      SizedBox(height: AppSizer.vertical5),
-                      Obx(() {
-                        final selected = controller.selectedService.value.isNotEmpty
-                            ? controller.selectedService.value
-                            : curUserController.providerModel.value?.serviceType ??
-                                "Junk Removal";
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            // Junk Removal Container
-                            GestureDetector(
-                              onTap: () => controller.setService("Junk Removal"),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 6, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: selected == "Junk Removal"
-                                        ? AppColor.mainColor
-                                        : Colors.black,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: selected == "Junk Removal"
-                                      ? AppColor.mainColor.withOpacity(0.1)
-                                      : Colors.transparent,
-                                ),
-                                child: Center(
-                                  child: MyTextPoppins(
-                                    text: "Junk Removal",
-                                    color: selected == "Junk Removal"
-                                        ? AppColor.mainColor
-                                        : Colors.black,
-                                    fontSize: AppSizer.fontSize16,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(
-                                height:
-                                    AppSizer.vertical10), // Space between options
-
-                            // Skip Hire Container
-                            GestureDetector(
-                              onTap: () => controller.setService("Skip Hire"),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 6, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: selected == "Skip Hire"
-                                        ? AppColor.mainColor
-                                        : Colors.black,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: selected == "Skip Hire"
-                                      ? AppColor.mainColor.withOpacity(0.1)
-                                      : Colors.transparent,
-                                ),
-                                child: Center(
-                                  child: MyTextPoppins(
-                                    text: "Skip Hire",
-                                    color: selected == "Skip Hire"
-                                        ? AppColor.mainColor
-                                        : Colors.black,
-                                    fontSize: AppSizer.fontSize16,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(
-                                height:
-                                    AppSizer.vertical10), // Space between options
-
-                            // Both Container
-                            GestureDetector(
-                              onTap: () => controller.setService("Both"),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 6, horizontal: 10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: selected == "Both"
-                                        ? AppColor.mainColor
-                                        : Colors.black,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: selected == "Both"
-                                      ? AppColor.mainColor.withOpacity(0.1)
-                                      : Colors.transparent,
-                                ),
-                                child: Center(
-                                  child: MyTextPoppins(
-                                    text: "Both",
-                                    color: selected == "Both"
-                                        ? AppColor.mainColor
-                                        : Colors.black,
-                                    fontSize: AppSizer.fontSize16,
-                                  ),
-                                ),
-                              ),
-                            ),
+                        // Obx(
+                        //   () => InkWell(
+                        //     onTap: () {
+                        //       Get.toNamed(
+                        //         AppRouter.addressPickUp,
+                        //         arguments: PickAddressArgumentModel(
+                        //           onTap: () => controller.setAddress(context),
+                        //           selectedAddress: controller.address.value == ""
+                        //               ? null
+                        //               : controller.address.value,
+                        //         ),
+                        //       );
+                        //     },
+                        //     child: Container(
+                        //       padding:
+                        //           EdgeInsets.symmetric(horizontal: width * 0.03),
+                        //       height: height * 0.06,
+                        //       decoration: BoxDecoration(
+                        //         border: Border.all(
+                        //           color: AppColor.containerGreyBorder,
+                        //           width: width * 0.002,
+                        //         ),
+                        //         borderRadius: BorderRadius.circular(8),
+                        //       ),
+                        //       child: Row(
+                        //         children: [
+                        //           controller.address.value == ""
+                        //               ? MyTextPoppins(
+                        //                   text: "Address",
+                        //                   fontSize: AppSizer.fontSize18,
+                        //                   color: AppColor.grey,
+                        //                 )
+                        //               : SizedBox(
+                        //                   width: width * 0.6,
+                        //                   child: MyTextPoppins(
+                        //                     text: controller.address.value,
+                        //                     fontSize: AppSizer.fontSize16,
+                        //                     color: AppColor.black,
+                        //                     maxLines: 1,
+                        //                   ),
+                        //                 ),
+                        //           SizedBox(width: width * 0.07),
+                        //         ],
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
+                        _buildTextField(
+                          'Eircode :',
+                          controller.eircodeController,
+                          'Eircode',
+                          false,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'[a-zA-Z0-9]'))
                           ],
-                        );
-                      }),
+                        ),
+                        // _buildTextField(
+                        //   'Radius (In how many kms of radius you provide services?):',
+                        //   controller.radiusController,
+                        //   'Radius',
+                        //   true,
+                        //   inputFormatters: [
+                        //     FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-.]'))
+                        //   ],
+                        // ),
+                        _buildTextField(
+                          'Business Phone Number :',
+                          controller.phoneNumberController,
+                          'Phone Number',
+                          true,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                        ),
+                        _buildTextField('Business Email :',
+                            controller.emailController, 'Email', false),
+                        MyTextPoppins(
+                          text: 'Choose Service Type',
+                          fontSize: AppSizer.fontSize15,
+                        ),
+                        SizedBox(height: AppSizer.vertical5),
+                        Obx(() {
+                          final selected =
+                              controller.selectedService.value.isNotEmpty
+                                  ? controller.selectedService.value
+                                  : curUserController
+                                          .providerModel.value?.serviceType ??
+                                      "Junk Removal";
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              // Junk Removal Container
+                              GestureDetector(
+                                onTap: () =>
+                                    controller.setService("Junk Removal"),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 6, horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: selected == "Junk Removal"
+                                          ? AppColor.mainColor
+                                          : Colors.black,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: selected == "Junk Removal"
+                                        ? AppColor.mainColor.withOpacity(0.1)
+                                        : Colors.transparent,
+                                  ),
+                                  child: Center(
+                                    child: MyTextPoppins(
+                                      text: "Junk Removal",
+                                      color: selected == "Junk Removal"
+                                          ? AppColor.mainColor
+                                          : Colors.black,
+                                      fontSize: AppSizer.fontSize16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                  height: AppSizer
+                                      .vertical10), // Space between options
 
-                      const SizedBox(height: 10),
-                      UpdateBusinessHoursSection(),
-                      const SizedBox(height: 15),
-                      _buildIdSetion('Business ID :', controller.businessIdUrl,
-                          controller.businessIdFile),
-                      _buildIdSetion('Insurance Document :',
-                          controller.insuranceIdUrl, controller.insuranceIdFile),
-                      _buildIdSetion(
-                          'Waste Collection Permit :',
-                          controller.wasteCollectionPermitUrl,
-                          controller.wasteCollectionPermitFile),
-                      const SizedBox(height: 20),
-                    ],
+                              // Skip Hire Container
+                              GestureDetector(
+                                onTap: () => controller.setService("Skip Hire"),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 6, horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: selected == "Skip Hire"
+                                          ? AppColor.mainColor
+                                          : Colors.black,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: selected == "Skip Hire"
+                                        ? AppColor.mainColor.withOpacity(0.1)
+                                        : Colors.transparent,
+                                  ),
+                                  child: Center(
+                                    child: MyTextPoppins(
+                                      text: "Skip Hire",
+                                      color: selected == "Skip Hire"
+                                          ? AppColor.mainColor
+                                          : Colors.black,
+                                      fontSize: AppSizer.fontSize16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                  height: AppSizer
+                                      .vertical10), // Space between options
+
+                              // Both Container
+                              GestureDetector(
+                                onTap: () => controller.setService("Both"),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 6, horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: selected == "Both"
+                                          ? AppColor.mainColor
+                                          : Colors.black,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: selected == "Both"
+                                        ? AppColor.mainColor.withOpacity(0.1)
+                                        : Colors.transparent,
+                                  ),
+                                  child: Center(
+                                    child: MyTextPoppins(
+                                      text: "Both",
+                                      color: selected == "Both"
+                                          ? AppColor.mainColor
+                                          : Colors.black,
+                                      fontSize: AppSizer.fontSize16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }),
+
+                        const SizedBox(height: 10),
+                        UpdateBusinessHoursSection(),
+                        const SizedBox(height: 15),
+                        _buildIdSetion(
+                            'Business ID :',
+                            controller.businessIdUrl,
+                            controller.businessIdFile),
+                        _buildIdSetion(
+                            'Insurance Document :',
+                            controller.insuranceIdUrl,
+                            controller.insuranceIdFile),
+                        _buildIdSetion(
+                            'Waste Collection Permit :',
+                            controller.wasteCollectionPermitUrl,
+                            controller.wasteCollectionPermitFile),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
-                ),
-          bottomNavigationBar: _isInitializing
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: AuthButton(
-                      text: "Save Changes",
-                      onPressed: () async {
-                        await controller.updateSaveBusinessDetails();
-                      }),
-                ),
+            bottomNavigationBar: _isInitializing
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: AuthButton(
+                        text: "Save Changes",
+                        onPressed: () async {
+                          await controller.updateSaveBusinessDetails();
+                        }),
+                  ),
+          ),
         ),
         Obx(() => controller.isLoading.value
             ? Container(
@@ -598,5 +621,4 @@ class _UpdateBusinessDetailsState extends State<UpdateBusinessDetails> {
       );
     });
   }
-
 }

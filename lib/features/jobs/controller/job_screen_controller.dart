@@ -9,9 +9,9 @@ import '../../auth/model/provider_model.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
 
 class JobScreenController extends GetxController {
-
-  final NotificationController notificationController = Get.put(NotificationController());
-  final CurrentUserController currentUserController =   Get.find();
+  final NotificationController notificationController =
+      Get.put(NotificationController());
+  final CurrentUserController currentUserController = Get.find();
 
   var showSkipDetails = true.obs;
   var isExpanded = false.obs;
@@ -36,13 +36,13 @@ class JobScreenController extends GetxController {
     try {
       isJunkRemovalLoading.value = true;
 
-      var snapshot = await FirebaseFirestore.instance
-          .collection('junk_requests')
-          .get();
+      var snapshot =
+          await FirebaseFirestore.instance.collection('junk_requests').get();
 
       List<MyJobsModel> junkRequests = snapshot.docs
           .map((doc) {
-            final Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+            final Map<String, dynamic>? data =
+                doc.data() as Map<String, dynamic>?;
             if (data == null) return null;
             return MyJobsModel.fromJson(data);
           })
@@ -53,15 +53,16 @@ class JobScreenController extends GetxController {
       List<MyJobsModel> acceptedBids = junkRequests.where((junkRequest) {
         if (junkRequest.acceptedBid != null) {
           String? acceptedProviderId = junkRequest.acceptedBid!.providerId;
-          bool isStatusCompleted = junkRequest.status?.toLowerCase() == 'completed';
+          bool isStatusCompleted =
+              junkRequest.status?.toLowerCase() == 'completed';
           return acceptedProviderId == providerId && !isStatusCompleted;
         }
         return false;
       }).toList();
 
       acceptedJunkRemovalJobs.value = acceptedBids;
-    } catch (e) {
-      print('Error fetching accepted junk removal jobs: $e');
+    } catch (e, s) {
+      print('Error fetching accepted junk removal jobs: $e, $s');
       acceptedJunkRemovalJobs.value = [];
     } finally {
       isJunkRemovalLoading.value = false;
@@ -73,13 +74,13 @@ class JobScreenController extends GetxController {
     try {
       isSkipLoading.value = true;
 
-      var snapshot = await FirebaseFirestore.instance
-          .collection('skipRequests')
-          .get();
+      var snapshot =
+          await FirebaseFirestore.instance.collection('skipRequests').get();
 
       List<SkipModelClass> skipRequests = snapshot.docs
           .map((doc) {
-            final Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+            final Map<String, dynamic>? data =
+                doc.data() as Map<String, dynamic>?;
             if (data == null) return null;
             return SkipModelClass.fromJson(data, doc.id);
           })
@@ -90,7 +91,8 @@ class JobScreenController extends GetxController {
       List<SkipModelClass> acceptedBids = skipRequests.where((skipRequest) {
         if (skipRequest.acceptedBid != null) {
           var acceptedProviderId = skipRequest.acceptedBid!.providerId;
-          bool isStatusCompleted = skipRequest.status?.toLowerCase() == 'completed';
+          bool isStatusCompleted =
+              skipRequest.status?.toLowerCase() == 'completed';
           return acceptedProviderId == providerId && !isStatusCompleted;
         }
         return false;
@@ -143,15 +145,13 @@ class JobScreenController extends GetxController {
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
 
-      DocumentReference junkRequestRef =  FirebaseFirestore.instance
+      DocumentReference junkRequestRef = FirebaseFirestore.instance
           .collection('junk_requests')
           .doc(junkRequestId);
 
-      junkRequestRef
-          .update({
+      junkRequestRef.update({
         'markedCompleted': FieldValue.arrayUnion([uid])
       });
-
 
       DocumentSnapshot snapshot = await junkRequestRef.get();
 
@@ -161,22 +161,45 @@ class JobScreenController extends GetxController {
       await currentUserController.fetchUserById(oppositeUserId);
       final oppData = currentUserController.userModel.value;
 
-      var userName = currentUserController.providerModel.value?.authInfo?.name ?? 'Provider';
+      var userName =
+          currentUserController.providerModel.value?.authInfo?.name ??
+              'Provider';
       var junkType = snapshot.get('junkType');
 
       print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
 
       if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
-        print("****** Notification condition met, sending notification ******");
-        for (var token in oppData.fcmTokens ?? []) {
-          await notificationController.sendPushNotification(
-            token: token,
-            title: 'Job Completed Marked.',
-            body: 'Job has been marked as completed by $userName on your $junkType.',
-            senderId: currentUserController.providerModel.value?.authInfo?.userId,
-            receiverId: [oppositeUserId],
-            sentBy: 'provider',
-          );
+        if (oppData.isPushNotification == true) {
+          print(
+              "****** Notification condition met, sending notification ******");
+          for (var token in oppData.fcmTokens ?? []) {
+            await notificationController.sendPushNotification(
+              token: token,
+              title: 'Job Completed Marked.',
+              body:
+                  'Job has been marked as completed by $userName on your $junkType.',
+              senderId:
+                  currentUserController.providerModel.value?.authInfo?.userId,
+              receiverId: [oppositeUserId],
+              sentBy: 'provider',
+            );
+          }
+        } else {
+          final docRef =
+              FirebaseFirestore.instance.collection('notifications').doc();
+
+          await docRef.set({
+            'id': docRef.id,
+            'senderId':
+                currentUserController.providerModel.value?.authInfo?.userId,
+            'receiverId': [oppositeUserId],
+            'title': 'Job Completed Marked.',
+            'message':
+                'Job has been marked as completed by $userName on your $junkType.',
+            'createdAt': DateTime.now().toIso8601String(),
+            'sentBy': 'provider',
+          });
+          print("------Notification saved successfully!");
         }
       } else {
         print("-------- Notification condition not met");
@@ -195,7 +218,6 @@ class JobScreenController extends GetxController {
         );
         await fetchAcceptedJunkRemovalJobs(providerId);
       }
-
     } catch (e) {
       MySnackBar.showSuccess(
           title: "Error", message: "Something went wrong, please try again!");
@@ -204,20 +226,19 @@ class JobScreenController extends GetxController {
     }
   }
 
- Future<void> markSkipJobAsCompleted(String skipRequestId) async {
+  Future<void> markSkipJobAsCompleted(String skipRequestId) async {
     isLoading.value = true;
     try {
       String uid = FirebaseAuth.instance.currentUser!.uid;
 
-      DocumentReference skipRequestRef =  FirebaseFirestore.instance
+      DocumentReference skipRequestRef = FirebaseFirestore.instance
           .collection('skipRequests')
           .doc(skipRequestId);
 
-      skipRequestRef
-          .update({
+      skipRequestRef.update({
         'markedCompleted': FieldValue.arrayUnion([uid])
       });
- 
+
       DocumentSnapshot snapshot = await skipRequestRef.get();
 
       String oppositeUserId = snapshot.get('userId');
@@ -226,29 +247,52 @@ class JobScreenController extends GetxController {
       await currentUserController.fetchUserById(oppositeUserId);
       final oppData = currentUserController.userModel.value;
 
-      var userName = currentUserController.providerModel.value?.authInfo?.name ?? 'Provider';
+      var userName =
+          currentUserController.providerModel.value?.authInfo?.name ??
+              'Provider';
       var skipType = snapshot.get('skipSize');
 
       print("------ OPP FCM TOKEN ${oppData?.fcmTokens}");
 
       if (oppData?.fcmTokens != null && oppData!.fcmTokens!.isNotEmpty) {
-        print("****** Notification condition met, sending notification ******");
-        for (var token in oppData.fcmTokens ?? []) {
-          await notificationController.sendPushNotification(
-            token: token,
-            title: 'Skip Hire Job Completed Marked.',
-            body: 'Job has been marked as completed by $userName on your $skipType.',
-            senderId: currentUserController.providerModel.value?.authInfo?.userId,
-            receiverId: [oppositeUserId],
-            sentBy: 'provider',
-          );
+        if (oppData.isPushNotification == true) {
+          print(
+              "****** Notification condition met, sending notification ******");
+          for (var token in oppData.fcmTokens ?? []) {
+            await notificationController.sendPushNotification(
+              token: token,
+              title: 'Skip Hire Job Completed Marked.',
+              body:
+                  'Job has been marked as completed by $userName on your $skipType.',
+              senderId:
+                  currentUserController.providerModel.value?.authInfo?.userId,
+              receiverId: [oppositeUserId],
+              sentBy: 'provider',
+            );
+          }
+        } else {
+          final docRef =
+              FirebaseFirestore.instance.collection('notifications').doc();
+
+          await docRef.set({
+            'id': docRef.id,
+            'senderId':
+                currentUserController.providerModel.value?.authInfo?.userId,
+            'receiverId': [oppositeUserId],
+            'title': 'Job Completed Marked.',
+            'message':
+                'Job has been marked as completed by $userName on your $skipType.',
+            'createdAt': DateTime.now().toIso8601String(),
+            'sentBy': 'provider',
+          });
+          print("------Notification saved successfully!");
         }
       } else {
         print("-------- Notification condition not met");
       }
-
       MySnackBar.showSuccess(
-          title: "Success", message: "Skip Hire Job marked as completed successfully!");
+          title: "Success",
+          message: "Skip Hire Job marked as completed successfully!");
 
       // Refresh jobs after marking as completed
       String providerId = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -260,7 +304,6 @@ class JobScreenController extends GetxController {
         );
         await fetchAcceptedSkipJobs(providerId);
       }
-
     } catch (e) {
       MySnackBar.showSuccess(
           title: "Error", message: "Something went wrong, please try again!");
@@ -268,6 +311,4 @@ class JobScreenController extends GetxController {
       isLoading.value = false;
     }
   }
-
-
 }

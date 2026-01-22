@@ -35,20 +35,29 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
   Widget build(BuildContext context) {
     return Obx(() {
       final provider = currentUserController.providerModel.value;
-      final selection =
-          controller.getDashboardBidSelection(provider?.serviceType);
-      final isWaiting = selection.isLoading;
-      dashboardController.updateFeaturedJobLoading(isWaiting);
+      final selection = controller.getDashboardBidSelection(provider?.serviceType);
+      
+      // Simple and clear state management (matching pattern from other screens):
+      // 1. If dashboard is loading provider → show shimmer
+      // 2. If bids are loading → show shimmer  
+      // 3. If not loading and no featured job → show empty
+      // 4. Otherwise → show real data
+      final isDashboardLoading = dashboardController.isLoading.value;
+      final isBidsLoading = selection.isLoading;
+      final shouldShowLoading = isDashboardLoading || isBidsLoading;
 
-      if (isWaiting) {
+      // Show shimmer first (loading state)
+      if (shouldShowLoading) {
         return _buildLoadingCard();
       }
 
+      // Show empty state if no featured job available
       final featured = selection.featured;
       if (featured == null) {
         return _buildEmptyJobCard();
       }
 
+      // Show real data
       if (featured.isSkip) {
         final bid = featured.skipBid!;
         final imageUrl = bid.image ?? emptyImage;
@@ -369,79 +378,86 @@ class _FeaturedJobCardState extends State<FeaturedJobCard> {
 
   Widget _buildLoadingCard() {
     final height = MediaQuery.of(context).size.height;
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Featured Job',
-                style: GoogleFonts.poppins(
-                    fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              TextButton(
-                onPressed: () {},
-                child: Text(
-                  "View All",
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: AppColor.black,
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: CustomShimmer(
-              height: height * 0.225,
-              width: double.infinity,
-              borderRadius: 12,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomShimmer(
-                      height: 18,
-                      width: AppSizer.width * 0.4,
-                      borderRadius: 8,
-                    ),
-                    const SizedBox(height: 6),
-                    CustomShimmer(
-                      height: 16,
-                      width: AppSizer.width * 0.3,
-                      borderRadius: 8,
-                    ),
-                  ],
-                ),
-              ),
-              CustomShimmer(
-                height: 36,
-                width: AppSizer.width * 0.35,
-                borderRadius: 8,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final width = MediaQuery.of(context).size.width;
+    // return Container(
+    //   margin: const EdgeInsets.symmetric(vertical: 12),
+    //   padding: const EdgeInsets.all(16),
+    //   decoration: BoxDecoration(
+    //     color: Colors.white,
+    //     borderRadius: BorderRadius.circular(8),
+    //     boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 5)],
+    //   ),
+    //   child: Column(
+    //     crossAxisAlignment: CrossAxisAlignment.start,
+    //     children: [
+    //       Row(
+    //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    //         children: [
+    //           Text(
+    //             'Featured Job',
+    //             style: GoogleFonts.poppins(
+    //                 fontSize: 16, fontWeight: FontWeight.bold),
+    //           ),
+    //           TextButton(
+    //             onPressed: () {},
+    //             child: Text(
+    //               "View All",
+    //               style: GoogleFonts.poppins(
+    //                 fontSize: 14,
+    //                 color: AppColor.black,
+    //                 decoration: TextDecoration.underline,
+    //               ),
+    //             ),
+    //           ),
+    //         ],
+    //       ),
+    //       ClipRRect(
+    //         borderRadius: BorderRadius.circular(12),
+    //         child: CustomShimmer(
+    //           height: height * 0.225,
+    //           width: double.infinity,
+    //           borderRadius: 12,
+    //         ),
+    //       ),
+    //       const SizedBox(height: 12),
+    //       Row(
+    //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    //         crossAxisAlignment: CrossAxisAlignment.start,
+    //         children: [
+    //           Expanded(
+    //             child: Column(
+    //               crossAxisAlignment: CrossAxisAlignment.start,
+    //               children: [
+    //                 CustomShimmer(
+    //                   height: 18,
+    //                   width: AppSizer.width * 0.4,
+    //                   borderRadius: 8,
+    //                 ),
+    //                 const SizedBox(height: 6),
+    //                 CustomShimmer(
+    //                   height: 16,
+    //                   width: AppSizer.width * 0.3,
+    //                   borderRadius: 8,
+    //                 ),
+    //               ],
+    //             ),
+    //           ),
+    //           CustomShimmer(
+    //             height: 36,
+    //             width: AppSizer.width * 0.35,
+    //             borderRadius: 8,
+    //           ),
+    //         ],
+    //       ),
+    //     ],
+    //   ),
+    // );
+    return CustomShimmer(
+      height: height * 0.3, 
+      width: width,
+      borderRadius: 12,
+      );
+  
   }
 
   Widget _buildEmptyJobCard() {

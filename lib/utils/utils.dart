@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'dart:math' as math;
-import 'package:geocoding/geocoding.dart';
+// import 'package:geocoding/geocoding.dart';
 import 'package:intl/intl.dart';
 
 class Utils {
@@ -9,21 +9,21 @@ class Utils {
   factory Utils() => _instance;
   Utils._internal();
 
-  // Getting the lat and long form address
-  static Future<List<Location>> getCordinates(String address) async {
-    return await locationFromAddress(address);
-  }
+  // // Getting the lat and long form address
+  // static Future<List<Location>> getCordinates(String address) async {
+  //   return await locationFromAddress(address);
+  // }
 
   static void onErrorHandler(Object? error, StackTrace stackTrace) {
     log("$error $stackTrace");
   }
 
-  // Get Address Cordinates
-  static Future<Location> getAddressCordinates(String address) async {
-    var addresses = await Utils.getCordinates(address);
-    final coordinates = addresses.first;
-    return coordinates;
-  }
+  // // Get Address Cordinates
+  // static Future<Location> getAddressCordinates(String address) async {
+  //   var addresses = await Utils.getCordinates(address);
+  //   final coordinates = addresses.first;
+  //   return coordinates;
+  // }
 
   double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
     var p = 0.017453292519943295;

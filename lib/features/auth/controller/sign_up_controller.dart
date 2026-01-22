@@ -25,6 +25,7 @@ class SignupController extends GetxController {
   // Loading States
   var isSigningUp = false.obs;
   var isGoogleSigningIn = false.obs;
+  var isAppleSigningIn = false.obs;
 
   // Sign-Up Function
   Future<void> signUp(BuildContext context) async {
@@ -111,6 +112,31 @@ class SignupController extends GetxController {
       TLoggerHelper.error('Google Sign-in  Error', e);
     } finally {
       isGoogleSigningIn.value = false;
+    }
+  }
+
+  // Apple Sign-In Function
+  Future<void> signInWithApple(BuildContext context) async {
+    isAppleSigningIn.value = true; // Start loading
+
+    try {
+      // Pass isSignUpFlow: true since this is sign up screen
+      final userCredential = await _authRepo.signInWithApple(isSignUpFlow: true);
+
+      if (userCredential == null) {
+        // User canceled sign-in; do nothing
+        return;
+      }
+
+      // Navigation is handled in auth_repository based on user status
+    } catch (e) {
+      MySnackBar.showError(
+        title: 'Error',
+        message: e.toString(),
+      );
+      TLoggerHelper.error('Apple Sign-in Error', e);
+    } finally {
+      isAppleSigningIn.value = false;
     }
   }
 }

@@ -32,16 +32,14 @@ import 'package:junk_removal_provider/features/settings/view/screens/update_serv
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
 import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
-import '../../features/business_management/view/screens/document_upload_screen.dart';
- 
+import '../../features/business_management/view/screens/document_upload_screen.dart'; 
 import '../../features/navigation/view/navigation_menu.dart';
 import '../../features/profile/view/screens/faq_screen.dart';
 import '../../features/profile/view/screens/privacy_policy.dart';
 import '../../features/profile/view/screens/terms_conditions_screen.dart';
 import '../../features/settings/view/screens/my_completed_jobs.dart';
 import '../../features/settings/view/screens/update_service_details.dart';
-import '../../features/static/onboarding/view/on_boarding_screen.dart';
-import '../../figma_design.dart';
+import '../../features/static/onboarding/view/on_boarding_screen.dart'; 
 
 abstract class AppRouter {
   AppRouter._();
@@ -177,7 +175,7 @@ abstract class AppRouter {
     GetPage(name: bidsheet, page: () => const BidPlacedBottomSheet()),
     GetPage(name: personalInfo, page: () => const PersonalDetailsScreen()),
     GetPage(name: bankDetails, page: () => const BankDetailsScreen()),
-    GetPage(name: notifyManagement, page: () => const NotificationManagement()),
+    GetPage(name: notifyManagement, page: () =>  NotificationManagement()),
     GetPage(name: chatScreen, page: () => const ChatScreen()),
     GetPage(name: transactionhistory, page: () => TransactionHistoryScreen()),
     GetPage(name: rating, page: () => const RatingReviewScreen()),
@@ -189,20 +187,17 @@ abstract class AppRouter {
     GetPage(name: AppRouter.faq, page: () => FaqScreen()),
     GetPage(
         name: AppRouter.accountSettings,
-        page: () => const AccountSettingsScreen()),
-    GetPage(
-        name: AppRouter.calculatorDesign,
-        page: () => const CoffeeDetailScreen()),
-    GetPage(
-      name: AppRouter.addressPickUp,
-      page: () {
-        final args = Get.arguments as PickAddressArgumentModel;
-        return AddressPickupScreen(
-          onTap: args.onTap,
-          selectedAddress: args.selectedAddress,
-        );
-      },
-    ),
+        page: () => const AccountSettingsScreen()), 
+    // GetPage(
+    //   name: AppRouter.addressPickUp,
+    //   page: () {
+    //     final args = Get.arguments as PickAddressArgumentModel;
+    //     return AddressPickupScreen(
+    //       onTap: args.onTap,
+    //       selectedAddress: args.selectedAddress,
+    //     );
+    //   },
+    // ),
   ];
 }
 

@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -135,6 +138,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ],
                       ),
                       SizedBox(height: AppSizer.vertical10),
+                      if (Platform.isIOS)
+                          signUpController.isAppleSigningIn.value
+                              ? const CircularProgressIndicator(
+                                  color: AppColor.mainColor,
+                                )
+                              : SignInWithAppleButton(
+                                  onPressed: () {
+                                    signUpController.signInWithApple(context);
+                                  },
+                                  style: SignInWithAppleButtonStyle.whiteOutlined,
+                                ),
+                      SizedBox(height: AppSizer.vertical5),
                       signUpController.isGoogleSigningIn.value
                           ? const CircularProgressIndicator(
                               color: AppColor.mainColor,
@@ -178,10 +193,10 @@ class GoogleSignInButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        height: 50,
+        height: AppSizer.height * 0.055,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.black12),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Platform.isAndroid ? Colors.black12 : Colors.black),
           color: Colors.white,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16),
