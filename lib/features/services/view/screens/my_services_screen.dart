@@ -20,7 +20,8 @@ class MyServicesScreen extends StatefulWidget {
 
 class _MyServicesScreenState extends State<MyServicesScreen> {
   final MyServicesController _controller = Get.put(MyServicesController());
-  final BusinessDetailsController businessDetailsController = Get.find();
+  final BusinessDetailsController businessDetailsController =
+      Get.find(); // 
 
   final List<Map<String, String>> services = [
     {'title': 'Junk Removal', 'icon': 'assets/icons/vehicle.svg'},
@@ -38,60 +39,65 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Scaffold(
-            appBar: CustomAppBar(
-              title: 'My Services',
-              showBackButton: true,
-            ),
-            body: businessDetailsController.selectedService.value == "Both"
-                ? Column(
-                    children: [
-                      // Tab Bar
-                      Container(
-                        margin: const EdgeInsets.all(16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Obx(() {
-                              return ToggleWidget(
-                                isFirstOptionSelected:  _controller.showSkipDetails.value,
-                                onToggle: (value) =>
-                                    _controller.showSkipDetails.value = value,
-                                firstOptionText: 'Junk Removal',
-                                secondOptionText: 'Skip Hire',
-                              );
-                            }),
-                          ],
+        SafeArea(
+          top: false,
+          child: Scaffold(
+              appBar: CustomAppBar(
+                title: 'My Services',
+                showBackButton: true,
+              ),
+              body: businessDetailsController.selectedService.value == "Both"
+                  ? Column(
+                      children: [
+                        // Tab Bar
+                        Container(
+                          margin: const EdgeInsets.all(16),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              Obx(() {
+                                return ToggleWidget(
+                                  isFirstOptionSelected:
+                                      _controller.showSkipDetails.value,
+                                  onToggle: (value) =>
+                                      _controller.showSkipDetails.value = value,
+                                  firstOptionText: 'Junk Removal',
+                                  secondOptionText: 'Skip Hire',
+                                );
+                              }),
+                            ],
+                          ),
                         ),
-                      ),
-                      Obx(() {
-                        return Expanded(
-                            child: _controller.showSkipDetails.value
-                                ? _buildJunkTab()
-                                : _buildSkipTab());
-                      })
-                    ],
-                  )
-                : Column(
-                    children: [
-                      MyTextPoppins(
-                          text: businessDetailsController.selectedService.value ==
-                                      "Junk Removal"
-                                  ? 'Junk Removal'
-                                  : "Skip Hire",
-                          color: AppColor.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500),
-                      Obx(() {
-                        return Expanded(
-                            child: businessDetailsController
+                        Obx(() {
+                          return Expanded(
+                              child: _controller.showSkipDetails.value
+                                  ? _buildJunkTab()
+                                  : _buildSkipTab());
+                        })
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        MyTextPoppins(
+                            text: businessDetailsController
                                         .selectedService.value ==
                                     "Junk Removal"
-                                ? _buildJunkTab()
-                                : _buildSkipTab());
-                      }),
-                    ],
-                  )),
+                                ? 'Junk Removal'
+                                : "Skip Hire",
+                            color: AppColor.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500),
+                        Obx(() {
+                          return Expanded(
+                              child: businessDetailsController
+                                          .selectedService.value ==
+                                      "Junk Removal"
+                                  ? _buildJunkTab()
+                                  : _buildSkipTab());
+                        }),
+                      ],
+                    )),
+        ),
         Obx(() => _controller.isLoading.value
             ? Container(
                 width: AppSizer.width,
@@ -221,5 +227,4 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
             ),
           );
   }
-
 }

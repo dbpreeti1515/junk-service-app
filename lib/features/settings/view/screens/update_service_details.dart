@@ -137,13 +137,15 @@ class UpdateServiceDetails extends StatelessWidget {
           }),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: AuthButton(
-          text: 'Save',
-          onPressed: () async {
-            await controller.updateServiceDetails(context);
-          },
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: AuthButton(
+            text: 'Save',
+            onPressed: () async {
+              await controller.updateServiceDetails(context);
+            },
+          ),
         ),
       ),
     );

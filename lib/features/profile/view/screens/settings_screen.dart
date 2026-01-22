@@ -6,13 +6,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:junk_removal_provider/features/settings/controller/settings_screen_controller.dart';
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
-import 'package:junk_removal_provider/utils/constants/app_list.dart'; 
+import 'package:junk_removal_provider/utils/constants/app_list.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/bottom_sheets/custom_bottom_sheet.dart';
 import '../../../../utils/constants/app_colors.dart';
-import '../../../../utils/constants/app_images.dart'; 
+import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/app_sizes.dart';
-import '../../../../utils/routing/router.dart'; 
+import '../../../../utils/routing/router.dart';
 import '../../../chat_module/helper/chat_cache_image.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -32,149 +32,153 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final screenWidth = mediaQuery.size.width;
     final isSmallScreen = screenWidth < 600;
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: "",
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Obx(() {
-            var user = currentUserController.providerModel.value;
-            return Column(
-              children: [
-                Center(
-                  child: GestureDetector(
-                    onTap: () => showImagePickerBottomSheet(context),
-                    child: Stack(
-                      children: [
-                        Container(
-                          width: AppSizer.width * 0.35,
-                          height: AppSizer.width * 0.35,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: AppColor.grey, width: 3),
-                            shape: BoxShape.circle,
-                          ),
-                          child: ClipOval(
-                            child: controller.isUpdating == RxBool(true)
-                                ? CircularProgressIndicator(
-                                    color: AppColor.mainColor,
-                                  )
-                                : ChatCacheImage(
-                                    image:
-                                        user?.businessInfo?.companyLogo ?? '',
-                                    width: screenWidth * 0.35,
-                                    height: screenWidth * 0.35,
-                                    isNetworkImage:
-                                        user?.businessInfo?.companyLogo != "",
-                                    emptyWidget: ChatCacheImage(
-                                      image: AppList.dummyProfile,
+    return SafeArea(
+      top: false,
+      child: Scaffold(
+        appBar: CustomAppBar(
+          title: "",
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Obx(() {
+              var user = currentUserController.providerModel.value;
+              return Column(
+                children: [
+                  Center(
+                    child: GestureDetector(
+                      onTap: () => showImagePickerBottomSheet(context),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: AppSizer.width * 0.35,
+                            height: AppSizer.width * 0.35,
+                            decoration: BoxDecoration(
+                              border:
+                                  Border.all(color: AppColor.grey, width: 3),
+                              shape: BoxShape.circle,
+                            ),
+                            child: ClipOval(
+                              child: controller.isUpdating == RxBool(true)
+                                  ? CircularProgressIndicator(
+                                      color: AppColor.mainColor,
+                                    )
+                                  : ChatCacheImage(
+                                      image:
+                                          user?.businessInfo?.companyLogo ?? '',
                                       width: screenWidth * 0.35,
                                       height: screenWidth * 0.35,
-                                      isNetworkImage: true,
+                                      isNetworkImage:
+                                          user?.businessInfo?.companyLogo != "",
+                                      emptyWidget: ChatCacheImage(
+                                        image: AppList.dummyProfile,
+                                        width: screenWidth * 0.35,
+                                        height: screenWidth * 0.35,
+                                        isNetworkImage: true,
+                                      ),
+                                      fit: BoxFit.cover,
                                     ),
-                                    fit: BoxFit.cover,
-                                  ),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 10,
-                          child: CircleAvatar(
-                            radius: 16,
-                            backgroundColor: Colors.white,
-                            child: Icon(
-                              Icons.edit,
-                              size: 16,
-                              color: AppColor.mainColor,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                // Center(
-                //   child: Stack(
-                //     children: [
-                //       CircleAvatar(
-                //         radius: 50,
-                //         backgroundColor: Colors.teal.withOpacity(0.1),
-                //         child: SvgPicture.asset(
-                //           AppImages.companyLogo,
-                //           height: 60,
-                //           width: 60,
-                //         ),
-                //       ),
-                //       Positioned(
-                //         bottom: 0,
-                //         right: 0,
-                //         child: CircleAvatar(
-                //           radius: 16,
-                //           backgroundColor: Colors.white,
-                //           child: Icon(
-                //             Icons.edit,
-                //             size: 16,
-                //             color: AppColor.mainColor,
-                //           ),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                const SizedBox(height: 16),
-                MyTextPoppins(
-                  text: user?.authInfo?.name?.capitalize ?? "",
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-                const SizedBox(height: 16),
-
-                ..._buildSettingsList(context, isSmallScreen),
-
-                // Logout Button
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      showModalBottomSheet(
-                        context: context,
-                        builder: (context) => CustomBottomSheet(
-                          title:
-                              "Are you sure you want to logout from your account?",
-                          showButton: true,
-                          otherButtonText: "Cancel",
-                          buttonText: "Logout",
-                          onButtonPressed: () {
-                            print('bottom sheet button pressed for accept');
-                            controller.logout(context);
-                          },
-                          showCrossButton: true,
-                          height: AppSizer.height * 0.3,
-                          autoClose: false,
-                        ),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColor.mainColor,
-                      side: const BorderSide(color: AppColor.mainColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                          Positioned(
+                            bottom: 0,
+                            right: 10,
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: Colors.white,
+                              child: Icon(
+                                Icons.edit,
+                                size: 16,
+                                color: AppColor.mainColor,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 24),
-                    ),
-                    icon: const Icon(Icons.logout),
-                    label: Text(
-                      "Logout",
-                      style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                     ),
                   ),
-                ),
-              ],
-            );
-          }),
+                  // Center(
+                  //   child: Stack(
+                  //     children: [
+                  //       CircleAvatar(
+                  //         radius: 50,
+                  //         backgroundColor: Colors.teal.withOpacity(0.1),
+                  //         child: SvgPicture.asset(
+                  //           AppImages.companyLogo,
+                  //           height: 60,
+                  //           width: 60,
+                  //         ),
+                  //       ),
+                  //       Positioned(
+                  //         bottom: 0,
+                  //         right: 0,
+                  //         child: CircleAvatar(
+                  //           radius: 16,
+                  //           backgroundColor: Colors.white,
+                  //           child: Icon(
+                  //             Icons.edit,
+                  //             size: 16,
+                  //             color: AppColor.mainColor,
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  const SizedBox(height: 16),
+                  MyTextPoppins(
+                    text: user?.authInfo?.name?.capitalize ?? "",
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  const SizedBox(height: 16),
+
+                  ..._buildSettingsList(context, isSmallScreen),
+
+                  // Logout Button
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (context) => CustomBottomSheet(
+                            title:
+                                "Are you sure you want to logout from your account?",
+                            showButton: true,
+                            otherButtonText: "Cancel",
+                            buttonText: "Logout",
+                            onButtonPressed: () {
+                              print('bottom sheet button pressed for accept');
+                              controller.logout(context);
+                            },
+                            showCrossButton: true,
+                            height: AppSizer.height * 0.3,
+                            autoClose: false,
+                          ),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColor.mainColor,
+                        side: const BorderSide(color: AppColor.mainColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 24),
+                      ),
+                      icon: const Icon(Icons.logout),
+                      label: Text(
+                        "Logout",
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
         ),
       ),
     );

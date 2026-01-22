@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:junk_removal_provider/data/notification/services/notification_services.dart';
 import 'package:junk_removal_provider/features/auth/repositories/provider_repository.dart';
 import '../../../data/exceptions/app_exception.dart';
@@ -310,6 +311,10 @@ class AuthRepository {
             'userType': 'provider',
             'createdAt': formattedCreatedAt,
           },
+          'totalEarn': 0.0,
+          'isPushNotificationEnabled': true,
+          'isAvailableJobsEnabled': true,
+          'isBidConfirmEnabled': true,
         });
 
         Get.offAllNamed(AppRouter.businessDetails);
@@ -324,6 +329,204 @@ class AuthRepository {
       throw 'An unknown error occurred: $e';
     }
     return null;
+  }
+
+  Future<UserCredential?> signInWithApple({bool isSignUpFlow = false}) async {
+    await getDeviceToken();
+    print("SIGN IN WITH APPLE --- Device Token: $deviceToken");
+
+    try {
+      // Sign out any existing sessions
+      await _auth.signOut();
+
+      // Request Apple Sign In
+      final appleCredential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      if (appleCredential.identityToken == null) {
+        print('Apple sign-in failed: identityToken is null');
+        return null;
+      }
+
+      // Create OAuth credential
+      final oauthCredential = OAuthProvider("apple.com").credential(
+        idToken: appleCredential.identityToken,
+        accessToken: appleCredential.authorizationCode,
+      );
+
+      // Sign in with Firebase
+      final UserCredential userCredential =
+          await _auth.signInWithCredential(oauthCredential);
+      final User? user = userCredential.user;
+
+      if (user == null) {
+        print("user is null-----------------");
+        return null;
+      }
+
+      print("********Apple********** User ID: ${user.uid}");
+
+      DocumentReference userRef =
+          FirebaseFirestore.instance.collection('providers').doc(user.uid);
+      DocumentSnapshot userDoc = await userRef.get();
+
+      // Check if user exists in Firestore
+      if (userDoc.exists) {
+        final bool status = userDoc['status'] ?? false;
+        print('------> Existing User Status: $status');
+
+        List<String> existingTokens =
+            List<String>.from(userDoc['fcmTokens'] ?? []);
+
+        if (!existingTokens.contains(deviceToken)) {
+          existingTokens.add(deviceToken);
+          await userRef.update({'fcmTokens': existingTokens});
+        }
+
+        // Update user info if Apple provided it (first time sign in)
+        if (appleCredential.email != null ||
+            appleCredential.givenName != null) {
+          Map<String, dynamic> updateData = {};
+
+          if (appleCredential.email != null && user.email == null) {
+            // Update email if it was provided and not already set
+            await user.updateEmail(appleCredential.email!);
+            updateData['authInfo.email'] = appleCredential.email!;
+          }
+
+          if (appleCredential.givenName != null ||
+              appleCredential.familyName != null) {
+            String fullName = '';
+            if (appleCredential.givenName != null) {
+              fullName = appleCredential.givenName!;
+            }
+            if (appleCredential.familyName != null) {
+              fullName = fullName.isEmpty
+                  ? appleCredential.familyName!
+                  : '$fullName ${appleCredential.familyName!}';
+            }
+            if (fullName.isNotEmpty) {
+              updateData['authInfo.name'] = fullName;
+            }
+          }
+
+          if (updateData.isNotEmpty) {
+            await userRef.update(updateData);
+          }
+        }
+
+        final data = userDoc.data() as Map<String, dynamic>;
+        final serviceDetails = data['serviceDetails'];
+        if (serviceDetails != null && serviceDetails['routingKey'] != null) {
+          List<String> routingKeys = [];
+
+          for (var rk in serviceDetails['routingKey']) {
+            final keys = List<String>.from(rk['keys'] ?? []);
+            routingKeys.addAll(keys);
+          }
+
+          NotificationService().subscribeToRoutingKeyTopics(routingKeys);
+
+          print(
+              'APPLE LOGIN Subscribed to routing key topics------------------------------->: $routingKeys');
+        }
+
+        print("Form----Status ----- $status");
+        if (status) {
+          MySnackBar.showSuccess(
+            title: 'Success',
+            message: 'Signed in successfully!',
+          );
+          Get.offNamed(AppRouter.navigation);
+        } else {
+          MySnackBar.showSuccess(
+            title: 'Success',
+            message: 'Signed in successfully!',
+          );
+          Get.offAllNamed(AppRouter.businessDetails);
+        }
+        return userCredential; // User exists, return credential
+      } else {
+        // New user - create account in Firestore
+        print('(((((((((((((((((((Creating new user in Firestore with Apple..');
+        String formattedCreatedAt = AppUtils.formattedCreatedAt();
+
+        // Get name from Apple credential or use email as fallback
+        String userName = '';
+        if (appleCredential.givenName != null ||
+            appleCredential.familyName != null) {
+          if (appleCredential.givenName != null) {
+            userName = appleCredential.givenName!;
+          }
+          if (appleCredential.familyName != null) {
+            userName = userName.isEmpty
+                ? appleCredential.familyName!
+                : '$userName ${appleCredential.familyName!}';
+          }
+        }
+        if (userName.isEmpty) {
+          userName = appleCredential.email ?? user.email ?? 'Apple User';
+        }
+
+        // Create a new user in Firestore
+        await FirebaseFirestore.instance
+            .collection('providers')
+            .doc(user.uid)
+            .set({
+          'fcmTokens': [deviceToken],
+          'isRegistered': true,
+          'status': false,
+          'authInfo': {
+            'email': appleCredential.email ?? user.email ?? '',
+            'name': userName,
+            'userId': user.uid,
+            'contact': '',
+            'profileImage': user.photoURL ?? '',
+            'userType': 'provider',
+            'createdAt': formattedCreatedAt,
+          },
+          'totalEarn': 0.0,
+          'isPushNotificationEnabled': true,
+          'isAvailableJobsEnabled': true,
+          'isBidConfirmEnabled': true,
+        });
+
+        // If signing in from Sign In screen (not sign up flow), this is a new account creation
+        // Navigate to business details to complete registration
+        Get.offAllNamed(AppRouter.businessDetails);
+
+        return userCredential;
+      }
+    } on SignInWithAppleAuthorizationException catch (e) {
+      TLoggerHelper.error('Apple Sign-In Authorization Error', e);
+      if (e.code == AuthorizationErrorCode.canceled) {
+        print('Apple sign-in was cancelled by user.');
+        return null; // User canceled sign-in
+      } else if (e.code == AuthorizationErrorCode.unknown) {
+        // Error 1000 - usually means configuration issue
+        String errorMessage = 'Sign in with Apple is not properly configured. '
+            'Please ensure the app is configured in Xcode with Sign in with Apple capability '
+            'and that your Apple Developer account has Sign in with Apple enabled.';
+        throw errorMessage;
+      } else if (e.code == AuthorizationErrorCode.invalidResponse) {
+        throw 'Invalid response from Apple. Please try again.';
+      } else if (e.code == AuthorizationErrorCode.notHandled) {
+        throw 'Sign in with Apple is not available on this device.';
+      } else if (e.code == AuthorizationErrorCode.failed) {
+        throw 'Sign in with Apple failed. Please try again.';
+      }
+      throw 'Apple sign-in failed: ${e.message ?? 'Unknown error'}';
+    } on FirebaseAuthException catch (e) {
+      TLoggerHelper.error('Apple Sign-In Error', e);
+      throw AppFirebaseAuthException(e.code).message;
+    } catch (e) {
+      TLoggerHelper.error('Unknown Error during Apple Sign-In', e);
+      throw 'An unknown error occurred: $e';
+    }
   }
 
   /// Deleting the fcm token

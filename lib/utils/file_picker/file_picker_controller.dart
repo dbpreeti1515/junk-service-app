@@ -28,10 +28,17 @@ class FilePickerController extends GetxController {
 
     try {
       clearFile(); // Reset previous selection before picking
-      final XFile? pickedImage = await _picker.pickImage(source: source);
+      final XFile? pickedImage = await _picker.pickImage(
+        source: source,
+        imageQuality: 85, // Optional: reduce image quality to save space
+      );
       if (pickedImage != null) {
         _image.value = pickedImage;
       }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+      // Re-throw to let caller handle the error
+      rethrow;
     } finally {
       _isPickingImage = false;
       update();

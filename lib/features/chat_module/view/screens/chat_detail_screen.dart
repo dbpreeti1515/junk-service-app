@@ -43,191 +43,115 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     return Obx(() {
       controller.oppositeUser.value?.authInfo?.name;
 
-      return Scaffold(
-        appBar: PreferredSize(
-          preferredSize: Size.fromHeight(height * 0.085),
-          child: Obx(() {
-            return Container(
-              padding: EdgeInsets.only(
-                left: width * 0.05,
-                right: width * 0.05,
-                top: height * 0.025,
-              ),
-              height: size.height * 0.15,
-              decoration: BoxDecoration(
-                color: const Color(0xFF00ACC1),
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
+      return SafeArea(
+        top: false,
+        child: Scaffold(
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(height * 0.085),
+            child: Obx(() {
+              return Container(
+                padding: EdgeInsets.only(
+                  left: width * 0.05,
+                  right: width * 0.05,
+                  top: height * 0.025,
                 ),
-              ),
-              child: Row(
-                children: [
-                  // Back Button
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      CupertinoIcons.chevron_left,
-                      color: Colors.white,
-                      size: width * 0.05,
-                    ),
+                height: size.height * 0.15,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00ACC1),
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
                   ),
-                  const SizedBox(width: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(100),
-                    child: ChatCacheImage(
-                      image: widget.chatRoom.userProfileUrl,
-                      width: width * 0.1,
-                      height: width * 0.1,
-                      isNetworkImage: widget.chatRoom.userProfileUrl != "",
-                      emptyWidget: ChatCacheImage(
-                        image: dummyProfilePic,
+                ),
+                child: Row(
+                  children: [
+                    // Back Button
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Icon(
+                        CupertinoIcons.chevron_left,
+                        color: Colors.white,
+                        size: width * 0.05,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(100),
+                      child: ChatCacheImage(
+                        image: widget.chatRoom.userProfileUrl,
                         width: width * 0.1,
                         height: width * 0.1,
-                        isNetworkImage: true,
-                      ),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ChatText(
-                        text:
-                            controller.oppositeUser.value?.authInfo?.name ?? "",
-                        fontSize: width * 0.046,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  // Action Icons
-                  IconButton(
-                    onPressed: () {
-                      // Open Popup menu
-                      showPopupMenu(context);
-                    },
-                    icon: Icon(
-                      CupertinoIcons.ellipsis,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ),
-        body: Obx(() {
-          if (controller.isMessageLoading.value ||
-              controller.isInitializingData.value) {
-            return Center(
-              child: CircularProgressIndicator(
-                color: const Color(0xFF00ACC1),
-              ),
-            );
-          } else if (controller.messages.isEmpty) {
-            return Center(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.chat_bubble,
-                          color: Colors.grey,
-                          size: width * 0.1,
+                        isNetworkImage: widget.chatRoom.userProfileUrl != "",
+                        emptyWidget: ChatCacheImage(
+                          image: dummyProfilePic,
+                          width: width * 0.1,
+                          height: width * 0.1,
+                          isNetworkImage: true,
                         ),
-                        SizedBox(height: height * 0.01),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         ChatText(
-                          text: "No messages yet",
-                          fontSize: width * 0.038,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey,
-                        )
+                          text: controller.oppositeUser.value?.authInfo?.name ??
+                              "",
+                          fontSize: width * 0.046,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ],
                     ),
-                  ),
-                  // Typing
-                  StreamBuilder<String?>(
-                    stream: typingController.getTypingUser(
-                      controller.chatRoomData.value.chatRoomId!,
+                    const Spacer(),
+                    // Action Icons
+                    IconButton(
+                      onPressed: () {
+                        // Open Popup menu
+                        showPopupMenu(context);
+                      },
+                      icon: Icon(
+                        CupertinoIcons.ellipsis,
+                        color: Colors.white,
+                      ),
                     ),
-                    builder: (context, snapshot) {
-                      if (snapshot.hasData && snapshot.data != null) {
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                            margin: const EdgeInsets.only(left: 8.0),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: width * 0.04,
-                              vertical: height * 0.012,
-                            ),
-                            constraints: BoxConstraints(
-                              maxWidth: width * 0.75,
-                              minWidth: width * 0.15,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color.fromARGB(255, 216, 223, 232),
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(12),
-                                topRight: const Radius.circular(12),
-                                bottomLeft: Radius.circular(0),
-                                bottomRight: Radius.circular(12),
-                              ),
-                            ),
-                            child: ChatText(
-                              text: "typing...",
-                              fontSize: width * 0.036,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black.withOpacity(0.6),
-                            ),
-                          ),
-                        );
-                      }
-                      return SizedBox(); // Hide if no one is typing
-                    },
-                  ),
-                  SizedBox(height: height * 0.09),
-                ],
-              ),
-            );
-          } else {
-            return Stack(
-              children: [
-                Column(
+                  ],
+                ),
+              );
+            }),
+          ),
+          body: Obx(() {
+            if (controller.isMessageLoading.value ||
+                controller.isInitializingData.value) {
+              return Center(
+                child: CircularProgressIndicator(
+                  color: const Color(0xFF00ACC1),
+                ),
+              );
+            } else if (controller.messages.isEmpty) {
+              return Center(
+                child: Column(
                   children: [
-                    // Chat Messages
                     Expanded(
-                      child: Obx(
-                        () {
-                          ChatRepository().markMessagesAsSeen(
-                              controller.chatRoomData.value.chatRoomId!);
-                          return Scrollbar(
-                            controller: controller.scrollController,
-                            child: ListView.separated(
-                              controller: controller.scrollController,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: width * 0.04,
-                                vertical: width * 0.02,
-                              ),
-                              reverse: true,
-                              itemCount: controller.messages.length,
-                              separatorBuilder: (context, index) =>
-                                  SizedBox(height: width * 0.02),
-                              itemBuilder: (context, index) {
-                                return ChatHelper.showMessage(
-                                  context: context,
-                                  message: controller.messages[index],
-                                );
-                              },
-                            ),
-                          );
-                        },
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            CupertinoIcons.chat_bubble,
+                            color: Colors.grey,
+                            size: width * 0.1,
+                          ),
+                          SizedBox(height: height * 0.01),
+                          ChatText(
+                            text: "No messages yet",
+                            fontSize: width * 0.038,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.grey,
+                          )
+                        ],
                       ),
                     ),
                     // Typing
@@ -273,11 +197,119 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     SizedBox(height: height * 0.09),
                   ],
                 ),
-                // Loading For Loading More Messages
-                if (controller.isLoadingMore.value) ...[
-                  Positioned(
-                    //    top: 10,
-                    child: Container(
+              );
+            } else {
+              return Stack(
+                children: [
+                  Column(
+                    children: [
+                      // Chat Messages
+                      Expanded(
+                        child: Obx(
+                          () {
+                            ChatRepository().markMessagesAsSeen(
+                                controller.chatRoomData.value.chatRoomId!);
+                            return Scrollbar(
+                              controller: controller.scrollController,
+                              child: ListView.separated(
+                                controller: controller.scrollController,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width * 0.04,
+                                  vertical: width * 0.02,
+                                ),
+                                reverse: true,
+                                itemCount: controller.messages.length,
+                                separatorBuilder: (context, index) =>
+                                    SizedBox(height: width * 0.02),
+                                itemBuilder: (context, index) {
+                                  return ChatHelper.showMessage(
+                                    context: context,
+                                    message: controller.messages[index],
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      // Typing
+                      StreamBuilder<String?>(
+                        stream: typingController.getTypingUser(
+                          controller.chatRoomData.value.chatRoomId!,
+                        ),
+                        builder: (context, snapshot) {
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                margin: const EdgeInsets.only(left: 8.0),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width * 0.04,
+                                  vertical: height * 0.012,
+                                ),
+                                constraints: BoxConstraints(
+                                  maxWidth: width * 0.75,
+                                  minWidth: width * 0.15,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      const Color.fromARGB(255, 216, 223, 232),
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: const Radius.circular(12),
+                                    topRight: const Radius.circular(12),
+                                    bottomLeft: Radius.circular(0),
+                                    bottomRight: Radius.circular(12),
+                                  ),
+                                ),
+                                child: ChatText(
+                                  text: "typing...",
+                                  fontSize: width * 0.036,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black.withOpacity(0.6),
+                                ),
+                              ),
+                            );
+                          }
+                          return SizedBox(); // Hide if no one is typing
+                        },
+                      ),
+                      SizedBox(height: height * 0.09),
+                    ],
+                  ),
+                  // Loading For Loading More Messages
+                  if (controller.isLoadingMore.value) ...[
+                    Positioned(
+                      //    top: 10,
+                      child: Container(
+                        width: width,
+                        height: height,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            SizedBox(height: height * 0.02),
+                            CircleAvatar(
+                              radius: width * 0.05,
+                              backgroundColor: const Color(0xFF00ACC1),
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 3,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  // Loading For Uploading Document
+                  if (documentController.isUploading.value) ...[
+                    Container(
                       width: width,
                       height: height,
                       decoration: BoxDecoration(
@@ -285,79 +317,51 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SizedBox(height: height * 0.02),
-                          CircleAvatar(
-                            radius: width * 0.05,
-                            backgroundColor: const Color(0xFF00ACC1),
-                            child: Padding(
-                              padding: const EdgeInsets.all(10.0),
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 3,
-                              ),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width * 0.05,
+                              vertical: height * 0.02,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color.fromARGB(255, 254, 254, 254),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: width * 0.05,
+                                  height: width * 0.05,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                    color: AppColor.mainColor,
+                                  ),
+                                ),
+                                SizedBox(width: width * 0.04),
+                                ChatText(
+                                  text: "Sending document...",
+                                  fontSize: width * 0.035,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black.withOpacity(0.6),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
+                    )
+                  ]
                 ],
-
-                // Loading For Uploading Document
-                if (documentController.isUploading.value) ...[
-                  Container(
-                    width: width,
-                    height: height,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width * 0.05,
-                            vertical: height * 0.02,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 254, 254, 254),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: width * 0.05,
-                                height: width * 0.05,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                  color: AppColor.mainColor,
-                                ),
-                              ),
-                              SizedBox(width: width * 0.04),
-                              ChatText(
-                                text: "Sending document...",
-                                fontSize: width * 0.035,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black.withOpacity(0.6),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                ]
-              ],
-            );
-          }
-        }),
-        bottomSheet: ChatBottomBar(),
+              );
+            }
+          }),
+          bottomSheet: ChatBottomBar(),
+        ),
       );
     });
   }

@@ -4,6 +4,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -140,13 +141,19 @@ Future<void> deleteUserAccount(BuildContext context) async {
           print("✅ Re-authenticated via Google");
           return _deleteAccount(user, context);
         });
+      } else if (provider == 'apple.com') {
+        print("🍎 Apple provider detected");
+        await _reauthenticateWithApple(user, context).then((_) {
+          print("✅ Re-authenticated via Apple");
+          return _deleteAccount(user, context);
+        });
       }
     }
   } catch (e, s) {
     context.loaderOverlay.hide();
 
     MySnackBar.showError(
-        title: 'Error', message: 'Failed to delete account: $e');
+        title: 'Error', message: 'Failed to delete account:');
     print("💥 Error: $e $s");
   } finally {
     context.loaderOverlay.hide();
@@ -266,6 +273,52 @@ Future<void> _reauthenticateWithGoogle(User user, BuildContext context) async {
     context.loaderOverlay.hide();
     throw FirebaseAuthException(
         message: 'Failed to reauthenticate with Google: $e',
+        code: 'ERROR_REAUTH_FAILED');
+  }
+}
+
+Future<void> _reauthenticateWithApple(User user, BuildContext context) async {
+  try {
+    context.loaderOverlay.show();
+
+    final appleCredential = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+    );
+
+    if (appleCredential.identityToken == null) {
+      context.loaderOverlay.hide();
+      throw FirebaseAuthException(
+          message: 'Apple sign-in failed: missing identity token',
+          code: 'ERROR_APPLE_TOKEN_MISSING');
+    }
+
+    final OAuthCredential credential = OAuthProvider("apple.com").credential(
+      idToken: appleCredential.identityToken,
+      accessToken: appleCredential.authorizationCode,
+    );
+
+    await user.reauthenticateWithCredential(credential);
+  } on SignInWithAppleAuthorizationException catch (e) {
+    context.loaderOverlay.hide();
+    MySnackBar.showError(
+      title: 'Apple Sign-in Error',
+      message: e.message,
+    );
+    throw FirebaseAuthException(
+      message: 'Failed to reauthenticate with Apple: ${e.message}',
+      code: 'ERROR_REAUTH_FAILED',
+    );
+  } catch (e) {
+    context.loaderOverlay.hide();
+    MySnackBar.showError(
+      title: 'Apple Sign-in Error',
+      message: 'Failed to reauthenticate with Apple. Please try again.',
+    );
+    throw FirebaseAuthException(
+        message: 'Failed to reauthenticate with Apple: $e',
         code: 'ERROR_REAUTH_FAILED');
   }
 }

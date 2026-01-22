@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/controller/sign_in_controller.dart';
@@ -9,6 +11,7 @@ import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import 'package:junk_removal_provider/utils/constants/app_text.dart';
 import 'package:junk_removal_provider/utils/routing/router.dart';
 import 'package:junk_removal_provider/utils/validators/validators.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../widgets/auth_button.dart';
 import '../widgets/custom_text_input.dart';
 import '../widgets/password_input.dart';
@@ -23,7 +26,7 @@ class SignInScreen extends StatelessWidget {
     return Stack(
       children: [
         GestureDetector(
-          onTap :() => FocusScope.of(context).unfocus(),
+          onTap: () => FocusScope.of(context).unfocus(),
           child: Scaffold(
             body: SingleChildScrollView(
               child: Padding(
@@ -33,7 +36,7 @@ class SignInScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        SizedBox(height: AppSizer.vertical20),
+                        SizedBox(height: AppSizer.vertical15),
                         Image.asset(AppImages.logo, height: 220),
                         SizedBox(height: AppSizer.vertical10),
                         MyTextPoppins(
@@ -75,7 +78,7 @@ class SignInScreen extends StatelessWidget {
                           text: AppText.loginTitle,
                           onPressed: () => signInController.signIn(context),
                         ),
-                        const SizedBox(height: 10),
+                        SizedBox(height: AppSizer.height * 0.01),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -90,7 +93,19 @@ class SignInScreen extends StatelessWidget {
                                 )),
                           ],
                         ),
-                        SizedBox(height: AppSizer.vertical10),
+                        SizedBox(height: AppSizer.vertical5),
+                        if (Platform.isIOS)
+                          signInController.isAppleSigningIn.value
+                              ? const CircularProgressIndicator(
+                                  color: AppColor.mainColor,
+                                )
+                              : SignInWithAppleButton(
+                                  onPressed: () {
+                                    signInController.signInWithApple(context);
+                                  },
+                                  style: SignInWithAppleButtonStyle.whiteOutlined,
+                                ),
+                        SizedBox(height: AppSizer.vertical5),
                         signInController.isGoogleSigningIn.value
                             ? const CircularProgressIndicator(
                                 color: AppColor.mainColor,

@@ -132,16 +132,18 @@ class ServiceDetailScreen extends StatelessWidget {
           }),
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: AuthButton(
-          text: 'Save',
-          onPressed: () async {
-            // print('Selected Counties: ${controller.selectedCounties}');
-            // print('Selected Routing Keys: ${controller.selectedRoutingKeys}');
-            // print('Nationwide: ${controller.isNationwide.value}');
-            await controller.saveServiceDetails(context);
-          },
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: AuthButton(
+            text: 'Save',
+            onPressed: () async {
+              // print('Selected Counties: ${controller.selectedCounties}');
+              // print('Selected Routing Keys: ${controller.selectedRoutingKeys}');
+              // print('Nationwide: ${controller.isNationwide.value}');
+              await controller.saveServiceDetails(context);
+            },
+          ),
         ),
       ),
     );

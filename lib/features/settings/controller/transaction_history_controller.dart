@@ -131,85 +131,83 @@ class TransactionHistoryController extends GetxController {
   Future<void> generatePDF(String type) async {
     try {
       AppRes.appContext.loaderOverlay.show();
+
       final pdf = pw.Document();
-      final outputDirectory = await getExternalStorageDirectory();
-      final filePath = "${outputDirectory!.path}/transaction-history.pdf";
+      final font = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/roboto-regular.ttf'),
+      );
 
-      final ttf =
-          pw.Font.ttf(await rootBundle.load('assets/fonts/roboto-regular.ttf'));
+      /// ✅ PLATFORM-SAFE DIRECTORY
+      final Directory directory;
+      if (Platform.isAndroid) {
+        directory = (await getExternalStorageDirectory())!;
+      } else if (Platform.isIOS) {
+        directory = await getApplicationDocumentsDirectory();
+      } else {
+        throw UnsupportedError('Unsupported platform');
+      }
 
-      // Generate the PDF content
+      final filePath = '${directory.path}/transaction-history.pdf';
+
       pdf.addPage(
         pw.Page(
-          build: (pw.Context context) {
-            return pw.Column(
-              children: [
-                pw.Text('Transaction History',
-                    style: pw.TextStyle(
-                        fontSize: 24, fontWeight: pw.FontWeight.bold)),
-                pw.SizedBox(height: 20),
-                pw.TableHelper.fromTextArray(
-                  headers: [
-                    'Job Name',
-                    'Amount Paid',
-                    'Payment Status',
-                    'Quote Amount',
-                    'Date & Time',
-                  ],
-                  data: type == 'junk'
-                      ? junkPaymentHistory.map((payment) {
-                          return [
-                            payment.requestName ?? '',
-                            '€${payment.amountPaid}',
-                            if (payment.paymentStatus == 'twentyPercentPaid')
-                              'Twenty Percent Paid'
-                            else
-                              'Full Payment Paid',
-                            '€${payment.bidAmount}',
-                            AppUtils.formatCustomTimestamp(
-                                payment.timestamp ?? '')
-                          ];
-                        }).toList()
-                      : skipPaymentHistory.map((payment) {
-                          return [
-                            payment.requestName ?? '',
-                            '€${payment.amountPaid}',
-                            if (payment.paymentStatus == 'twentyPercentPaid')
-                              'Twenty Percent Paid'
-                            else
-                              'Full Payment Paid',
-                            '€${payment.bidAmount}',
-                            AppUtils.formatCustomTimestamp(
-                                payment.timestamp ?? '')
-                          ];
-                        }).toList(),
-                  headerStyle:
-                      pw.TextStyle(fontWeight: pw.FontWeight.bold, font: ttf),
-                  cellStyle: pw.TextStyle(font: ttf),
+          build: (_) => pw.Column(
+            children: [
+              pw.Text(
+                'Transaction History',
+                style: pw.TextStyle(
+                  fontSize: 24,
+                  fontWeight: pw.FontWeight.bold,
+                  font: font,
                 ),
-              ],
-            );
-          },
+              ),
+              pw.SizedBox(height: 20),
+              pw.TableHelper.fromTextArray(
+                headers: [
+                  'Job Name',
+                  'Amount Paid',
+                  'Payment Status',
+                  'Quote Amount',
+                  'Date & Time',
+                ],
+                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, font: font),
+                cellStyle: pw.TextStyle(font: font),
+                data: (type == 'junk'
+                        ? junkPaymentHistory
+                        : skipPaymentHistory)
+                    .map((payment) => [
+                          payment.requestName ?? '',
+                          '€${payment.amountPaid}',
+                          payment.paymentStatus == 'twentyPercentPaid'
+                              ? 'Twenty Percent Paid'
+                              : 'Full Payment Paid',
+                          '€${payment.bidAmount}',
+                          AppUtils.formatCustomTimestamp(payment.timestamp ?? ''),
+                        ])
+                    .toList(),
+              ),
+            ],
+          ),
         ),
       );
 
-      // Save the PDF file to the device
-      final outputFile = File(filePath);
-      await outputFile.writeAsBytes(await pdf.save());
+      final file = File(filePath);
+      await file.writeAsBytes(await pdf.save());
 
-      // Open the generated PDF file
+      /// ✅ OPEN FILE (WORKS ON iOS + ANDROID)
       await OpenFile.open(filePath);
 
-      print("PDF saved at: $filePath");
       Fluttertoast.showToast(
-        msg: "PDF file successfully saved at: $filePath",
+        msg: "PDF saved successfully",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
       );
+
+      print("✅ PDF saved at: $filePath");
     } catch (e) {
-      print('Error generating PDF: $e');
+      print('❌ Error generating PDF: $e');
       Fluttertoast.showToast(
-        msg: "Something Went Wrong! Failed to generate PDF",
+        msg: "Failed to generate PDF",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
       );

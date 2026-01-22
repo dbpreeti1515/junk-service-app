@@ -287,7 +287,7 @@ class _JobsScreenState extends State<JobsScreen> {
               //         bidedAmount: bidAmount,
               //         origin: 'jobs'));
               //   },
-              JobCard(
+            JobCard(
             isCompleted: isCompleted,
             onSecondButtonPress: () {},
             isSkip: true,
@@ -298,7 +298,7 @@ class _JobsScreenState extends State<JobsScreen> {
             date: skipData.serviceDate ?? 'Unknown Skip',
             eircode: skipData.eircode ?? 'Unknown Skip',
             price: "€$bidAmount",
-            primaryButtonText: 'Cancel',
+            primaryButtonText: '',
             secondaryButtonText: 'Mark as Job Complete',
             secondaryButtonIconPath: 'assets/icons/accept_bid.svg',
             onComplete: () {

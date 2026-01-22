@@ -2,12 +2,10 @@ import 'dart:io';
 
 // import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
+import 'package:flutter/material.dart'; 
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:junk_removal_provider/features/chat_module/helper/chat_helper.dart';
+import 'package:image_picker/image_picker.dart'; 
 import '../../../controllers/current_user_controller.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/utils.dart';
@@ -20,7 +18,7 @@ class UpdateBusinessDetailsController extends GetxController {
 
   final companyNameController = TextEditingController();
   final descriptionController = TextEditingController();
-  // final addressController = TextEditingController();
+  final addressController = TextEditingController();
   final eircodeController = TextEditingController();
   final radiusController = TextEditingController();
   final phoneNumberController = TextEditingController();
@@ -178,7 +176,8 @@ class UpdateBusinessDetailsController extends GetxController {
       Map<String, dynamic> businessInfo = {
         'companyName': companyNameController.text.trim(),
         'companyDescription': descriptionController.text.trim(),
-        'companyAddress': address.value.trim(),
+        // 'companyAddress': address.value.trim(),
+        'companyAddress': addressController.text.trim(),
         'eirCode': eircodeController.text.trim(),
         // 'radius': double.parse(radiusController.text.trim()),
         'phoneNumber': phoneNumberController.text.trim(),
@@ -298,9 +297,9 @@ class UpdateBusinessDetailsController extends GetxController {
 
   /// For Address Pick Up
 
-  final addressPickUpController = Get.put(AddressPickupController());
+  // final addressPickUpController = Get.put(AddressPickupController());
 
-  void setAddress(BuildContext context) {
+  /* void setAddress(BuildContext context) {
     // final error = validateAddress(addressPickUpController.selectedAddress);
     //
     // if (!error) {
@@ -318,5 +317,5 @@ class UpdateBusinessDetailsController extends GetxController {
           title: 'Oh snap!',
           message: "Can't apply some route options. Try again");
     }
-  }
+  } */
 }

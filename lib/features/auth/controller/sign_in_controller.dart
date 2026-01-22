@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/auth/repositories/auth_repository.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
 import '../../../utils/logging/logger.dart';
-import '../../../utils/routing/router.dart';
 
 class SignInController extends GetxController {
   final AuthRepository _authRepository = AuthRepository();
@@ -17,6 +16,7 @@ class SignInController extends GetxController {
 
   var isSignIn = false.obs;
   var isGoogleSigningIn = false.obs;
+  var isAppleSigningIn = false.obs;
 
   // Sign-In Function
   Future<void> signIn(BuildContext context) async {
@@ -131,6 +131,30 @@ class SignInController extends GetxController {
     }
   }
 
+  Future<void> signInWithApple(BuildContext context) async {
+    isAppleSigningIn.value = true; // Start loading
+
+    try {
+      // Pass isSignUpFlow: false since this is sign in screen
+      // But if user is new, account will be created automatically
+      final userCredential = await _authRepository.signInWithApple(isSignUpFlow: false);
+
+      if (userCredential == null) {
+        // User canceled sign-in; do nothing
+        return;
+      }
+
+      // Navigation is handled in auth_repository based on user status
+    } catch (e) {
+      MySnackBar.showError(
+        title: 'Error',
+        message: e.toString(),
+      );
+      TLoggerHelper.error('Apple Sign-in Error', e);
+    } finally {
+      isAppleSigningIn.value = false;
+    }
+  }
 
   @override
   void dispose() {
