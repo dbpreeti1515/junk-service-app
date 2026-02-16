@@ -394,7 +394,7 @@ class AuthRepository {
 
           if (appleCredential.email != null && user.email == null) {
             // Update email if it was provided and not already set
-            await user.updateEmail(appleCredential.email!);
+            await user.verifyBeforeUpdateEmail(appleCredential.email!);
             updateData['authInfo.email'] = appleCredential.email!;
           }
 
@@ -519,7 +519,7 @@ class AuthRepository {
       } else if (e.code == AuthorizationErrorCode.failed) {
         throw 'Sign in with Apple failed. Please try again.';
       }
-      throw 'Apple sign-in failed: ${e.message ?? 'Unknown error'}';
+      throw 'Apple sign-in failed: ${e.message}';
     } on FirebaseAuthException catch (e) {
       TLoggerHelper.error('Apple Sign-In Error', e);
       throw AppFirebaseAuthException(e.code).message;

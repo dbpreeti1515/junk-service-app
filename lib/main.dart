@@ -8,8 +8,9 @@ import 'data/notification/services/notification_services.dart';
 import 'utils/constants/app_colors.dart';
 import 'utils/constants/app_sizes.dart';
 import 'utils/routing/router.dart';
+import 'controllers/network_controller.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>(); 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -30,7 +31,6 @@ void main() async {
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-
   final notificationService = NotificationService();
   notificationService.initialize();
   notificationService.getToken();
@@ -40,9 +40,7 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-
   runApp(const MyApp());
-
 }
 
 class MyApp extends StatelessWidget {
@@ -63,6 +61,9 @@ class MyApp extends StatelessWidget {
         );
       },
       child: GetMaterialApp(
+        initialBinding: BindingsBuilder(() {
+          Get.put(NetworkManager());
+        }),
         useInheritedMediaQuery: true,
         title: 'Junk Removal',
         debugShowCheckedModeBanner: false,

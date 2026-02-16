@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/features/auth/view/screen/address_pickup_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_otp_screen.dart';
 import 'package:junk_removal_provider/features/auth/view/screen/email_verification_screen.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';
@@ -30,7 +29,6 @@ import 'package:junk_removal_provider/features/settings/view/screens/transaction
 import 'package:junk_removal_provider/features/settings/view/screens/update_business_details.dart';
 import 'package:junk_removal_provider/features/settings/view/screens/update_services_screen.dart';
 import 'package:junk_removal_provider/features/static/splash/view/splash_screen.dart';
-import '../../data/models/pick_address_argumanent_model.dart';
 import '../../features/auth/model/provider_model.dart';
 import '../../features/business_management/view/screens/document_upload_screen.dart'; 
 import '../../features/navigation/view/navigation_menu.dart';

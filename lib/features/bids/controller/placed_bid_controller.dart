@@ -137,8 +137,18 @@ class PlacedBidController extends GetxController {
                   currentUserController.providerModel.value?.authInfo?.userId,
               receiverId: [oppositeUserId],
               sentBy: 'provider',
+              saveToFirestore: false,
             );
           }
+          // Save notification once after sending to all tokens
+          await notificationController.saveNotificationData(
+            senderId:
+                currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            title: 'New Bid Placed on $junkType',
+            body: 'You have a new bid on your junk request from a company.',
+            sentBy: 'provider',
+          );
         } else {
           print("---- else else Token is empty ------ ");
           final docRef =
@@ -313,8 +323,18 @@ class PlacedBidController extends GetxController {
                   currentUserController.providerModel.value?.authInfo?.userId,
               receiverId: [oppositeUserId],
               sentBy: 'provider',
+              saveToFirestore: false,
             );
           }
+          // Save notification once after sending to all tokens
+          await notificationController.saveNotificationData(
+            senderId:
+                currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            title: 'New Bid Placed on Skip Request',
+            body: 'You have a new bid on your skip request from a company.',
+            sentBy: 'provider',
+          );
         } else {
           final docRef =
               FirebaseFirestore.instance.collection('notifications').doc();

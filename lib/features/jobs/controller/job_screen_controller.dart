@@ -182,8 +182,19 @@ class JobScreenController extends GetxController {
                   currentUserController.providerModel.value?.authInfo?.userId,
               receiverId: [oppositeUserId],
               sentBy: 'provider',
+              saveToFirestore: false,
             );
           }
+          // Save notification once after sending to all tokens
+          await notificationController.saveNotificationData(
+            senderId:
+                currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            title: 'Job Completed Marked.',
+            body:
+                'Job has been marked as completed by $userName on your $junkType.',
+            sentBy: 'provider',
+          );
         } else {
           final docRef =
               FirebaseFirestore.instance.collection('notifications').doc();
@@ -268,8 +279,19 @@ class JobScreenController extends GetxController {
                   currentUserController.providerModel.value?.authInfo?.userId,
               receiverId: [oppositeUserId],
               sentBy: 'provider',
+              saveToFirestore: false,
             );
           }
+          // Save notification once after sending to all tokens
+          await notificationController.saveNotificationData(
+            senderId:
+                currentUserController.providerModel.value?.authInfo?.userId,
+            receiverId: [oppositeUserId],
+            title: 'Job Completed Marked.',
+            body:
+                'Job has been marked as completed by $userName on your $skipType.',
+            sentBy: 'provider',
+          );
         } else {
           final docRef =
               FirebaseFirestore.instance.collection('notifications').doc();

@@ -1,7 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:junk_removal_provider/features/bids/controller/bid_screen_controller.dart';
-import 'package:junk_removal_provider/features/jobs/controller/job_screen_controller.dart';
+import 'package:flutter/material.dart'; 
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 

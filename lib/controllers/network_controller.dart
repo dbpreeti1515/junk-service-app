@@ -2,14 +2,14 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:junk_removal_provider/utils/components/snackbar/app_snackbar.dart';
 import 'package:junk_removal_provider/utils/components/snackbar/my_snackbar.dart';
+import '../utils/components/no_internet_screen.dart';
 
 class NetworkManager extends GetxController {
   static NetworkManager get instance => Get.find();
 
   final Connectivity _connectivity = Connectivity();
-  late StreamSubscription<ConnectivityResult> _connectivitySubscription;
+  late StreamSubscription<List<ConnectivityResult>> _connectivitySubscription;
   final Rx<ConnectivityResult> _connectionStatus = ConnectivityResult.none.obs;
 
   @override
@@ -17,16 +17,14 @@ class NetworkManager extends GetxController {
     super.onInit();
     _initializeConnectivity();
     _connectivitySubscription =
-    _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _updateConnectionStatus(result);
-    } as void Function(Object event)?) as StreamSubscription<ConnectivityResult>;
+        _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
   }
 
-  // Initialize connectivity at startup
   Future<void> _initializeConnectivity() async {
     try {
-      final ConnectivityResult result = (await _connectivity.checkConnectivity()) as ConnectivityResult;
-      _updateConnectionStatus(result); // Update status at startup
+      final List<ConnectivityResult> results =
+          await _connectivity.checkConnectivity();
+      _updateConnectionStatus(results);
     } on PlatformException catch (e) {
       MySnackBar.showError(
         title: "Error",
@@ -35,25 +33,43 @@ class NetworkManager extends GetxController {
     }
   }
 
-  // Update the connection status and display a snackbar if there's no connection
-  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
+  void _updateConnectionStatus(List<ConnectivityResult> results) {
+    ConnectivityResult result = ConnectivityResult.none;
+    if (results.isNotEmpty) {
+      result = results.firstWhere(
+        (r) => r != ConnectivityResult.none,
+        orElse: () => ConnectivityResult.none,
+      );
+    }
+
     _connectionStatus.value = result;
+
     if (result == ConnectivityResult.none) {
-      MySnackBar.showError(title: "No Internet Connection");
+      if (Get.currentRoute != '/NoInternetScreen') {
+        Get.to(
+          () => const NoInternetScreen(),
+          routeName: '/NoInternetScreen',
+          transition: Transition.noTransition,
+          duration: Duration.zero,
+          popGesture: false,
+        );
+      }
+    } else {
+      if (Get.currentRoute == '/NoInternetScreen') {
+        Get.back();
+      }
     }
   }
 
-  // Check internet connection status (useful for manual checks)
   Future<bool> isConnected() async {
     try {
-      final result = await _connectivity.checkConnectivity();
-      return result != ConnectivityResult.none;
+      final results = await _connectivity.checkConnectivity();
+      return results.any((element) => element != ConnectivityResult.none);
     } on PlatformException {
       return false;
     }
   }
 
-  // Dispose of the connectivity listener when the controller is closed
   @override
   void onClose() {
     _connectivitySubscription.cancel();

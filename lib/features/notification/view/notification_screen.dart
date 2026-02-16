@@ -56,7 +56,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       notificationController.notifications[index];
                   return NotificationItem(
                     icon: AppImages.notificationIcon,
-                    heading: "${notification.title}" ?? '',
+                    heading: "${notification.title}",
                     description: notification.message ?? '',
                     time: Utils().timeAgo(notification.createdAt ?? ''),
                   );

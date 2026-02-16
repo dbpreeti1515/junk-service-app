@@ -1,11 +1,10 @@
-import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http; 
-import 'package:junk_removal_provider/controllers/current_user_controller.dart'; 
-import 'dart:convert'; 
-import '../../../features/notification/model/notification_model.dart'; 
+import 'package:http/http.dart' as http;
+import 'package:junk_removal_provider/controllers/current_user_controller.dart';
+import 'dart:convert';
+import '../../../features/notification/model/notification_model.dart';
 
 class NotificationController extends GetxController {
   final CurrentUserController currentUserController = Get.find();
@@ -78,6 +77,7 @@ class NotificationController extends GetxController {
     List<String>? receiverId,
     String? sentBy,
     bool? isChat = false,
+    bool saveToFirestore = true, // Added parameter with default true
   }) async {
     final String url =
         "https://us-central1-junk-removal-464c8.cloudfunctions.net/sendNotification";
@@ -103,27 +103,47 @@ class NotificationController extends GetxController {
         print('------Token After API Call: $token');
 
         // Storing the notifications
-        if (isChat == true) {
+        if (isChat == true || !saveToFirestore) {
           return;
         } else {
-          final docRef = _firestore.collection('notifications').doc();
-
-          await docRef.set({
-            'id': docRef.id,
-            'senderId': senderId,
-            'receiverId': receiverId,
-            'title': title,
-            'message': body,
-            'createdAt': DateTime.now().toIso8601String(),
-            'sentBy': sentBy,
-          });
-          print("------Notification saved successfully!");
+          await saveNotificationData(
+            senderId: senderId,
+            receiverId: receiverId,
+            title: title,
+            body: body,
+            sentBy: sentBy,
+          );
         }
       } else {
         print("Failed to send notification: ${response.body}");
       }
     } catch (e) {
       print("Error sending notification: $e");
+    }
+  }
+
+  Future<void> saveNotificationData({
+    String? senderId,
+    List<String>? receiverId,
+    required String title,
+    required String body,
+    String? sentBy,
+  }) async {
+    try {
+      final docRef = _firestore.collection('notifications').doc();
+
+      await docRef.set({
+        'id': docRef.id,
+        'senderId': senderId,
+        'receiverId': receiverId,
+        'title': title,
+        'message': body,
+        'createdAt': DateTime.now().toIso8601String(),
+        'sentBy': sentBy,
+      });
+      print("------Notification saved successfully!");
+    } catch (e) {
+      print("Error saving notification: $e");
     }
   }
 }

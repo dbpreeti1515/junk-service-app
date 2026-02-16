@@ -56,7 +56,8 @@ class UnifiedOperationHandler {
   /// Check for internet connectivity
   Future<bool> _isConnected() async {
     final connectivityResult = await Connectivity().checkConnectivity();
-    return connectivityResult != ConnectivityResult.none;
+    return connectivityResult
+        .any((element) => element != ConnectivityResult.none);
   }
 
   /// Generic operation handler with retry and timeout support

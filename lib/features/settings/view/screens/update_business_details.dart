@@ -9,11 +9,9 @@ import 'package:junk_removal_provider/features/settings/controller/update_busine
 import 'package:junk_removal_provider/utils/components/app_bar/custom_app_bar.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import 'package:junk_removal_provider/utils/constants/app_colors.dart';
-import '../../../../controllers/current_user_controller.dart';
-import '../../../../data/models/pick_address_argumanent_model.dart';
+import '../../../../controllers/current_user_controller.dart'; 
 import '../../../../utils/constants/app_shimmer.dart';
-import '../../../../utils/constants/app_sizes.dart';
-import '../../../../utils/routing/router.dart';
+import '../../../../utils/constants/app_sizes.dart'; 
 import '../../../business_management/view/widgets/business_hours_section.dart';
 
 class UpdateBusinessDetails extends StatefulWidget {
