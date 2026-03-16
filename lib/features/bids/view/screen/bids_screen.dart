@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:junk_removal_provider/controllers/current_user_controller.dart';
 import 'package:junk_removal_provider/features/bids/controller/bid_screen_controller.dart';
-import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart'; 
+import 'package:junk_removal_provider/features/bids/view/screen/place_bid_screen.dart';
 import 'package:junk_removal_provider/utils/components/text/my_text.dart';
 import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -61,43 +61,43 @@ class _BidsScreenState extends State<BidsScreen> {
           await controller.fetchSkipRequests(providerId);
         },
         child: Scaffold(
-            appBar: CustomAppBar(
-              title: "Quotes",
-              showBackButton: widget.origin == 'featuredJob' ? true : false,
-            ),
-            body: provider?.serviceType == "Both"
-                ? Column(
-                    children: [
-                      // Custom Tab Bar Replacement
-                      Container(
-                        margin: const EdgeInsets.all(16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            ToggleWidget(
-                              isFirstOptionSelected:
-                                  controller.showSkipDetails.value,
-                              onToggle: (value) async {
-                                controller.showSkipDetails.value = value; 
-                                if (value) {
-                                  controller.fetchSkipRequests(providerId);
-                                } else {
-                                  controller.fetchJunkRemovalBids(providerId);
-                                }
-                              } ,
-                              firstOptionText: 'Junk Removal',
-                              secondOptionText: 'Skip Hire',
-                            ),
-                          ],
-                        ),
+          appBar: CustomAppBar(
+            title: "Quotes",
+            showBackButton: widget.origin == 'featuredJob' ? true : false,
+          ),
+          body: provider?.serviceType == "Both"
+              ? Column(
+                  children: [
+                    // Custom Tab Bar Replacement
+                    Container(
+                      margin: const EdgeInsets.all(16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ToggleWidget(
+                            isFirstOptionSelected:
+                                controller.showSkipDetails.value,
+                            onToggle: (value) async {
+                              controller.showSkipDetails.value = value;
+                              if (value) {
+                                controller.fetchSkipRequests(providerId);
+                              } else {
+                                controller.fetchJunkRemovalBids(providerId);
+                              }
+                            },
+                            firstOptionText: 'Junk Removal',
+                            secondOptionText: 'Skip Hire',
+                          ),
+                        ],
                       ),
-                      Expanded(
-                        child: controller.showSkipDetails.value
-                            ? _buildJunkRemovalList(providerId)
-                            : _buildSkipHireList(providerId),
-                      )
-                    ],
-                  )
+                    ),
+                    Expanded(
+                      child: controller.showSkipDetails.value
+                          ? _buildJunkRemovalList(providerId)
+                          : _buildSkipHireList(providerId),
+                    )
+                  ],
+                )
               : Column(
                   children: [
                     MyTextPoppins(
@@ -323,6 +323,7 @@ class _BidsScreenState extends State<BidsScreen> {
                 location: skipData.address?.capitalize ?? '',
                 date: skipData.serviceDate ?? '',
                 description: skipData.instruction?.capitalizeFirst,
+                junkType: skipData.junkType,
                 // price: "${skipData.price}" ?? '',
                 eircode: skipData.eircode,
                 primaryButtonText: 'Cancel',

@@ -11,6 +11,7 @@ import '../../auth/model/provider_model.dart';
 import '../../dashboard/controller/dashboard_controller.dart';
 import '../../navigation/controller/navigation_controller.dart';
 import '../../navigation/view/navigation_menu.dart';
+import '../../../data/notification/services/email_service.dart';
 
 class PlacedBidController extends GetxController {
   final TextEditingController bidAmountController = TextEditingController();
@@ -138,6 +139,19 @@ class PlacedBidController extends GetxController {
               receiverId: [oppositeUserId],
               sentBy: 'provider',
               saveToFirestore: false,
+            );
+          }
+
+          final userEmail = oppData.authInfo?.email;
+          if (userEmail != null && userEmail.isNotEmpty) {
+            String formattedTimestamp = AppUtils.formattedCreatedAt();
+            await EmailService.sendQuotePlacedEmail(
+              targetEmails: [userEmail],
+              jobType: 'Junk Removal',
+              jobTitle: snapshot.get('junkType') ?? 'Junk Request',
+              quoteAmount: bidAmount,
+              quotePlacedOn: formattedTimestamp,
+              // wasteType: junkType
             );
           }
           // Save notification once after sending to all tokens
@@ -324,6 +338,19 @@ class PlacedBidController extends GetxController {
               receiverId: [oppositeUserId],
               sentBy: 'provider',
               saveToFirestore: false,
+            );
+          }
+
+          final userEmail = oppData.authInfo?.email;
+          if (userEmail != null && userEmail.isNotEmpty) {
+            String formattedTimestamp = AppUtils.formattedCreatedAt();
+            await EmailService.sendQuotePlacedEmail(
+              targetEmails: [userEmail],
+              jobType: "Skip Hire",
+              jobTitle: snapshot.get('skipSize') ?? 'Skip Request',
+              quoteAmount: bidAmount,
+              quotePlacedOn: formattedTimestamp,
+              // wasteType: snapshot.get('junkType') ?? 'Skip Request',
             );
           }
           // Save notification once after sending to all tokens
