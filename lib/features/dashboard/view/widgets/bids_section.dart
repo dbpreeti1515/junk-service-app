@@ -1,10 +1,9 @@
-import 'dart:math'; 
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:junk_removal_provider/features/bids/view/skip_flow/placed_skip_bid.dart';
 import 'package:junk_removal_provider/utils/constants/app_shimmer.dart';
-import 'package:junk_removal_provider/utils/constants/app_sizes.dart'; 
+import 'package:junk_removal_provider/utils/constants/app_sizes.dart';
 import '../../../../controllers/current_user_controller.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -79,9 +78,7 @@ class _BidsSectionState extends State<BidsSection> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(color: Colors.grey.shade300, blurRadius: 3)
-            ],
+            boxShadow: [BoxShadow(color: Colors.grey.shade300, blurRadius: 3)],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -157,7 +154,8 @@ class _BidsSectionState extends State<BidsSection> {
                         ),
                       ),
                       MyTextPoppins(
-                        text: 'Bid Deadline : ${bidItem.isSkip ? bidItem.skipBid?.serviceDate ?? '' : bidItem.junkBid?.serviceDate?.capitalize ?? ''}',
+                        text:
+                            'Bid Deadline : ${bidItem.isSkip ? bidItem.skipBid?.serviceDate ?? '' : bidItem.junkBid?.serviceDate?.capitalize ?? ''}',
                         color: Colors.grey,
                       ),
                     ],
@@ -166,7 +164,7 @@ class _BidsSectionState extends State<BidsSection> {
                     onPressed: () {
                       if (bidItem.isSkip) {
                         final skip = bidItem.skipBid!;
-                        Get.to(() => PlacedSkipBid(   
+                        Get.to(() => PlacedSkipBid(
                             skip: skip,
                             // addedNotes: null,
                             bidedAmount: null,
@@ -182,9 +180,10 @@ class _BidsSectionState extends State<BidsSection> {
                     },
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppColor.mainColor),
-                    child: Text(
-                      'Quote Now',
-                      style: GoogleFonts.poppins(color: Colors.white),
+                    child: MyTextPoppins(
+                      text: 'Quote Now',
+                      color: Colors.white,
+                      fontSize: AppSizer.fontSize14,
                     ),
                   ),
                 ],

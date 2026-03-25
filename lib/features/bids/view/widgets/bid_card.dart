@@ -686,13 +686,11 @@ class JobCard extends StatelessWidget {
                                 AppImages.editIcon,
                                 color: AppColor.mainColor,
                               ),
-                              label: Text(
-                                primaryButtonText,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: AppColor.mainColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              label: MyTextPoppins(
+                                text: primaryButtonText,
+                                fontSize: AppSizer.fontSize14,
+                                color: AppColor.mainColor,
+                                fontWeight: FontWeight.w600,
                               ),
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(color: AppColor.mainColor),
@@ -701,6 +699,7 @@ class JobCard extends StatelessWidget {
                                 ),
                               ),
                             ),
+                      SizedBox(width: AppSizer.width * 0.01),
                       isSkip
                           ? SizedBox(
                               width: AppSizer.width * 0.8,
