@@ -868,6 +868,7 @@ class BidModelClass {
   String? _eircode;
   List<Map<String, dynamic>> _placedBids = []; // Placed Bids
   Map<String, dynamic>? _acceptedBid; // ✅ Added acceptedBid
+  String? _timestamp;
 
   // Constructor
   BidModelClass({
@@ -896,6 +897,7 @@ class BidModelClass {
     String? eircode,
     List<Map<String, dynamic>>? placedBids,
     Map<String, dynamic>? acceptedBid, // ✅ Added this field
+    String? timestamp,
   }) {
     _latitude = latitude;
     _longitude = longitude;
@@ -921,6 +923,7 @@ class BidModelClass {
     _eircode = eircode;
     _placedBids = placedBids ?? [];
     _acceptedBid = acceptedBid ?? {};
+    _timestamp = timestamp;
   }
 
   // JSON Constructor
@@ -956,6 +959,7 @@ class BidModelClass {
     _acceptedBid = json['acceptedBid'] != null
         ? Map<String, dynamic>.from(json['acceptedBid'])
         : {}; // ✅ Ensure correct conversion
+    _timestamp = json['timestamp'];
   }
 
   // Getters
@@ -989,6 +993,7 @@ class BidModelClass {
     String? eircode,
     List<Map<String, dynamic>>? placedBids,
     Map<String, dynamic>? acceptedBid, // ✅ Added this field
+    String? timestamp,
   }) =>
       BidModelClass(
         latitude: latitude ?? _latitude,
@@ -1015,6 +1020,7 @@ class BidModelClass {
         eircode: eircode ?? _eircode,
         placedBids: placedBids ?? _placedBids,
         acceptedBid: acceptedBid ?? _acceptedBid, // ✅ Ensure correct assignment
+        timestamp: timestamp ?? _timestamp,
       );
 
   // Getters for Other Fields
@@ -1041,6 +1047,7 @@ class BidModelClass {
   String? get status => _status;
   String? get userName => _userName;
   String? get eircode => _eircode;
+  String? get timestamp => _timestamp;
 
   // toJson Method
   Map<String, dynamic> toJson() {
@@ -1069,6 +1076,7 @@ class BidModelClass {
     map['eircode'] = _eircode;
     map['placedBids'] = _placedBids;
     map['acceptedBid'] = _acceptedBid; // ✅ Ensure correct serialization
+    map['timestamp'] = _timestamp;
     return map;
   }
 }

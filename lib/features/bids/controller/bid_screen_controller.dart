@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:junk_removal_provider/features/bids/model/skip_model_class.dart';  
 import '../../../controllers/current_user_controller.dart';
 import '../../../utils/components/snackbar/my_snackbar.dart';
+import '../../../utils/constants/app_utils.dart';
 import '../../auth/model/provider_model.dart';
 
 class BidScreenController extends GetxController {
@@ -105,6 +106,8 @@ class BidScreenController extends GetxController {
             !bidCompleted;
       }).toList();
 
+      filteredBids.sort((a, b) => AppUtils.parseTimestamp(b.timestamp).compareTo(AppUtils.parseTimestamp(a.timestamp)));
+
       junkRemovalBids.value = filteredBids;
     } catch (e) {
       print('Error fetching junk removal bids: $e');
@@ -172,6 +175,8 @@ class BidScreenController extends GetxController {
             !bidStatusAccepted;
       }).toList();
 
+      filteredBids.sort((a, b) => AppUtils.parseTimestamp(b.timestamp).compareTo(AppUtils.parseTimestamp(a.timestamp)));
+
       skipRequests.value = filteredBids;
     } catch (e) {
       print('Error fetching skip requests: $e');
@@ -227,6 +232,8 @@ class BidScreenController extends GetxController {
         return hasPlacedBid && (isPending || (isAccepted && !isBidAccepted));
       }).toList();
 
+      appliedBids.sort((a, b) => AppUtils.parseTimestamp(b.timestamp).compareTo(AppUtils.parseTimestamp(a.timestamp)));
+
       appliedJunkRemovalBids.value = appliedBids;
     } catch (e) {
       print('Error fetching applied junk removal bids: $e');
@@ -268,6 +275,8 @@ class BidScreenController extends GetxController {
 
         return hasPlacedBid && (isPending || (isAccepted && !isBidAccepted));
       }).toList();
+
+      appliedBids.sort((a, b) => AppUtils.parseTimestamp(b.timestamp).compareTo(AppUtils.parseTimestamp(a.timestamp)));
 
       appliedSkipRequests.value = appliedBids;
     } catch (e) {
@@ -326,6 +335,12 @@ class BidScreenController extends GetxController {
     final remaining = <DashboardBidItem>[];
     remaining.addAll(junkList.map(DashboardBidItem.junk));
     remaining.addAll(skipList.map(DashboardBidItem.skip));
+
+    remaining.sort((a, b) {
+      String? timestampA = a.isSkip ? a.skipBid?.timestamp : a.junkBid?.timestamp;
+      String? timestampB = b.isSkip ? b.skipBid?.timestamp : b.junkBid?.timestamp;
+      return AppUtils.parseTimestamp(timestampB).compareTo(AppUtils.parseTimestamp(timestampA));
+    });
 
     bool isLoading;
     if (normalizedService == 'skip hire') {

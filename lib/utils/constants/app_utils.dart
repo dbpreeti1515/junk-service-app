@@ -51,19 +51,41 @@ class AppUtils {
     }
   }
 
-  // Function to capitalize the first letter of a name (with or without surname)
-  static String capitalizeName(String name, {String? surname}) {
-    String formattedName = name.trim();
-    if (formattedName.isNotEmpty) {
-      formattedName =
-          '${formattedName[0].toUpperCase()}${formattedName.substring(1).toLowerCase()}';
+  // Helper function to safely parse timestamp for sorting
+  static DateTime parseTimestamp(String? timestamp) {
+    if (timestamp == null || timestamp.isEmpty) return DateTime(2000);
+    try {
+      if (timestamp.contains('/')) {
+        return DateFormat('dd/MM/yyyy HH:mm:ss').parse(timestamp);
+      } else {
+        return DateTime.parse(timestamp);
+      }
+    } catch (e) {
+      return DateTime(2000);
     }
-    if (surname != null && surname.trim().isNotEmpty) {
-      final formattedSurname =
-          '${surname.trim()[0].toUpperCase()}${surname.trim().substring(1).toLowerCase()}';
-      return '$formattedName $formattedSurname';
+  }
+
+  // Function to format the quote list date
+  static String formatBidDate(String date) {
+    if (date.isEmpty) return date;
+    try {
+      // Try parsing yyyy-MM-dd (Firestore/Web format)
+      if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(date)) {
+        final inputFormat = DateFormat('yyyy-MM-dd');
+        final dateTime = inputFormat.parse(date.substring(0, 10));
+        return DateFormat('dd/MM/yyyy').format(dateTime);
+      }
+      // Try parsing dd/MM/yyyy (Already correct format)
+      if (RegExp(r'^\d{2}/\d{2}/\d{4}').hasMatch(date)) {
+        return date; // Already in desired format
+      }
+      // Fallback for other potential formats (e.g. ISO 8601)
+      final dateTime = DateTime.parse(date);
+      return DateFormat('dd/MM/yyyy').format(dateTime);
+    } catch (e) {
+      print('Error formatting bid date: $e');
+      return date; // Return original if parsing fails
     }
-    return formattedName;
   }
 
   // Function to get greeting

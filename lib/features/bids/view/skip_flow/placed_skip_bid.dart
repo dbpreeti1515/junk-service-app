@@ -12,6 +12,7 @@ import '../../../../utils/components/app_bar/custom_app_bar.dart';
 import '../../../../utils/components/text/my_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/constants/app_utils.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 
 class PlacedSkipBid extends StatefulWidget {
@@ -113,7 +114,7 @@ class _PlacedSkipBidState extends State<PlacedSkipBid> {
                   _buildContentText(
                       skip.instruction?.capitalizeFirst ?? '', width * 0.9),
                   SizedBox(height: height * 0.015),
-                  _buildDateTimeField("Service Date :", skip.serviceDate ?? ""),
+                  _buildDateTimeField("Service Date :", AppUtils.formatBidDate(skip.serviceDate ?? "")),
 
                   SizedBox(height: height * 0.015),
 

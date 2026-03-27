@@ -346,7 +346,7 @@ class _EditBidPriceScreenState extends State<EditBidPriceScreen> {
                 _buildContentText(
                     bid.instructions?.capitalizeFirst ?? '', width * 0.9),
                 SizedBox(height: 12),
-                _buildDateTimeField("Service Date :", bid.serviceDate ?? ""),
+                _buildDateTimeField("Service Date :", AppUtils.formatBidDate(bid.serviceDate ?? "")),
 
                 SizedBox(height: 12),
                 _buildSectionTitle("Location :"),

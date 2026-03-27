@@ -220,6 +220,7 @@ class _BidsScreenState extends State<BidsScreen> {
         itemCount: controller.junkRemovalBids.length,
         itemBuilder: (context, index) {
           var bid = controller.junkRemovalBids[index];
+          
           return GestureDetector(
             onTap: () {
               Navigator.push(

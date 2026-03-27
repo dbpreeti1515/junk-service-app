@@ -11,6 +11,7 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/app_shimmer.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../../utils/constants/app_utils.dart';
 import '../../../auth/model/provider_model.dart';
 import '../../../dashboard/controller/dashboard_controller.dart';
 
@@ -196,7 +197,7 @@ class _PlaceBidScreenState extends State<PlaceBidScreen> {
                   _buildContentText(
                       bid.instructions?.capitalizeFirst ?? '', width * 0.9),
                   SizedBox(height: 12),
-                  _buildDateTimeField("Service Date :", bid.serviceDate ?? ""),
+                  _buildDateTimeField("Service Date :", AppUtils.formatBidDate(bid.serviceDate ?? "")),
 
                   SizedBox(height: 12),
 
